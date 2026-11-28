@@ -491,6 +491,20 @@
       "source": "threewright rule"
     },
     {
+      "id": "bloom-8bit",
+      "pattern": "new\\s+(?:THREE\\.)?EffectComposer\\s*\\(\\s*[^,()]+,",
+      "requires": "UnrealBloomPass",
+      "unless": "HalfFloatType|\\bFloatType",
+      "since": 0,
+      "status": "pitfall",
+      "severity": "warn",
+      "message": "EffectComposer is given its own render target with no HalfFloat type while UnrealBloomPass is used: an 8-bit target clamps colours above 1 before bloom, so HDR peaks glow no brighter than white (the composer's own default target is HalfFloat since at least r186)",
+      "fix": "give the target a type: new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType }), or drop the argument and let the composer make its HalfFloat default",
+      "sample": "import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'; const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(w, h));",
+      "ok": "import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'; const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType }));",
+      "source": "threewright rule; harvestwright mm-vfx-anticipation-impact-aftermath (majidmanzarpour, MIT), written fresh"
+    },
+    {
       "id": "shader-material-on-webgpu",
       "pattern": "\\bnew\\s+(?:THREE\\.)?(?:Raw)?ShaderMaterial\\s*\\(|\\.onBeforeCompile\\s*=",
       "requires": "three/webgpu",

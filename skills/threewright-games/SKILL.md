@@ -27,6 +27,7 @@ New game: `TW new game-starter <dir>`, then `npm install`. It pins three 0.186.1
 6. Budgets: draw calls and triangles within `TW kb show performance --section Budgets`; instancing for repeats; shadows on one light.
 7. HUD and minimap (including a minimap on a small planet): [references/hud-and-minimap.md](references/hud-and-minimap.md).
 8. Mobile shell for a browser game (turn-sideways prompt, no-WebGL fallback page with links, PWA manifest, loading screen with flavour text): [references/mobile-shell.md](references/mobile-shell.md).
+9. A creature with legs that walks over uneven ground without clips (re-step on drift, support plane, two-bone IK, spring smoothing): [references/legged-locomotion.md](references/legged-locomotion.md).
 
 ## Sfxwright, when installed
 
@@ -34,7 +35,7 @@ If the sfxwright plugin is present, hand it the game events, finish with `--dest
 
 ## Step 3: verify (the done checklist)
 
-Read [references/done-checklist.md](references/done-checklist.md) and run every line that applies: typecheck and build, `TW lint src`, `TW check dist`, the Node determinism test (same seed and inputs, same hash twice), the scripted smoke test through `TW check dist --eval "..."` using `window.__game` (real keys and clicks first with `--actions "key KeyW 800; key Space"`; the starter's `render_game_to_text()` prints as `game:`), frame-rate independence, a play soak (`TW play dist --monkey --seconds 60` over seeds 1 to 3, and `--bot bot.mjs` for a goal the player must reach, then `--delays 0,300 --softlock 2` for the two-speed difficulty read; line 12a), the feel numbers (`TW feel dist --actions "..." --player "<js>"`: response, hit-stop, flash rate, shake, camera hiding the player; line 14b), a URL flag that jumps to a stage (14c), pause on hide, touch and gamepad paths, size and draw-call budgets, one `TW shot --metrics` at 640x360 showing active play, not a title screen. Frame times from SwiftShader (tw prints `warning: software GL`) are not a GPU's.
+Read [references/done-checklist.md](references/done-checklist.md) and run every line that applies: typecheck and build, `TW lint src`, `TW check dist`, the Node determinism test (same seed and inputs, same hash twice), the scripted smoke test through `TW check dist --eval "..."` using `window.__game` (real keys and clicks first with `--actions "key KeyW 800; key Space"`; the starter's `render_game_to_text()` prints as `game:`), frame-rate independence, a play soak (`TW play dist --monkey --seconds 60` over seeds 1 to 3, and `--bot bot.mjs` for a goal the player must reach, then `--delays 0,300 --softlock 2` for the two-speed difficulty read; line 12a), the feel numbers (`TW feel dist --actions "..." --player "<js>"`: response, hit-stop, flash rate, shake, camera hiding the player; line 14b), a URL flag that jumps to a stage (14c), pause on hide, touch and gamepad paths, size and draw-call budgets, one `TW shot --metrics` at 640x360 showing active play, not a title screen, then grade it with the visual scorecard (`TW score scores.json --look shot.json --min premium`; [references/visual-scorecard.md](references/visual-scorecard.md)) and state the tier in the report. Frame times from SwiftShader (tw prints `warning: software GL`) are not a GPU's.
 
 ## Step 4: report
 

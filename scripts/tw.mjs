@@ -77,6 +77,10 @@ Static tools (no browser):
   look <render.png> <reference.png> [--min 70] [--sheet s.png] [--fit look.cube]   colour-grade match
                         0-100 from OKLab statistics (brightness, tint, chroma, hue, contrast, detail);
                         camera need not match; --fit writes a .cube LUT for LUTPass and re-scores
+  score <scores.json> [--look shot.json] [--min premium|showcase]   visual scorecard: ten categories
+                        0-3 from active-play shots, automatic failures, tier (below-premium, premium,
+                        showcase), what blocks the next tier, and scores above 2 that the look numbers
+                        (tw shot --metrics) contradict; exits 1 below --min
   size <dir|file> [--budget <kB>] [--by raw|gzip|brotli]   raw, gzip 9 and brotli 11 bytes per file and
                         in total, inline script and style bytes of HTML; exits 1 at or over the budget
                         (1 kB = 1000 bytes, gzip unless --by); warns on a packed (self-extracting) payload
@@ -522,6 +526,7 @@ const commands = {
 
   async play(a) { const m = await import('./lib/play.mjs'); return m.cmdPlay(a, print, pageOpts, list); },
   async feel(a) { const m = await import('./lib/feel.mjs'); return m.cmdFeel(a, print, pageOpts); },
+  async score(a) { const m = await import('./lib/score.mjs'); return m.cmdScore(a, print); },
   async size(a) { const m = await import('./lib/size.mjs'); return m.cmdSize(a, print); },
   async lint(a) { const m = await import('./lib/lint.mjs'); return m.cmdLint(a, print); },
   async look(a) { const m = await import('./lib/look.mjs'); return m.cmdLook(a, print); },

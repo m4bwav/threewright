@@ -4,6 +4,12 @@ Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261128-2 · 2026-11-28 · visual scorecard and tw score; legged locomotion recipe
+- because: R-20261128-1 (technique harvest: mm-visual-scorecard-anchors, mm-procedural-legged-locomotion)
+- files: references/visual-scorecard.md (new), references/legged-locomotion.md (new), SKILL.md (Step 2 item 9, Step 3)
+
+Step 3 now grades the active-play shot with `tw score` and reports the tier. The locomotion recipe is knowledge only, not built in a page.
+
 ### C-20261128-1 · 2026-11-28 · tw size on the done checklist; run-time interface pictures
 - because: user request (technique harvest 2026-11-28: kevintngo-voidlight, kevintngo-lumenwake)
 - files: references/done-checklist.md (line 9), references/hud-and-minimap.md (new last note)

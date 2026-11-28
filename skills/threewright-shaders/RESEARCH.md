@@ -47,6 +47,13 @@ Best sources: threejs.org/tsl and docs pages, the three.js webgpu examples sourc
 
 Newest first.
 
+### R-20261128-1 · 2026-11-28 · Harvest: VFX beats and the HDR bloom target
+- Summary: five-beat VFX timing (anticipation, telegraph, impact with a 50-110 ms dip, payload, aftermath), shape families per effect and a depth pre-pass for soft layers, from https://github.com/majidmanzarpour/threejs-game-skills (MIT, majidmanzarpour), written fresh into references/vfx-beats.md. The source says the default EffectComposer clamps HDR at 8 bits; three 0.186.1 `EffectComposer.js` line 69 makes a HalfFloatType target by default, so only a hand-passed target without a type clamps. `tw lint` rule `bloom-8bit` targets that case.
+- Track: subject
+- Sources: https://github.com/majidmanzarpour/threejs-game-skills (MIT, majidmanzarpour); three 0.186.1 examples/jsm/postprocessing/EffectComposer.js, UnrealBloomPass.js
+- Magnitude: minor (new reference and lint rule; the source's claim corrected)
+- Applied: C-20261128-1
+
 ### R-20261120-1 · 2026-11-20 · Ray Tracing Gems (2019): methods that carry to shader ray tracers in the browser
 - Summary: Haines and Akenine-Moller (eds.), Ray Tracing Gems, Apress/NVIDIA 2019, CC BY-NC-ND 4.0. Carries: self-intersection offsets along the geometric normal scaled by coordinate magnitude (ch. 6, Wachter and Binder); precise ray/sphere roots (ch. 7, Haines, Gunther, Akenine-Moller); bump terminator shadowing (ch. 12, Conty Estevez, Lecocq, Stein); Monte Carlo sampling, the sampling zoo and firefly suppression (ch. 15 and 17, Pharr; ch. 16, Shirley et al.); environment mip from ray cones (ch. 21, Akenine-Moller and Nilsson); delta tracking (ch. 28, Raab). Does not carry: DXR host setup and RTX pipelines (ch. 3, 9, 10, 13, 14) and the 2019 hybrid engines (Parts V, VI). Dated: GGX normal-distribution sampling; VNDF is current (three r181+ PMREM). three-gpu-pathtracer 0.0.28 exposes `WebGLPathTracer.filterGlossyFactor` (typed, not in its README). Paraphrased; no code or equations copied (NoDerivatives).
 - Track: subject
