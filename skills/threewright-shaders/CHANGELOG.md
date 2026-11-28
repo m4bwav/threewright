@@ -2,19 +2,19 @@
 
 Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with the reason. Reasons cite findings in [RESEARCH.md](RESEARCH.md) (`R-`), lessons in [LEARNINGS.md](LEARNINGS.md) (`L-`), and test runs in [TESTS.md](TESTS.md) (`T-`). State in `evergreen.json`. Protocol: the installed evergreen plugin (`protocol: "plugin"` in evergreen.json).
 
-Entry shape: `### C-20261128-2 · 2026-11-28 · Reference-matched materials: fixed previews, capped rewrites
-- because: technique harvest vast-shaderagent (https://github.com/VAST-AI-Research/ShaderAgent)
-- files: SKILL.md, Step 3: verify
-
-New item 4: judge a material against a reference on three fixed preview scenes and the photo's marked region, cap node-structure rewrites at 3 and tune numbers between them.
-
-### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
+Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
 ### C-20261128-2 · 2026-11-28 · GPU compute particles recipe
 - because: technique harvest item three-vfx (Three-VFX by mustache-dev, MIT)
 - files: kb/recipes/gpu-compute-particles.md (new), references/particles.md (pointer)
 
 Storage-buffer state, lifetime curves baked to a 64x1 texture, shared respawn with hashed seeds, one instanced sprite, sort trade-offs; checked on WebGPU and the WebGL2 fallback.
+
+### C-20261128-2 · 2026-11-28 · Reference-matched materials: fixed previews, capped rewrites
+- because: technique harvest vast-shaderagent (https://github.com/VAST-AI-Research/ShaderAgent)
+- files: SKILL.md, Step 3: verify
+
+New item 4: judge a material against a reference on three fixed preview scenes and the photo's marked region, cap node-structure rewrites at 3 and tune numbers between them.
 
 ### C-20261128-1 · 2026-11-28 · VFX beats reference and bloom-8bit lint
 - because: R-20261128-1 (technique harvest: mm-vfx-anticipation-impact-aftermath)
