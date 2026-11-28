@@ -4,6 +4,12 @@ Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261128-2 · 2026-11-28 · GPU compute particles recipe
+- because: technique harvest item three-vfx (Three-VFX by mustache-dev, MIT)
+- files: kb/recipes/gpu-compute-particles.md (new), references/particles.md (pointer)
+
+Storage-buffer state, lifetime curves baked to a 64x1 texture, shared respawn with hashed seeds, one instanced sprite, sort trade-offs; checked on WebGPU and the WebGL2 fallback.
+
 ### C-20261128-1 · 2026-11-28 · VFX beats reference and bloom-8bit lint
 - because: R-20261128-1 (technique harvest: mm-vfx-anticipation-impact-aftermath)
 - files: SKILL.md (reference list), references/vfx-beats.md (new), kb/rules/lint-rules.json (bloom-8bit)

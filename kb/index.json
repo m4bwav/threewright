@@ -2305,6 +2305,35 @@
    "bytes": 4690
   },
   {
+   "slug": "gpu-compute-particles",
+   "kind": "recipe",
+   "path": "recipes/gpu-compute-particles.md",
+   "title": "GPU compute particles in TSL (storage buffers, lifetime curves, WebGL2 fallback)",
+   "summary": "Tens of thousands of particles simulated by TSL compute in storage buffers, with size, opacity and colour over lifetime baked to a 64x1 curve texture, drawn as one instanced sprite; the same code runs on the WebGL2 fallback.",
+   "tags": [
+    "tsl",
+    "compute",
+    "particles",
+    "vfx",
+    "instancedArray",
+    "storage-buffer",
+    "lifetime-curve",
+    "webgpu"
+   ],
+   "applies_to": ">=r171",
+   "status": "current",
+   "renderer": "webgpu",
+   "last_verified": "2026-11-28",
+   "template": "html-webgpu",
+   "sections": [
+    "Goal",
+    "Code",
+    "Verify",
+    "Notes"
+   ],
+   "bytes": 10379
+  },
+  {
    "slug": "instanced-scatter",
    "kind": "recipe",
    "path": "recipes/instanced-scatter.md",
