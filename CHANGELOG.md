@@ -2,6 +2,11 @@
 
 Plugin versions. Skill-level changes are in each `skills/*/CHANGELOG.md`; the session record is `ai-docs/log.md`.
 
+## 1.19.0 · 2026-11-28
+
+- kb recipe `gpu-compute-particles`: TSL compute particles in `instancedArray` storage buffers (no ping-pong), size, opacity and colour over lifetime baked to a 64x1 curve texture sampled at age/lifetime, a shared respawn with hashed seeds, one `Sprite` with `count = N`. Checked with `tw check` on WebGPU and with `?webgl` on the WebGL2 fallback (20000 particles, 2 draw calls, OK both). Notes on when a bitonic sort is worth it, bursts from a ring index, and shared curve rows. threewright-shaders `references/particles.md` points to it.
+- Technique harvest of Three-VFX by mustache-dev (https://github.com/mustache-dev/Three-VFX, MIT), written fresh; no code reused.
+
 ## 1.18.0 · 2026-11-28
 
 - `tw score <scores.json> [--look shot.json] [--min premium|showcase]` (scripts/lib/score.mjs): a ten-category visual scorecard (0-3 from active-play shots), automatic failures that override the scores, the tier (below-premium, premium: all at least 2 and mean 2.3; showcase: six at 3, mean 2.7, before/after performance numbers), what blocks the next tier, and `CHECK` lines where the `tw shot --metrics` look numbers contradict a score above 2. Exit 1 below `--min`. Six tests in `tests/score.test.mjs` (boundaries at mean 2.29 and 2.30, five against six threes, each contradiction). threewright-games `references/visual-scorecard.md`; the done checklist step reports the tier.
