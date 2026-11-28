@@ -2,6 +2,10 @@
 
 Plugin versions. Skill-level changes are in each `skills/*/CHANGELOG.md`; the session record is `ai-docs/log.md`.
 
+## 1.19.1 · 2026-11-28
+
+- threewright-shaders Step 3: matching a material to a reference photo is judged on fixed previews (plane, sphere on light, sphere on dark) against the photo's marked region, with at most 3 structure rewrites and only numbers tuned between them. Method from ShaderAgent (VAST-AI-Research, SIGGRAPH Asia 2026), written fresh; its code has no licence and its scorer is non-commercial, so nothing reused. A `matfit` search script is a backlog seed, not built.
+
 ## 1.19.0 · 2026-11-28
 
 - kb recipe `gpu-compute-particles`: TSL compute particles in `instancedArray` storage buffers (no ping-pong), size, opacity and colour over lifetime baked to a 64x1 curve texture sampled at age/lifetime, a shared respawn with hashed seeds, one `Sprite` with `count = N`. Checked with `tw check` on WebGPU and with `?webgl` on the WebGL2 fallback (20000 particles, 2 draw calls, OK both). Notes on when a bitonic sort is worth it, bursts from a ring index, and shared curve rows. threewright-shaders `references/particles.md` points to it.
