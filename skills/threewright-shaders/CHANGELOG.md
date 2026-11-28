@@ -10,7 +10,7 @@ Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (ID
 
 Storage-buffer state, lifetime curves baked to a 64x1 texture, shared respawn with hashed seeds, one instanced sprite, sort trade-offs; checked on WebGPU and the WebGL2 fallback.
 
-### C-20261128-2 · 2026-11-28 · Reference-matched materials: fixed previews, capped rewrites
+### C-20261128-3 · 2026-11-28 · Reference-matched materials: fixed previews, capped rewrites
 - because: technique harvest vast-shaderagent (https://github.com/VAST-AI-Research/ShaderAgent)
 - files: SKILL.md, Step 3: verify
 
