@@ -47,6 +47,13 @@ Best sources: dimforge Rapier docs and changelog, the three.js games and physics
 
 Newest first.
 
+### R-20261128-1 · 2026-11-28 · Harvest: visual scorecard, VFX beats, legged locomotion, lip sync, netcode
+- Summary: from majidmanzarpour's MIT three.js game skills, read and written fresh. Built: a ten-category visual scorecard with premium and showcase tiers (references/visual-scorecard.md, `tw score`) and a legged-locomotion recipe (references/legged-locomotion.md, not built in a page). Knowledge only, nothing built: (1) lip sync, if a talking character is ever needed: drive each articulator (jaw, lips, tongue) by its own damped spring toward the viseme target, force a hard closure on bilabials (p, b, m) whatever the springs say, blend neighbouring visemes by a dominance union rather than an average, and check the mouth rig with an oral-rig validator; voicewright supplies the clips. No target does lip sync, so nothing was measured. (2) Netcode gap: the source's server reconciliation used a dead band, weaker than input replay; when a threewright game goes online, use client prediction with input-sequence replay on each server snapshot (Gambetta's method), not a dead band. Worth keeping: an N-bot load test that drives many headless clients against the server and reads tick time and bandwidth. (3) Physics ladder, first rung: lane, pickup and bullet games need only plain overlap tests (sphere or box against sphere or box in the fixed tick); reach for Rapier when bodies must stack, roll or collide with meshes.
+- Track: subject
+- Sources: https://github.com/majidmanzarpour/threejs-game-skills (MIT, majidmanzarpour), https://github.com/majidmanzarpour/threejs-procedural-spider (MIT); harvest notes mm-visual-scorecard-anchors, mm-procedural-legged-locomotion, mm-coarticulation-visemes, mm-authoritative-server-sim, mm-gameplay-game-feel-genre
+- Magnitude: minor (new references, one CLI command)
+- Applied: C-20261128-2
+
 ### R-20260926-1 · 2026-09-26 · Initial research
 - Summary: Initial research: stack choices, loop and input, performance, assets, multiplayer, vibe-coded games, distribution, automated testing. Distilled into the knowledge base under `kb/` and this skill's SKILL.md.
 - Track: subject

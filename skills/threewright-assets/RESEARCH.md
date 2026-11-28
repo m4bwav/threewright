@@ -47,6 +47,13 @@ Best sources: glTF Transform docs, meshoptimizer repo, Khronos glTF extensions a
 
 Newest first.
 
+### R-20261128-1 · 2026-11-28 · Asset route: procedural SDF animals
+- Summary: majidmanzarpour's MIT SDF animal library builds animals from signed distance fields with species as data, seeded variation and a worker build, then bakes meshes. Its bake format adds nothing over GLB, so export to GLB and treat it as a route for games that need many animal variants from one generator. Not tried here.
+- Track: subject
+- Sources: https://github.com/majidmanzarpour (MIT); harvest note mm-sdf-animals-bake-format
+- Magnitude: minor (a route, no change)
+- Applied: none
+
 ### R-20261017-1 · 2026-10-17 · Subject: 3D models for three.js, the developer's side
 - Summary: What a model must be for three.js: glTF 2.0 GLB in metres, +Y up; ORM packing matches three's channels (AO red, roughness green, metalness blue); lightmaps on TEXCOORD_1 load as `uv1` with `texture.channel = 1`; KTX2 ETC1S for colour, UASTC for normals and ORM (Khronos KTX Artist Guide); meshopt versus Draco and quantization (gltfpack 1.3.0 defaults 14/12/8 bits); KHR_meshopt_compression is a release candidate that GLTFLoader already reads; `gltf-transform optimize` 4.5.1 joins named meshes and flattens by default; styles and what each asks of the model. Distilled into kb topic `models-for-the-web`; polywright keeps the artist's side.
 - Track: subject

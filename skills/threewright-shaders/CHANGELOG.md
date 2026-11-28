@@ -4,6 +4,12 @@ Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261128-1 · 2026-11-28 · VFX beats reference and bloom-8bit lint
+- because: R-20261128-1 (technique harvest: mm-vfx-anticipation-impact-aftermath)
+- files: SKILL.md (reference list), references/vfx-beats.md (new), kb/rules/lint-rules.json (bloom-8bit)
+
+Beat shares, the pre-impact dip, one age-driven clock, shape families, the HalfFloat target rule (corrected against r186) and the depth pre-pass.
+
 ### C-20261128-1 · 2026-11-28 · pencil hatching reference (untested in three.js)
 - because: user request (technique harvest 2026-11-28: kevintngo-procedural-rpg)
 - files: SKILL.md (reference list), references/pencil-hatching.md (new)
