@@ -2,9 +2,12 @@
 // threewright CLI. Zero dependencies: Node 22+ and a Chrome or Chromium install.
 // Every command prints compact text (or --json) so an agent spends as few tokens
 // as possible: errors and scene summaries as text, images only when asked.
+// harvestwright: mrdoob-codevember-2026 https://github.com/mrdoob/codevember-2026 tier - 2026-11-28
+// harvestwright: mrdoob-starter-kit-racing https://github.com/mrdoob/Starter-Kit-Racing tier - 2026-11-28
+// harvestwright: mrdoob-slop-newyork https://github.com/mrdoob/slop-newyork tier - 2026-11-28
 
-import { existsSync, readFileSync, statSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { existsSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { dirname, extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs, list } from './lib/args.mjs';
 
@@ -32,6 +35,11 @@ Verify a page (file, folder with index.html, or URL); text first, images on requ
                         draw calls and triangles per frame, geometry, texture and heap growth
                         --fly "<js using u>" moves the camera each frame (u runs 0 to 1 over the run);
                         bare --fly calls the page's window.flyThrough(u); --target-ms 16.7 fails when p95 is over
+  perf <page> --cull-report [--strict]   instanced and batched meshes whose bounds span the scene
+                        or the far plane, so frustum culling never drops them (chunk them into cells)
+  audio <module.js> --export <Class> --set k=v,... [--set ...] [--seconds 1] [--rate 48000] [--wav f.wav]
+                        render a DSP class (new C(sampleRate); process(buf, n, ...params)) offline in
+                        Node: rms, peak, zero crossings per second, CPU ms per second of audio
   play <page|dist> [--bot bot.mjs | --monkey] [--seconds 60] [--seed 1] [--stuck 5] [--out dir]
                         closed-loop play: each tick read the state (--state "<js>", __game.snapshot(),
                         __game.state() or render_game_to_text(); a frame hash when none), the bot's
@@ -63,7 +71,9 @@ Verify a page (file, folder with index.html, or URL); text first, images on requ
   video <page> --out f.mp4|.webm|.gif|.mov --seconds 5 --fps 30 [--alpha] [--frames-dir d]
                         deterministic capture via ffmpeg (alpha: .webm or .mov, page cleared transparent;
                         --capture canvas reads the canvas alone, without HTML overlays; a page's
-                        __tw.renderFrame(i, fps) or advanceTime(ms) drives the frames when defined)
+                        __tw.renderFrame(i, fps) or advanceTime(ms) drives the frames when defined;
+                        --audio file.wav muxes a file, --audio page muxes the page's offline
+                        __tw.renderAudio(seconds, sampleRate) WAV [--sample-rate 48000 --keep-wav])
   --actions "key KeyW 500; click 480,270; drag 100,100 300,120; wheel 480,270 -120; type hi; wait 500"
                         input sent before check, shot, sheet or video measures or captures
       page options: --size 960x540 --dpr 1 --gl auto|gpu|swiftshader --webgpu --wait 1000 --root dir
@@ -102,7 +112,7 @@ Static tools (no browser):
 Global: --json for machine output. Image costs use Claude's 28 px patches (TW_IMAGE_TIER=standard
 for models before Claude 4.7).`;
 
-const BOOLS = ['json', 'canvas', 'webgpu', 'headed', 'strict', 'reducedMotion', 'reduced-motion', 'alpha', 'check', 'all', 'help', 'fix', 'keepFrames', 'force', 'md', 'tree', 'labels', 'sources', 'offline', 'dry-run', 'no-vendor', 'monkey', 'pixels', 'metrics'];
+const BOOLS = ['json', 'canvas', 'webgpu', 'headed', 'strict', 'reducedMotion', 'reduced-motion', 'alpha', 'check', 'all', 'help', 'fix', 'keepFrames', 'force', 'md', 'tree', 'labels', 'sources', 'offline', 'dry-run', 'no-vendor', 'monkey', 'pixels', 'metrics', 'cull-report', 'cullReport'];
 
 function print(obj, asJson, textFn) {
   if (asJson) console.log(JSON.stringify(obj, null, 2));
@@ -367,6 +377,13 @@ const commands = {
     const targetMs = a.targetMs ? Number(a.targetMs) : null;
     return withPage(a._[1], a, async (ctx) => {
       await ctx.settle({ wait: Number(a.wait || 1000) });
+      if (a.cullReport) {
+        const { CULL_REPORT_JS, formatCull } = await import('./lib/cull.mjs');
+        const rep = await ctx.page.eval(CULL_REPORT_JS);
+        print(rep, a.json, formatCull);
+        if (a.strict && rep.flagged > 0) process.exitCode = 1;
+        return;
+      }
       if (throttle > 1) await ctx.page.send('Emulation.setCPUThrottlingRate', { rate: throttle });
       // Frame times from requestAnimationFrame, with renderer counters per frame.
       const raw = await ctx.page.eval(`new Promise((done) => {
@@ -461,7 +478,7 @@ const commands = {
   },
 
   async video(a) {
-    const { hasFfmpeg, recordVideo } = await import('./lib/video.mjs');
+    const { hasFfmpeg, recordVideo, pageHasAudioHook, renderPageAudio, muxAudio } = await import('./lib/video.mjs');
     const fps = Number(a.fps || 30);
     const frames = a.frames ? Number(a.frames) : Math.round(Number(a.seconds || 5) * fps);
     if (a.out && !hasFfmpeg()) throw new Error('ffmpeg not found on PATH (set TW_FFMPEG); use --frames-dir to save PNG frames only');
@@ -469,7 +486,26 @@ const commands = {
     return withPage(a._[1], a, async (ctx) => {
       await ctx.settle({ wait: 0 });
       await doActions(ctx, a, { virtual: true });
-      const r = await recordVideo(ctx, { out: a.out, frames, fps, mode: a.capture || 'page', crf: a.crf ? Number(a.crf) : undefined, scale: a.scale, audio: a.audio, alpha: !!a.alpha, framesDir: a.framesDir, start: Number(a.start || 0) });
+      // --audio page (harvestwright: mrdoob-codevember-2026 https://github.com/mrdoob/codevember-2026 tier - 2026-11-28):
+      // frames first into a silent file, then the page's offline audio, then a mux into --out.
+      const pageAudio = a.audio === 'page';
+      const sib = (suffix) => { const e = extname(a.out); return a.out.slice(0, a.out.length - e.length) + suffix; };
+      let silent = null;
+      if (pageAudio) {
+        if (!a.out || extname(a.out).toLowerCase() === '.gif') throw new Error('--audio page needs --out .mp4, .webm or .mov');
+        if (!(await pageHasAudioHook(ctx))) throw new Error('--audio page: the page has no window.__tw.renderAudio(seconds, sampleRate); define it to render the soundtrack in an OfflineAudioContext and return WAV bytes as base64');
+        silent = sib('.noaudio' + extname(a.out));
+      }
+      const r = await recordVideo(ctx, { out: pageAudio ? silent : a.out, frames, fps, mode: a.capture || 'page', crf: a.crf ? Number(a.crf) : undefined, scale: a.scale, audio: pageAudio ? undefined : a.audio, alpha: !!a.alpha, framesDir: a.framesDir, start: Number(a.start || 0) });
+      if (pageAudio) {
+        const rate = Number(a.sampleRate || 48000);
+        const wav = await renderPageAudio(ctx, { seconds: r.seconds, sampleRate: rate });
+        const wavPath = sib('.wav');
+        writeFileSync(wavPath, wav);
+        try { muxAudio(r.out, wavPath, resolve(a.out)); } finally { rmSync(r.out, { force: true }); if (!a.keepWav) rmSync(wavPath, { force: true }); }
+        r.out = resolve(a.out);
+        r.audio = { source: 'page renderAudio()', sampleRate: rate, wavBytes: wav.length };
+      }
       const { digestLogs } = await import('./lib/page.mjs');
       const logs = digestLogs(ctx.logs);
       const size = r.out && existsSync(r.out) ? statSync(r.out).size : 0;
@@ -526,6 +562,7 @@ const commands = {
 
   async play(a) { const m = await import('./lib/play.mjs'); return m.cmdPlay(a, print, pageOpts, list); },
   async feel(a) { const m = await import('./lib/feel.mjs'); return m.cmdFeel(a, print, pageOpts); },
+  async audio(a) { const m = await import('./lib/audio.mjs'); return m.cmdAudio(a, print); },
   async score(a) { const m = await import('./lib/score.mjs'); return m.cmdScore(a, print); },
   async size(a) { const m = await import('./lib/size.mjs'); return m.cmdSize(a, print); },
   async lint(a) { const m = await import('./lib/lint.mjs'); return m.cmdLint(a, print); },

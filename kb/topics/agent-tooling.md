@@ -7,10 +7,13 @@ tags: [mcp, agent, devtools, token budget, screenshot, tw]
 applies_to: any
 status: current
 renderer: both
-last_verified: 2026-09-26
-sources: [ai-docs/research/2026-09-26-mcp-and-ai-tools.md, ai-docs/research/2026-09-26-scenarios-xr-and-testing.md]
+last_verified: 2026-11-28
+sources: [ai-docs/research/2026-09-26-mcp-and-ai-tools.md, ai-docs/research/2026-09-26-scenarios-xr-and-testing.md, https://github.com/mrdoob/Starter-Kit-Racing, https://github.com/mrdoob/slop-newyork]
 related: [verification-ladder, testing, headless-and-ci]
 ---
+
+<!-- harvestwright: mrdoob-starter-kit-racing https://github.com/mrdoob/Starter-Kit-Racing tier - 2026-11-28 -->
+<!-- harvestwright: mrdoob-slop-newyork https://github.com/mrdoob/slop-newyork tier - 2026-11-28 -->
 
 # Agent tooling for three.js
 
@@ -22,6 +25,9 @@ related: [verification-ladder, testing, headless-and-ci]
 - Concrete numbers worth knowing when budgeting a verification loop (measured 2026-09-26): `tw check` on a starter template printed 767 bytes (about 190 tokens); `tw scene` printed 226 bytes; a full canvas screenshot through `threejs-devtools-mcp` at 1920x1080 costs 2,691 tokens inline, the same image `tw shot` would instead write to disk and report the path plus that same cost estimate, letting you decide whether to actually read it.
 - Ideas worth reusing from the wider tool landscape even without adopting the tool itself: a `dispose_check` that compares `renderer.info.memory` counts against unique in-scene geometries and textures (see `memory-and-disposal`); a `perf_monitor` reporting frame-time p50/p95/p99 with spike detection, not just an average fps; a `scene_diff` that snapshots and diffs the graph across two points in time; a labeled multi-view contact sheet that groups duplicate objects (`Mesh x240 'bolt'`) instead of listing each one, the same idea `tw scene` and `tw sheet` already implement.
 - The verification-ladder discipline (`verification-ladder`) generalizes across every tool in this space: text first (console errors, `renderer.info` counts, a scene-graph dump), then a small screenshot only for a genuinely visual question, then a pixel diff rather than a human "looks fine" judgment for anything that repeats.
+- A short project steering file beats rules: a one-line purpose, a file-by-file map, and the magic numbers an agent would otherwise guess, each with the constant that holds it (cell size, scale, friction, orientation maps) and where the source data lives (mrdoob/Starter-Kit-Racing CLAUDE.md, 40 lines, 2026-11-28).
+- For remixable projects, a PORTING-style fork map sorts files into keep as is, reads replaceable data, and specific to this project, with the generator, source and format of each data file; every generated file names its generator on line 1 (mrdoob/slop-newyork, 2026-11-28).
+- Procedural audio is testable without ears: keep the DSP in a plain class and render it in Node with `tw audio <module.js> --export <Class> --set k=v` (rms, zero crossings, CPU per second of audio). See `procedural-game-audio`.
 
 ## Pitfalls
 

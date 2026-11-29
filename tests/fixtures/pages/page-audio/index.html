@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <!-- harvestwright: mrdoob-codevember-2026 https://github.com/mrdoob/codevember-2026 tier - 2026-11-28 -->
+  <title>fixture: a page that renders its own 440 Hz tone for tw video --audio page</title>
+  <script type="importmap">
+  { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js" } }
+  </script>
+</head>
+<body style="margin:0">
+  <script type="module">
+    import * as THREE from 'three';
+    const renderer = new THREE.WebGLRenderer();
+    renderer.setSize(innerWidth, innerHeight);
+    document.body.appendChild(renderer.domElement);
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.1, 50);
+    camera.position.z = 4;
+    const box = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshNormalMaterial());
+    scene.add(box);
+
+    // One time function drives picture and sound.
+    const tw = (window.__tw ??= {});
+    tw.renderFrame = (i, fps) => { box.rotation.y = (i / fps) * Math.PI; renderer.render(scene, camera); };
+
+    // 16-bit PCM mono WAV from an AudioBuffer, as base64.
+    function wavBase64(buf) {
+      const ch = buf.getChannelData(0), n = ch.length, bytes = new DataView(new ArrayBuffer(44 + n * 2));
+      const str = (o, s) => { for (let k = 0; k < s.length; k++) bytes.setUint8(o + k, s.charCodeAt(k)); };
+      str(0, 'RIFF'); bytes.setUint32(4, 36 + n * 2, true); str(8, 'WAVE'); str(12, 'fmt ');
+      bytes.setUint32(16, 16, true); bytes.setUint16(20, 1, true); bytes.setUint16(22, 1, true);
+      bytes.setUint32(24, buf.sampleRate, true); bytes.setUint32(28, buf.sampleRate * 2, true);
+      bytes.setUint16(32, 2, true); bytes.setUint16(34, 16, true); str(36, 'data'); bytes.setUint32(40, n * 2, true);
+      for (let k = 0; k < n; k++) bytes.setInt16(44 + k * 2, Math.max(-1, Math.min(1, ch[k])) * 32767, true);
+      let bin = ''; const u8 = new Uint8Array(bytes.buffer);
+      for (let k = 0; k < u8.length; k += 0x8000) bin += String.fromCharCode(...u8.subarray(k, k + 0x8000));
+      return btoa(bin);
+    }
+
+    tw.renderAudio = async (seconds, sampleRate) => {
+      const ctx = new OfflineAudioContext(1, Math.ceil(seconds * sampleRate), sampleRate);
+      const osc = new OscillatorNode(ctx, { frequency: 440 });
+      const gain = new GainNode(ctx, { gain: 0.3 });
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(0);
+      return wavBase64(await ctx.startRendering());
+    };
+    renderer.render(scene, camera);
+  </script>
+</body>
+</html>

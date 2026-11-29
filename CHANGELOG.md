@@ -2,6 +2,14 @@
 
 Plugin versions. Skill-level changes are in each `skills/*/CHANGELOG.md`; the session record is `ai-docs/log.md`.
 
+## 1.20.0 · 2026-11-28
+
+- `tw video --audio page`: after the frames, tw calls the page's `window.__tw.renderAudio(seconds, sampleRate)` (an OfflineAudioContext render returned as base64 WAV), checks the RIFF header and muxes it (AAC in MP4, Opus in WebM, PCM in MOV, `-shortest`; `--sample-rate`, `--keep-wav`). A page without the hook fails with a clear error. Test: tests/fixtures/pages/page-audio (440 Hz): one AAC stream, 2.000 s against 2.000 s of video; before, the same page gave no audio stream. Held-out chirp page in WebM: Opus, 3.001 s against 3.000 s. threewright-video Steps 2 and 3 and kb `capture-stills-and-video` "Audio from the page" (loop-lock rule, music on the scene clock).
+- `tw audio <module.js> --export <Class> --set k=v,...` (scripts/lib/audio.mjs): renders a DSP class (`new C(sampleRate)`, `process(buf, n, ...params)`) offline in Node and prints rms, peak, zero crossings per second and CPU per second of audio, optional 16-bit WAV. Unit test on a sine fixture (rms and zero crossings within 1%). Held-out: the Starter-Kit-Racing EngineCore gave the evaluator's numbers exactly. New kb recipe `procedural-game-audio`.
+- `tw perf <page> --cull-report [--strict]` (scripts/lib/cull.mjs): flags InstancedMesh and BatchedMesh objects whose bounds span the scene or the far plane, so frustum culling never drops them. Fixture tests/fixtures/pages/cull-instanced (5 km mesh flagged, 10 m mesh not). Held-out forest page: 3000 trees over 800 m flagged (radius 574 against far 400); the same forest in 16 cells: 0 flagged. Plain `perf` only reported 1 draw call and 36000 triangles.
+- Knowledge: new recipe `share-clip-and-url-state` (live WebCodecs clip, scene in a base64url hash); performance, testing, geospatial-and-globes, agent-tooling and generative-art (audio-reactive) lines.
+- Technique harvest of mrdoob/codevember-2026, mrdoob/toys, mrdoob/Starter-Kit-Racing, mrdoob/slop-newyork (MIT, written fresh, no code reused) and mrdoob/sporel (no licence: ideas from notes only, code not opened).
+
 ## 1.19.1 · 2026-11-28
 
 - threewright-shaders Step 3: matching a material to a reference photo is judged on fixed previews (plane, sphere on light, sphere on dark) against the photo's marked region, with at most 3 structure rewrites and only numbers tuned between them. Method from ShaderAgent (VAST-AI-Research, SIGGRAPH Asia 2026), written fresh; its code has no licence and its scorer is non-commercial, so nothing reused. A `matfit` search script is a backlog seed, not built.

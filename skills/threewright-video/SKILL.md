@@ -3,6 +3,8 @@ name: threewright-video
 description: "Make videos, GIFs and stills from three.js scenes: product turntables, explainer and data animations, social clips in 16:9, 1:1 or 9:16, README GIFs, transparent overlays, image sequences; frame-exact and headless with tw video and ffmpeg, then checked without watching (frame count, colour tags, black or frozen frames, a frame strip). Use whenever the user asks to record, render, export or capture a three.js scene or page as MP4, WebM, GIF, MOV or PNG frames, make a turntable or a seamless loop, or 'turn this scene into a video'; also 'refresh threewright-video'. Not for editing existing footage and not for live screen recording of a desktop app."
 ---
 
+<!-- harvestwright: mrdoob-codevember-2026 https://github.com/mrdoob/codevember-2026 tier - 2026-11-28 -->
+
 # threewright-video
 
 Outcome: a video file (or GIF, or frames) rendered frame by frame from the scene, with the right size, length, codec and colour tags for where it will be posted, proven by ffprobe numbers and one frame strip, never by a claim.
@@ -22,11 +24,13 @@ Settle before rendering: destination (README, social, editor, web embed), aspect
 - Motion must come from time, never from a per-frame constant; tw replaces the page clock, so `THREE.Timer` and `setAnimationLoop` are captured exactly.
 - For exact control (turntables, camera paths, loops), define `window.__tw.renderFrame(i, fps)`, `__tw.duration` and `__tw.fps` (a game that already has `window.advanceTime(ms)` is stepped through it instead); a loop ends one step short of 360 degrees. Start from `TW new video-turntable <dir>` when it fits.
 - Expose `window.__tw.ready` when assets load asynchronously. Avoid temporal effects that ghost in stepped capture (TAA) unless the page steps them itself.
+- Sound the page makes itself (Web Audio): define `window.__tw.renderAudio(seconds, sampleRate)`. It rebuilds the audio graph in an `OfflineAudioContext(channels, seconds * sampleRate, sampleRate)`, renders it, and returns a WAV file as base64 (a `data:` prefix is fine). Never record live audio; offline rendering is exact and cannot drift from the frames.
+- Drive the music from the same time function as `renderFrame` (chord changes, hits, swells scheduled at scene times), and pick motion and music periods that all repeat within the clip, so a loop loops in sound too.
 - Alpha needs `alpha: true`, a transparent clear colour, no `scene.background` and no CSS background.
 
 ## Step 3: capture
 
-`TW video <page> --out clip.mp4 --seconds 6 --fps 30 --size 1920x1080` (add `--alpha` for WebM or MOV with transparency, `--capture canvas` to read the canvas instead of the page, `--frames-dir d` for PNG frames). The recipe with every variant: `TW kb show capture-stills-and-video --section Code`.
+`TW video <page> --out clip.mp4 --seconds 6 --fps 30 --size 1920x1080` (add `--alpha` for WebM or MOV with transparency, `--capture canvas` to read the canvas instead of the page, `--frames-dir d` for PNG frames). Add `--audio page` to mux the page's `renderAudio` track (AAC in MP4, Opus in WebM, PCM in MOV, cut to the shorter stream; `--sample-rate 48000`, `--keep-wav` keeps the WAV); a page without the hook fails with a clear error. `--audio file.wav` muxes a file instead. Check: `ffprobe -show_entries stream=codec_type,duration` lists one audio stream as long as the video. The recipe with every variant: `TW kb show capture-stills-and-video --section Code`.
 
 ## Step 4: verify without watching
 

@@ -59,6 +59,8 @@ gltfLoader.load(
 );
 ```
 
+Alternative Draco decoder: mrdoob/draco.js (MIT, a pure-JavaScript port of Google's Apache-2.0 decoder) drops in for DRACOLoader. It is about 18 KB gzipped against about 100 KB for the WASM decoder and wrapper (measured 2026-11-28), and needs no WASM, so it suits one-model pages, strict CSP and hosts that block WASM. It reads triangle meshes only (bitstream 2.2, no point clouds, metadata not returned); keep the WASM decoder for many meshes or point clouds. Its speed claim (1.0-1.4x of WASM) is unmeasured here.
+
 Only wire the decoder(s) a given file actually needs. `tw glb model.glb` names them by inspecting the file's extensions before you write any loader code, so an asset with no Draco or KTX2 content does not need `setDRACOLoader`/`setKTX2Loader` at all. `GLTFLoader` tags base color and emissive textures `SRGBColorSpace` itself; you never need to set `colorSpace` by hand on textures it loads (see `color-management`).
 
 ## Verify

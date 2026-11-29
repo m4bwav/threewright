@@ -4,6 +4,11 @@ Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261128-1 · 2026-11-28 · mrdoob harvest: audio, share, culling
+- because: technique harvest of five mrdoob repositories (notes in the technique-harvest workdir)
+- files: kb/recipes/procedural-game-audio.md (new), kb/recipes/share-clip-and-url-state.md (new), kb/recipes/capture-stills-and-video.md (Audio from the page), kb/topics/performance.md, kb/topics/testing.md, kb/topics/agent-tooling.md, kb/scenarios/geospatial-and-globes.md, kb/scenarios/generative-art.md
+- Two new recipes and short additions; the audio and culling claims are backed by `tw audio`, `tw video --audio page` and `tw perf --cull-report` tests. The share recipe is unverified in a page.
+
 ### C-20261119-1 · 2026-11-19 · Pixel art render target recipe
 - because: user request (technique harvest of the Murder engine pixel camera)
 - files: kb/recipes/pixel-art-render-target.md (new)

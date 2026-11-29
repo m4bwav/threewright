@@ -7,11 +7,13 @@ tags: [spherical polygon, gnomonic, great circle, point in polygon, planet, geos
 applies_to: ">=r167"
 status: current
 renderer: webgl
-last_verified: 2026-09-26
-sources: [ai-docs/research/2026-09-26-scenarios-xr-and-testing.md, ai-docs/research/2026-09-26-ecosystem-libraries.md]
+last_verified: 2026-11-28
+sources: [ai-docs/research/2026-09-26-scenarios-xr-and-testing.md, ai-docs/research/2026-09-26-ecosystem-libraries.md, https://github.com/mrdoob/slop-newyork]
 related: [3d-tiles-renderer, globe-gl, deck-gl, renderer-choice, 3d-chart-in-docs]
 template: html-importmap
 ---
+
+<!-- harvestwright: mrdoob-slop-newyork https://github.com/mrdoob/slop-newyork tier - 2026-11-28 -->
 
 # Maps and geospatial in 3D
 
@@ -48,6 +50,12 @@ template: html-importmap
 - Point in loop: project the loop and the point with the gnomonic projection onto the plane touching the sphere at the loop's centre (`p / dot(p, centre)`, then the two tangent axes). It sends every great circle to a straight line, so the usual flat crossing-number test is exact. It only works for a loop that fits in one hemisphere; split bigger ones.
 - Where two arcs cross: the great circles through a-b and c-d meet at plus or minus `normalize(cross(cross(a, b), cross(c, d)))`; keep the sign that lies between both pairs of end points. Parallel normals mean the arcs share a circle.
 - The `globe` template ships these as `sphereMath.mjs` (`pointInSphericalPolygon`, `arcIntersection`, `gnomonic`), plain arrays with no three.js, covered by a Node test.
+
+### A city from OpenStreetMap
+
+- Use one local metric world frame: metres on a flat plane, origin at a named crossing or landmark, axes turned to the street grid bearing (29 degrees for Manhattan), so streets line up with x and z and float32 stays precise.
+- Building heights: `height` when tagged, else `building:levels` x 3.2 m, else a guess by building type. Cache the Overpass response and pack footprints into a compact binary; each generated file names its generator on its first line.
+- OSM data is ODbL: credit it wherever city data ships. From mrdoob/slop-newyork (MIT code), 2026-11-28.
 
 ## Pitfalls
 

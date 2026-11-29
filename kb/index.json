@@ -45,14 +45,14 @@
    "applies_to": "any",
    "status": "current",
    "renderer": "both",
-   "last_verified": "2026-09-26",
+   "last_verified": "2026-11-28",
    "sections": [
     "Essentials",
     "Pitfalls",
     "Verify",
     "Notes"
    ],
-   "bytes": 5769
+   "bytes": 6892
   },
   {
    "slug": "animation-and-time",
@@ -446,7 +446,7 @@
     "Verify",
     "Notes"
    ],
-   "bytes": 10632
+   "bytes": 11428
   },
   {
    "slug": "post-processing",
@@ -550,14 +550,14 @@
    "applies_to": "any",
    "status": "current",
    "renderer": "both",
-   "last_verified": "2026-09-26",
+   "last_verified": "2026-11-28",
    "sections": [
     "Essentials",
     "Pitfalls",
     "Verify",
     "Notes"
    ],
-   "bytes": 5546
+   "bytes": 6183
   },
   {
    "slug": "text-and-labels",
@@ -704,7 +704,7 @@
     "Verify",
     "Notes"
    ],
-   "bytes": 4894
+   "bytes": 5385
   },
   {
    "slug": "3d-chart-in-docs",
@@ -881,7 +881,7 @@
    "applies_to": ">=r183",
    "status": "current",
    "renderer": "webgpu",
-   "last_verified": "2026-09-26",
+   "last_verified": "2026-11-28",
    "template": "html-webgpu",
    "sections": [
     "When",
@@ -891,7 +891,7 @@
     "Verify",
     "Notes"
    ],
-   "bytes": 6322
+   "bytes": 7221
   },
   {
    "slug": "geospatial-and-globes",
@@ -917,7 +917,7 @@
    "applies_to": ">=r167",
    "status": "current",
    "renderer": "webgl",
-   "last_verified": "2026-09-26",
+   "last_verified": "2026-11-28",
    "template": "html-importmap",
    "sections": [
     "When",
@@ -927,7 +927,7 @@
     "Verify",
     "Notes"
    ],
-   "bytes": 6771
+   "bytes": 7511
   },
   {
    "slug": "product-viewer",
@@ -2103,12 +2103,14 @@
     "ffmpeg",
     "capture",
     "headless",
-    "loop"
+    "loop",
+    "audio",
+    "web-audio"
    ],
    "applies_to": ">=r152",
    "status": "current",
    "renderer": "both",
-   "last_verified": "2026-09-26",
+   "last_verified": "2026-11-28",
    "template": "html-importmap",
    "sections": [
     "Goal",
@@ -2116,7 +2118,7 @@
     "Verify",
     "Notes"
    ],
-   "bytes": 5393
+   "bytes": 7697
   },
   {
    "slug": "css2d-labels",
@@ -2309,7 +2311,7 @@
    "kind": "recipe",
    "path": "recipes/gpu-compute-particles.md",
    "title": "GPU compute particles in TSL (storage buffers, lifetime curves, WebGL2 fallback)",
-   "summary": "Tens of thousands of particles simulated by TSL compute in storage buffers, with size, opacity and colour over lifetime baked to a 64x1 curve texture, drawn as one instanced sprite; the same code runs on the WebGL2 fallback.",
+   "summary": "TSL compute particles in storage buffers, size, opacity and colour over lifetime from a 64x1 curve texture, one instanced sprite draw; also runs on the WebGL2 fallback.",
    "tags": [
     "tsl",
     "compute",
@@ -2331,7 +2333,7 @@
     "Verify",
     "Notes"
    ],
-   "bytes": 10379
+   "bytes": 10323
   },
   {
    "slug": "instanced-scatter",
@@ -2410,7 +2412,7 @@
     "Verify",
     "Notes"
    ],
-   "bytes": 5818
+   "bytes": 6335
   },
   {
    "slug": "optimize-gltf",
@@ -2466,6 +2468,37 @@
     "Notes"
    ],
    "bytes": 8123
+  },
+  {
+   "slug": "procedural-game-audio",
+   "kind": "recipe",
+   "path": "recipes/procedural-game-audio.md",
+   "title": "Procedural game audio (engine synth, impacts, shared reverb) testable in Node",
+   "summary": "Synthesise a car engine from rpm and load, pre-render seeded impact one-shots, send everything to one convolver, and keep the DSP in a plain class so tw audio can render and measure it in Node.",
+   "tags": [
+    "audio",
+    "web-audio",
+    "audioworklet",
+    "engine",
+    "synth",
+    "impacts",
+    "reverb",
+    "convolver",
+    "procedural",
+    "sfx"
+   ],
+   "applies_to": ">=r152",
+   "status": "current",
+   "renderer": "both",
+   "last_verified": "2026-11-28",
+   "template": "html-importmap",
+   "sections": [
+    "Goal",
+    "Code",
+    "Verify",
+    "Notes"
+   ],
+   "bytes": 5163
   },
   {
    "slug": "raycast-hover-and-click",
@@ -2570,6 +2603,35 @@
     "Notes"
    ],
    "bytes": 4595
+  },
+  {
+   "slug": "share-clip-and-url-state",
+   "kind": "recipe",
+   "path": "recipes/share-clip-and-url-state.md",
+   "title": "Share button with a live WebCodecs clip and scene state in the URL hash",
+   "summary": "A user-facing Share button that records five seconds of the live canvas with WebCodecs into an MP4 and puts the scene in a base64url hash that rebuilds it on load.",
+   "tags": [
+    "share",
+    "webcodecs",
+    "videoencoder",
+    "mp4",
+    "url-hash",
+    "base64url",
+    "permalink",
+    "record"
+   ],
+   "applies_to": ">=r152",
+   "status": "current",
+   "renderer": "both",
+   "last_verified": "2026-11-28",
+   "template": "html-importmap",
+   "sections": [
+    "Goal",
+    "Code",
+    "Verify",
+    "Notes"
+   ],
+   "bytes": 4175
   },
   {
    "slug": "tsl-custom-material",

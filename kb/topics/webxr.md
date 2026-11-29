@@ -35,6 +35,7 @@ related: [renderer-choice, performance, accessibility]
 
 - `tw check <page>` reports the renderer and backend line even for a WebXR page rendered outside a session (the desktop preview before entering XR).
 - `tw check <page> --eval "renderer.xr.enabled"` confirms XR is actually turned on before assuming a session-entry bug is something else.
+- Desk testing hand tracking with a real hand: mrdoob/webxr-webcam-emulator (MIT, Chrome extension) fakes a WebXR session from the webcam via MediaPipe: face pose drives the head, 21 MediaPipe hand joints map to WebXR's 25 (the 4 missing metacarpals placed halfway from the wrist, 1 cm radius). It loads unpinned MediaPipe from a CDN and asks for all-URL access, so use a throwaway browser profile; it complements IWER (scripted/mouse input) and never replaces a headset check. (2026-11-28)
 - A real headset (or, at minimum, the IWER desktop emulator) is the only reliable verification for foveation, hand tracking and input model differences; no `tw` command substitutes for an actual XR session.
 
 ## Notes

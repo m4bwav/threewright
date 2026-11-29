@@ -1,6 +1,7 @@
 // Deterministic frame capture and encoding.
 // Time is virtual: each frame advances the page clock by exactly 1/fps seconds,
 // or calls the page's own window.__tw.renderFrame(i, fps) or window.advanceTime(ms) when it defines one.
+// harvestwright: mrdoob-codevember-2026 https://github.com/mrdoob/codevember-2026 tier - 2026-11-28 (--audio page: offline page audio, muxed)
 
 import { spawn, spawnSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -99,4 +100,28 @@ export async function recordVideo(ctx, { out, frames, fps, mode, crf, scale, aud
     if (code !== 0) throw new Error('ffmpeg failed: ' + ffErr.slice(-800));
   }
   return { out: outAbs, frames, fps, seconds: frames / fps, wallSeconds: (Date.now() - t0) / 1000, driver: { renderFrame: 'page renderFrame()', advanceTime: 'page advanceTime()', clock: 'virtual clock' }[res.driver] };
+}
+
+// --audio page: the page renders its own Web Audio offline over the same timeline as the frames.
+// Contract: window.__tw.renderAudio(seconds, sampleRate) returns (or resolves to) a WAV file as base64,
+// with or without a data: prefix. Idea from mrdoob/codevember-2026 day 18 (MIT), written fresh.
+export async function pageHasAudioHook(ctx) {
+  return ctx.page.eval('typeof (window.__tw && window.__tw.renderAudio) === "function"');
+}
+
+export async function renderPageAudio(ctx, { seconds, sampleRate = 48000 }) {
+  const b64 = await ctx.page.eval(`Promise.resolve(window.__tw.renderAudio(${seconds}, ${sampleRate}))`);
+  if (typeof b64 !== 'string' || !b64.length) throw new Error('window.__tw.renderAudio must return a WAV file as a base64 string');
+  const wav = Buffer.from(b64.slice(b64.indexOf(',') + 1), 'base64');
+  if (wav.toString('ascii', 0, 4) !== 'RIFF' || wav.toString('ascii', 8, 12) !== 'WAVE') throw new Error('window.__tw.renderAudio did not return WAV bytes (no RIFF/WAVE header)');
+  return wav;
+}
+
+// Copy the video stream, encode the WAV (AAC for MP4, Opus for WebM, PCM for MOV), stop at the shorter one.
+export function muxAudio(videoIn, wavIn, out) {
+  const ext = extname(out).toLowerCase();
+  const ac = ext === '.webm' ? ['-c:a', 'libopus'] : ext === '.mov' ? ['-c:a', 'pcm_s16le'] : ['-c:a', 'aac', '-b:a', '192k'];
+  const r = spawnSync(process.env.TW_FFMPEG || 'ffmpeg', ['-y', '-hide_banner', '-loglevel', 'error', '-i', videoIn, '-i', wavIn,
+    '-map', '0:v:0', '-map', '1:a:0', '-c:v', 'copy', ...ac, '-shortest', ...(ext === '.mp4' ? ['-movflags', '+faststart'] : []), out], { encoding: 'utf8' });
+  if (r.status !== 0) throw new Error('ffmpeg audio mux failed: ' + (r.stderr || '').slice(-800));
 }
