@@ -1,4 +1,5 @@
 // Unit tests for the tw CLI modules. No browser, no network: node --test tests/*.test.mjs
+// harvestwright: mrdoob-starter-kit-racing https://github.com/mrdoob/Starter-Kit-Racing tier - 2026-11-28
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -633,4 +634,21 @@ test('mobile-shell blocks match the fixture page and manifest', () => {
   for (const b of [...get('html'), ...get('js')]) assert.ok(page.includes(b), `fixture differs from block ${b.split('\n')[0]}`);
   assert.equal(JSON.parse(get('json')[0]).orientation, 'landscape');
   assert.equal(readFileSync(join(dir, 'manifest.webmanifest'), 'utf8'), get('json')[0]);
+});
+
+// harvestwright: mrdoob-starter-kit-racing https://github.com/mrdoob/Starter-Kit-Racing tier - 2026-11-28
+test('tw audio renders a DSP class offline and reports rms and zero crossings within 1%', () => {
+  const tw = join(dirname(fileURLToPath(import.meta.url)), '..', 'scripts', 'tw.mjs');
+  const fixture = join(dirname(fileURLToPath(import.meta.url)), 'fixtures', 'dsp', 'sine.mjs');
+  const r = spawnSync(process.execPath, [tw, 'audio', fixture, '--export', 'Sine', '--set', 'hz=440,amp=0.5', '--set', 'hz=1000,amp=1', '--json'], { encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stderr);
+  const [a, b] = JSON.parse(r.stdout);
+  assert.deepEqual(a.set, { hz: 440, amp: 0.5 });
+  assert.ok(Math.abs(a.rms - 0.5 / Math.SQRT2) / (0.5 / Math.SQRT2) < 0.01, `rms ${a.rms}`);
+  assert.ok(Math.abs(a.zcPerSec - 440) / 440 < 0.01, `zc ${a.zcPerSec}`);
+  assert.ok(Math.abs(b.rms - Math.SQRT1_2) / Math.SQRT1_2 < 0.01 && Math.abs(b.zcPerSec - 1000) / 1000 < 0.01, JSON.stringify(b));
+  assert.ok(a.cpuMsPerSec >= 0);
+  const bad = spawnSync(process.execPath, [tw, 'audio', fixture, '--export', 'Nope'], { encoding: 'utf8' });
+  assert.notEqual(bad.status, 0);
+  assert.match(bad.stderr, /no export Nope/);
 });

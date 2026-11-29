@@ -7,11 +7,13 @@ tags: [generative art, tsl, webgpu, compute, determinism, fxhash, seeded randomn
 applies_to: ">=r183"
 status: current
 renderer: webgpu
-last_verified: 2026-09-26
-sources: [ai-docs/research/2026-09-26-scenarios-xr-and-testing.md, ai-docs/research/2026-09-26-direction.md]
+last_verified: 2026-11-28
+sources: [ai-docs/research/2026-09-26-scenarios-xr-and-testing.md, ai-docs/research/2026-09-26-direction.md, https://github.com/mrdoob/sporel]
 related: [tsl, webgpu-support, seeded-randomness, tsl-custom-material, renderer-choice, webgpu-backend-check]
 template: html-webgpu
 ---
+
+<!-- harvestwright: mrdoob-sporel https://github.com/mrdoob/sporel tier - 2026-11-28 -->
 
 # Generative art and creative coding
 
@@ -37,6 +39,13 @@ template: html-webgpu
 - Ship Low, Medium and High detail presets (instance counts, terrain resolution, pixel ratio) chosen from a menu or a first-second frame-time probe, so a phone loads Low and still runs (Abyssal Garden thread, r/ClaudeAI 2026-11: about two million kelp leaves on High, playable on a weak phone on Low).
 - Keep the build prompt next to the output as `prompt.txt`, and judge renders with a blind critic that sees only screenshots (skills/threewright-games/references/render-critic.md).
 - Measure on a fixed camera path: `tw perf <page> --fly "camera.position.set(Math.sin(u*6.28)*20, 5, Math.cos(u*6.28)*20); camera.lookAt(0,0,0)" --seconds 60 --target-ms 16.7`.
+
+### Audio-reactive pieces
+
+- Make the song the clock: every animated value (camera orbit, dolly, particle phase) reads the audio element's `currentTime`, not a frame counter, so seeking, pausing and frame-by-frame capture stay in sync.
+- Pick a few FFT bins by ear for the specific track instead of a generic bass, mid, treble split: one low bin for brightness, one mid bin for colour, and threshold tests on other bins that multiply an effect (x2, x6) so hits flash.
+- Square the level so quiet passages go dark instead of hovering at half brightness.
+- Particles: `gpu-compute-particles`; glow: `bloom-webgl` or `bloom-webgpu`; a video with the track: `capture-stills-and-video` (`--audio file.wav`). Idea from mrdoob/sporel (no licence: ideas only, no code), 2026-11-28.
 
 ## Pitfalls
 

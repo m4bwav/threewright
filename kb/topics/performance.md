@@ -8,10 +8,12 @@ applies_to: ">=r183"
 status: current
 renderer: both
 last_verified: 2026-11-28
-sources: [ai-docs/research/2026-09-26-games.md, ai-docs/research/2026-09-26-scenarios-xr-and-testing.md, ai-docs/research/2026-09-26-direction.md]
+sources: [ai-docs/research/2026-09-26-games.md, ai-docs/research/2026-09-26-scenarios-xr-and-testing.md, ai-docs/research/2026-09-26-direction.md, https://github.com/mrdoob/slop-newyork]
 related: [instanced-scatter, memory-and-disposal, bundle-size, renderer-choice, adaptive-quality]
 template: html-importmap
 ---
+
+<!-- harvestwright: mrdoob-slop-newyork https://github.com/mrdoob/slop-newyork tier - 2026-11-28 -->
 
 # Performance budgets and techniques
 
@@ -45,6 +47,7 @@ Cap `renderer.setPixelRatio` at 2 (1.5 or lower on low-end phones), and drop it 
 - Optimising before finding the bottleneck. Change one thing and watch frame time: halve the pixel ratio (a large drop means fill or fragment shading is the limit), cut draw calls or hide most objects (a drop means CPU submission), simplify materials to `MeshBasicMaterial` (a drop means shading). If none moves it, the cost is in your own JavaScript. Dense tiny triangles (grass, over-tessellated meshes) also cost pixel time, since the GPU shades 2x2 pixel quads (Real-Time Rendering 4e §18.2, pp. 786-787).
 - Averaging fps or adding fps costs. Fps is a reciprocal: report mean, p95 and worst frame time in ms, and add effect costs in ms (a 2 ms bloom is 2 ms at any frame rate). Measure with the vsync cap in mind, repeat runs, and compare A/B on one machine because clocks drift with heat (RTR 4e §18.3, pp. 788-789).
 - Assuming WebGPURenderer is a free performance upgrade: for CPU-bound scenes with many unique draws it can be several times slower to first render than WebGLRenderer on the same hardware. See `renderer-choice`.
+- An `InstancedMesh` scattered over the whole map is never frustum culled: its bounding sphere is as big as the map, so every instance is transformed in the view pass and in every shadow cascade. Split it into spatial cells (250 to 1000 m in a city), hide small props past a size-based distance (an object s metres tall is about s / d x 1100 px on a 1300 px view; floor the distance at the shadow cascade reach), and give big static shadow casters cheap position-only proxies on a layer only the cascade cameras render. `tw perf <page> --cull-report` flags meshes whose bounds span the scene or the far plane. From mrdoob/slop-newyork (MIT), 2026-11-28.
 
 ## Verify
 

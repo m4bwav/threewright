@@ -1,4 +1,6 @@
 // End-to-end tests through headless Chrome: every template passes `tw check`,
+// harvestwright: mrdoob-codevember-2026 https://github.com/mrdoob/codevember-2026 tier - 2026-11-28
+// harvestwright: mrdoob-slop-newyork https://github.com/mrdoob/slop-newyork tier - 2026-11-28
 // and broken fixture pages fail with the right message and hint.
 // Skipped when no Chrome is found, when three is not installed (npm install in dev/),
 // or with TW_SKIP_BROWSER=1. Pinned CDN files are served from node_modules or npm.
@@ -317,4 +319,36 @@ test('post-quad page: check and scene report the world scene, draw calls of the 
   assert.match(tree, /post: 1 full-screen pass/);
   const perf = tw('perf', page, '--seconds', '1', '--json');
   assert.deepEqual(perf.json.drawCalls, [41, 41], perf.out);
+});
+
+// harvestwright: mrdoob-codevember-2026 https://github.com/mrdoob/codevember-2026 tier - 2026-11-28
+const noFfmpeg = spawnSync(process.env.TW_FFMPEG || 'ffmpeg', ['-version']).status !== 0;
+test('video --audio page muxes the page renderAudio() track; a page without the hook gets a clear error', { skip: skip || (noFfmpeg && 'no ffmpeg'), timeout: 300000 }, () => {
+  const dir = mkdtempSync(join(tmpdir(), 'tw-aud-'));
+  try {
+    const out = join(dir, 'tone.mp4');
+    const r = tw('video', join(ROOT, 'tests/fixtures/pages/page-audio'), '--out', out, '--seconds', '2', '--fps', '30', '--size', '320x180', '--audio', 'page', '--json');
+    assert.equal(r.code, 0, r.err || r.out);
+    assert.equal(r.json.audio.source, 'page renderAudio()');
+    const p = spawnSync('ffprobe', ['-v', 'error', '-show_entries', 'stream=codec_type,duration', '-of', 'json', out], { encoding: 'utf8' });
+    const streams = JSON.parse(p.stdout).streams;
+    const audio = streams.filter((s) => s.codec_type === 'audio'), video = streams.find((s) => s.codec_type === 'video');
+    assert.equal(audio.length, 1, 'one audio stream');
+    assert.ok(Math.abs(Number(audio[0].duration) - Number(video.duration)) <= 1 / 30 + 0.03, `audio ${audio[0].duration}s vs video ${video.duration}s`);
+    assert.ok(!existsSync(join(dir, 'tone.wav')) && !existsSync(join(dir, 'tone.noaudio.mp4')), 'temporary files removed');
+    const bad = tw('video', join(ROOT, 'tests/fixtures/pages/advance-time'), '--out', join(dir, 'x.mp4'), '--frames', '2', '--audio', 'page');
+    assert.notEqual(bad.code, 0);
+    assert.match(bad.err + bad.out, /renderAudio/);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+// harvestwright: mrdoob-slop-newyork https://github.com/mrdoob/slop-newyork tier - 2026-11-28
+test('perf --cull-report flags a map-wide instanced mesh and passes a local one', { skip, timeout: 300000 }, () => {
+  const r = tw('perf', join(ROOT, 'tests/fixtures/pages/cull-instanced'), '--cull-report', '--json');
+  assert.equal(r.code, 0, r.err || r.out);
+  const by = Object.fromEntries(r.json.meshes.map((m) => [m.name, m]));
+  assert.equal(by['props-citywide'].flag, true);
+  assert.equal(by['props-plaza'].flag, false);
+  assert.equal(r.json.flagged, 1);
+  assert.equal(tw('perf', join(ROOT, 'tests/fixtures/pages/cull-instanced'), '--cull-report', '--strict').code, 1);
 });

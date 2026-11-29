@@ -4,6 +4,11 @@ Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261128-1 · 2026-11-28 · --audio page
+- because: technique harvest of mrdoob/codevember-2026 (MIT, offline page audio muxed into the capture)
+- files: SKILL.md (Step 2, Step 3)
+- `tw video --audio page` muxes the page's `window.__tw.renderAudio(seconds, sampleRate)` WAV; Step 2 gives the hook contract and the loop-lock rule, Step 3 the flag and the ffprobe check.
+
 ### C-20260926-2 · 2026-09-26 · advanceTime(ms) driver
 - because: ai-docs/research/2026-09-26-mcp-and-ai-tools.md (tw features to add, item 5)
 - files: SKILL.md (exact control, report)

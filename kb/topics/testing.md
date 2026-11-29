@@ -7,10 +7,12 @@ tags: [testing, vitest, playwright, unit test, visual regression, puppeteer]
 applies_to: any
 status: current
 renderer: both
-last_verified: 2026-09-26
-sources: [ai-docs/research/2026-09-26-scenarios-xr-and-testing.md, ai-docs/research/2026-09-26-games.md]
+last_verified: 2026-11-28
+sources: [ai-docs/research/2026-09-26-scenarios-xr-and-testing.md, ai-docs/research/2026-09-26-games.md, https://github.com/mrdoob/slop-newyork]
 related: [headless-and-ci, verification-ladder, capture-stills-and-video]
 ---
+
+<!-- harvestwright: mrdoob-slop-newyork https://github.com/mrdoob/slop-newyork tier - 2026-11-28 -->
 
 # Testing three.js code
 
@@ -23,6 +25,7 @@ related: [headless-and-ci, verification-ladder, capture-stills-and-video]
 - Visual regression with Playwright: `expect(page).toHaveScreenshot()` with a `threshold` (per-pixel tolerance, default 0.2) and `maxDiffPixelRatio` or `maxDiffPixels`; for a WebGL canvas use about 0.01-0.02 `maxDiffPixelRatio`, looser than the default. Remove nondeterminism before comparing: freeze time (`page.clock`), seed or replace `Math.random`, pass a fixed `dt` into any hand-driven animation, disable autoplay, emulate reduced motion, and wait for an explicit ready signal (a `window.__ready === true` flag set after the first frame following asset load) with `page.waitForFunction` rather than a fixed sleep. Screenshot the canvas locator specifically, not the whole page.
 - Three.js's own e2e suite (dev branch, read 2026-09-26) is the reference shape: it loads each of 607 examples, waits for network idle plus about 1 second per MB of page data, captures at 400x250 (rendered at 2x then downscaled), replaces `Math.random()` for determinism, and fails when more than 0.1% of pixels differ at a 0.1 per-pixel threshold. Tiny screenshots, a fixed seed, a settled-render wait, and a percentage pixel budget are enough to catch regressions across hundreds of pages; there is no need for full-resolution screenshots in a regression suite.
 - Structural checks answer most bugs without a screenshot at all: `renderer.info` counts (draw calls, triangles, memory), a capped scene-graph dump with repeated siblings collapsed, and glTF validation (`gltf-transform validate`/`inspect`, or `gltf-validator`). See `verification-ladder` and `memory-and-disposal`.
+- Test the app's own ES modules in plain Node with their imports stubbed: read the module source, rewrite its `import` and `export` lines into a function that takes an `imports` object, run it with `node:vm`, and pass an explicit stub for every import (a missing stub is an error). The production function bodies run unchanged, so traffic rules, signals or vehicle physics get fast `node:test` checks without three.js, a browser or a bundler. Pattern from mrdoob/slop-newyork (MIT), 2026-11-28.
 
 ## Pitfalls
 
