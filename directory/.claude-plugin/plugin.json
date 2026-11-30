@@ -1,7 +1,7 @@
 {
   "name": "threewright",
   "icon": "./.claude-plugin/icon.png",
-  "version": "1.22.0",
+  "version": "1.22.1",
   "description": "Evergreen three.js skills for AI agents: current r186 APIs (WebGL, WebGPU, TSL) and a knowledge base of topics, scenarios, libraries, recipes and rules with release ranges so stale advice stays labelled legacy. The headless check CLI and starter templates are in the GitHub repository.",
   "author": {
     "name": "Mark Rogers"
