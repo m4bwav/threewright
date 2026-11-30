@@ -2253,6 +2253,36 @@
    "bytes": 15514
   },
   {
+   "slug": "film-timeline-director",
+   "kind": "recipe",
+   "path": "recipes/film-timeline-director.md",
+   "title": "Film timeline director",
+   "summary": "A scripted cinematic in one page: a chapter table drives camera keys, cuts, colour look and audio stems from one film clock, so it plays, seeks and captures frame-exact.",
+   "tags": [
+    "cinematic",
+    "timeline",
+    "camera path",
+    "cutscene",
+    "shot list",
+    "film",
+    "audio sync",
+    "narration",
+    "capture"
+   ],
+   "applies_to": ">=r152",
+   "status": "current",
+   "renderer": "both",
+   "last_verified": "2026-11-29",
+   "template": "html-importmap",
+   "sections": [
+    "Goal",
+    "Code",
+    "Verify",
+    "Notes"
+   ],
+   "bytes": 5576
+  },
+  {
    "slug": "fit-camera-to-object",
    "kind": "recipe",
    "path": "recipes/fit-camera-to-object.md",

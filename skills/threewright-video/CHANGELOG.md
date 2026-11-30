@@ -4,6 +4,11 @@ Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261129-1 · 2026-11-29 · film-timeline-director recipe
+- because: technique harvest of MengTo/a-long-expected-party (MIT): timeline-driven film in one page
+- files: SKILL.md Step 2; kb/recipes/film-timeline-director.md
+- Step 2 points multi-shot films and cutscenes to the shot-table recipe, and warns that wall-clock shake breaks stepped capture.
+
 ### C-20261128-1 · 2026-11-28 · --audio page
 - because: technique harvest of mrdoob/codevember-2026 (MIT, offline page audio muxed into the capture)
 - files: SKILL.md (Step 2, Step 3)
