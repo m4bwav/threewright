@@ -2,6 +2,11 @@
 
 Plugin versions. Skill-level changes are in each `skills/*/CHANGELOG.md`; the session record is `ai-docs/log.md`.
 
+## 1.22.0 · 2026-11-29
+
+- Knowledge: new recipe `film-timeline-director`: a scripted cinematic where a shot table (time range, camera keys, cut, handheld) drives camera, cut fades, look and audio stems from one film clock; handheld from film time, never the wall clock; `__tw` extended, never replaced. Verified: `tw check --eval` of frame 180 gave the same camera twice; `tw video` 12 s at 30 fps, 360 frames, blackdetect hits only at 0, the 6 s cut and the end. threewright-video Step 2 points to it.
+- Technique harvest of MengTo/a-long-expected-party (MIT, written fresh, no code or assets reused).
+
 ## 1.21.0 · 2026-11-29
 
 - `tw size` splits embedded base64 data URIs out of the inline bytes: an `embedded:` line per file with count and bytes by media type, and a warning when they are over half the file. Test in tests/size.test.mjs. Held-out single-file bookshelf scene: before, `tw size` called the file a packed payload and showed 0 embedded bytes; after, 8 data URIs, 2,034,456 bytes (91%: mp3 audio and webp), matching an independent count exactly.
