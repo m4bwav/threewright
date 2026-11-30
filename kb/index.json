@@ -2470,6 +2470,37 @@
    "bytes": 8123
   },
   {
+   "slug": "procedural-build-up-and-pointer-ground",
+   "kind": "recipe",
+   "path": "recipes/procedural-build-up-and-pointer-ground.md",
+   "title": "Procedural build-up and pointer-responsive ground",
+   "summary": "Assemble a procedural building part by part with a staggered eased rise, and dent the ground under the pointer with one shared uniform, in one single-file page.",
+   "tags": [
+    "procedural",
+    "architecture",
+    "build-up",
+    "reveal",
+    "stagger",
+    "pointer",
+    "vertex displacement",
+    "single file",
+    "data uri"
+   ],
+   "applies_to": ">=r162",
+   "status": "current",
+   "renderer": "webgl",
+   "last_verified": "2026-11-29",
+   "template": "html-importmap",
+   "sections": [
+    "Goal",
+    "Code",
+    "Budgets",
+    "Verify",
+    "Notes"
+   ],
+   "bytes": 5334
+  },
+  {
    "slug": "procedural-game-audio",
    "kind": "recipe",
    "path": "recipes/procedural-game-audio.md",

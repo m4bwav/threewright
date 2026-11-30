@@ -2,6 +2,12 @@
 
 Plugin versions. Skill-level changes are in each `skills/*/CHANGELOG.md`; the session record is `ai-docs/log.md`.
 
+## 1.21.0 · 2026-11-29
+
+- `tw size` splits embedded base64 data URIs out of the inline bytes: an `embedded:` line per file with count and bytes by media type, and a warning when they are over half the file. Test in tests/size.test.mjs. Held-out single-file bookshelf scene: before, `tw size` called the file a packed payload and showed 0 embedded bytes; after, 8 data URIs, 2,034,456 bytes (91%: mp3 audio and webp), matching an independent count exactly.
+- Knowledge: new recipe `procedural-build-up-and-pointer-ground` (staggered eased build-up of procedural parts, pointer-driven ground displacement through one shared uniform, measured draw-call and triangle budgets of seven single-file showcase scenes), verified with `tw check --strict` on r186.
+- Technique harvest of MengTo's single-file three.js scenes (kage, seijaku, sylva, complete-shelf, towers, sketchbook, sublevel-studio; no licence: ideas only, written fresh, no code reused).
+
 ## 1.20.0 · 2026-11-28
 
 - `tw video --audio page`: after the frames, tw calls the page's `window.__tw.renderAudio(seconds, sampleRate)` (an OfflineAudioContext render returned as base64 WAV), checks the RIFF header and muxes it (AAC in MP4, Opus in WebM, PCM in MOV, `-shortest`; `--sample-rate`, `--keep-wav`). A page without the hook fails with a clear error. Test: tests/fixtures/pages/page-audio (440 Hz): one AAC stream, 2.000 s against 2.000 s of video; before, the same page gave no audio stream. Held-out chirp page in WebM: Opus, 3.001 s against 3.000 s. threewright-video Steps 2 and 3 and kb `capture-stills-and-video` "Audio from the page" (loop-lock rule, music on the scene clock).
