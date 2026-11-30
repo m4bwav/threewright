@@ -1,0 +1,25 @@
+# Changelog: threewright-video
+
+Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with the reason. Reasons cite findings in [RESEARCH.md](RESEARCH.md) (`R-`), lessons in [LEARNINGS.md](LEARNINGS.md) (`L-`), and test runs in [TESTS.md](TESTS.md) (`T-`). State in `evergreen.json`. Protocol: the installed evergreen plugin (`protocol: "plugin"` in evergreen.json).
+
+Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
+
+### C-20261129-1 · 2026-11-29 · film-timeline-director recipe
+- because: technique harvest of MengTo/a-long-expected-party (MIT): timeline-driven film in one page
+- files: SKILL.md Step 2; kb/recipes/film-timeline-director.md
+- Step 2 points multi-shot films and cutscenes to the shot-table recipe, and warns that wall-clock shake breaks stepped capture.
+
+### C-20261128-1 · 2026-11-28 · --audio page
+- because: technique harvest of mrdoob/codevember-2026 (MIT, offline page audio muxed into the capture)
+- files: SKILL.md (Step 2, Step 3)
+- `tw video --audio page` muxes the page's `window.__tw.renderAudio(seconds, sampleRate)` WAV; Step 2 gives the hook contract and the loop-lock rule, Step 3 the flag and the ffprobe check.
+
+### C-20260926-2 · 2026-09-26 · advanceTime(ms) driver
+- because: ai-docs/research/2026-09-26-mcp-and-ai-tools.md (tw features to add, item 5)
+- files: SKILL.md (exact control, report)
+- tw video steps a page through `window.advanceTime(ms)` when it has no `__tw.renderFrame`, and reports the driver as `page advanceTime()`.
+
+### C-20260926-1 · 2026-09-26 · Created as an evergreen unit
+- because: user request (ai-docs/HANDOFF.md step 6)
+- files: SKILL.md, RESEARCH.md, LEARNINGS.md, TESTS.md, evergreen.json, evals/evals.json
+- Initial version. Tier `moderate`, interval 30 days. See R-20260926-1 for the research basis; the first test run is logged in TESTS.md.
