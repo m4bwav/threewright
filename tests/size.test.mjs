@@ -97,3 +97,27 @@ test('game-starter quality controller trace tests pass', { skip: !process.featur
   const r = spawnSync(process.execPath, ['--test', join(ROOT, 'templates/game-starter/tests/quality.test.ts')], { encoding: 'utf8' });
   assert.equal(r.status, 0, r.stdout + r.stderr);
 });
+
+// harvestwright: mt-scenes https://github.com/MengTo/kage tier - 2026-11-29
+test('size: base64 data URIs split out by media type, warning over half the file', async () => {
+  const { dataUris } = await import('../scripts/lib/size.mjs');
+  const img = Buffer.from(Array.from({ length: 3000 }, (_, i) => (i * 7919) % 251)).toString('base64');
+  const snd = Buffer.from('ID3' + 'z'.repeat(1000)).toString('base64');
+  const html = `<!doctype html><script>const a="data:image/webp;base64,${img}";const b='data:audio/mpeg;codecs=mp3;base64,${snd}';</script><a href="data:text/plain,hi">x</a>`;
+  const d = dataUris(html);
+  assert.equal(d.count, 2, 'a plain (non-base64) data URI is not counted');
+  assert.equal(d.types['image/webp'].decoded, 3000);
+  assert.equal(d.types['audio/mpeg'].decoded, 1003);
+  assert.equal(d.bytes, Buffer.byteLength(`data:image/webp;base64,${img}`) + Buffer.byteLength(`data:audio/mpeg;codecs=mp3;base64,${snd}`));
+  const dir = mkdtempSync(join(tmpdir(), 'tw-size-'));
+  try {
+    writeFileSync(join(dir, 'index.html'), html);
+    const r = sizeReport(dir);
+    assert.equal(r.files[0].embedded.count, 2);
+    assert.ok(r.warn.some((w) => /embedded assets: 2 base64 data URI/.test(w)));
+    assert.match(formatSize(r), /embedded: 2 data URI\(s\), [\d,]+ bytes: image\/webp 1 .*audio\/mpeg 1/);
+    writeFileSync(join(dir, 'index.html'), `<script>${source}</script>`);
+    const plain = sizeReport(dir);
+    assert.equal(plain.files[0].embedded, undefined, 'no data URIs, no embedded line');
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});

@@ -92,7 +92,8 @@ Static tools (no browser):
                         showcase), what blocks the next tier, and scores above 2 that the look numbers
                         (tw shot --metrics) contradict; exits 1 below --min
   size <dir|file> [--budget <kB>] [--by raw|gzip|brotli]   raw, gzip 9 and brotli 11 bytes per file and
-                        in total, inline script and style bytes of HTML; exits 1 at or over the budget
+                        in total, inline script and style bytes of HTML, embedded base64 data URIs by media type
+                        (warns over half the file); exits 1 at or over the budget
                         (1 kB = 1000 bytes, gzip unless --by); warns on a packed (self-extracting) payload
   glb <file.glb|.gltf> [--strict]   model report: size, draw calls, triangles, textures in px,
                         extensions and their decoders, animations, world bounds, web-budget warnings

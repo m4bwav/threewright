@@ -5,6 +5,9 @@
 // Method from measuring a packed single-file game: its file was 55% smaller on disk than the
 // plain minified script, but 16% larger than that script once the server applied brotli,
 // because packed text does not compress again. Written fresh; no code from the source.
+// harvestwright: mt-scenes https://github.com/MengTo/kage tier - 2026-11-29
+// Embedded-asset split from measuring single-file procedural scenes: base64 images and audio
+// were 57 to 91% of three of the files, all counted as "inline script". Written fresh.
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, resolve, extname } from 'node:path';
 import { gzipSync, brotliCompressSync, deflateRawSync, constants } from 'node:zlib';
@@ -38,6 +41,25 @@ export function inlineBytes(html) {
   return { script, style };
 }
 
+export const EMBED_SHARE = 0.5; // embedded base64 over half the file: say so
+const n = (v) => v.toLocaleString('en-US');
+
+// base64 data URIs in a text file, grouped by media type: count, bytes as written (with the
+// data: prefix) and decoded bytes. Base64 is 4 bytes per 3, and already compressed media
+// (webp, jpeg, mp3) gain little from gzip, so these bytes cost nearly their full size.
+export function dataUris(text) {
+  const by = {};
+  let count = 0, bytes = 0;
+  for (const m of text.matchAll(/data:([\w.+-]+\/[\w.+-]+)(?:;[\w.+=-]+)*;base64,([A-Za-z0-9+/]+=*)/g)) {
+    const t = by[m[1]] || (by[m[1]] = { count: 0, bytes: 0, decoded: 0 });
+    const len = Buffer.byteLength(m[0]);
+    const pad = m[2].endsWith('==') ? 2 : m[2].endsWith('=') ? 1 : 0;
+    t.count++; t.bytes += len; t.decoded += Math.floor(m[2].length * 3 / 4) - pad;
+    count++; bytes += len;
+  }
+  return { count, bytes, types: by };
+}
+
 function walk(dir, out = []) {
   for (const e of readdirSync(dir, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : 1))) {
     if (e.name.startsWith('.') || SKIP_DIRS.has(e.name)) continue;
@@ -62,6 +84,13 @@ export function sizeReport(target, { budget = null, by = 'gzip' } = {}) {
     const buf = readFileSync(p), ext = extname(p).toLowerCase(), m = measure(buf);
     const f = { file: st.isDirectory() ? relative(root, p).replace(/\\/g, '/') : p.replace(/\\/g, '/').split('/').pop(), raw: m.raw, gzip: m.gzip, brotli: m.brotli };
     if (ext === '.html' || ext === '.htm') f.inline = inlineBytes(buf.toString('utf8'));
+    if (TEXT.has(ext)) {
+      const d = dataUris(buf.toString('utf8'));
+      if (d.count) {
+        f.embedded = d;
+        if (d.bytes > m.raw * EMBED_SHARE) warn.push(`${f.file}: embedded assets: ${d.count} base64 data URI(s) are ${Math.round(100 * d.bytes / m.raw)}% of the file (${n(d.bytes)} bytes). Base64 adds a third, compressed media barely gzips, and every code edit re-sends them. Keep them only when one self-contained file is the goal; otherwise ship them as files beside the page.`);
+      }
+    }
     if (isPacked(m, ext)) {
       f.packed = true;
       warn.push(`${f.file}: packed payload: brotli saves under 2% (${m.brotli} against ${m.deflate} deflate). A self-extracting or already compressed payload cannot be compressed again by the server; plain minified text is smaller over brotli. Pack only where raw file size is the limit.`);
@@ -80,10 +109,12 @@ export function sizeReport(target, { budget = null, by = 'gzip' } = {}) {
   return r;
 }
 
-const n = (v) => v.toLocaleString('en-US');
 export function formatSize(r) {
   const L = [`size: ${r.target} · ${r.files.length} file(s)${r.skippedMaps ? ` · ${r.skippedMaps} source map(s) not counted` : ''}`];
-  for (const f of r.files.slice(0, 15)) L.push(`  raw ${n(f.raw)} · gzip ${n(f.gzip)} · brotli ${n(f.brotli)}  ${f.file}${f.inline ? ` (inline script ${n(f.inline.script)}, style ${n(f.inline.style)})` : ''}${f.packed ? ' PACKED' : ''}`);
+  for (const f of r.files.slice(0, 15)) {
+    L.push(`  raw ${n(f.raw)} · gzip ${n(f.gzip)} · brotli ${n(f.brotli)}  ${f.file}${f.inline ? ` (inline script ${n(f.inline.script)}, style ${n(f.inline.style)})` : ''}${f.packed ? ' PACKED' : ''}`);
+    if (f.embedded) L.push(`    embedded: ${f.embedded.count} data URI(s), ${n(f.embedded.bytes)} bytes: ` + Object.entries(f.embedded.types).sort((a, b) => b[1].bytes - a[1].bytes).map(([t, v]) => `${t} ${v.count} (${n(v.bytes)})`).join(', '));
+  }
   if (r.files.length > 15) L.push(`  … ${r.files.length - 15} smaller file(s)`);
   L.push(`total: raw ${n(r.total.raw)} · gzip ${n(r.total.gzip)} · brotli ${n(r.total.brotli)} bytes`);
   for (const w of r.warn) L.push('warning: ' + w);

@@ -4,6 +4,11 @@ Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261129-1 · 2026-11-29 · MengTo harvest: embedded assets, build-up recipe
+- because: technique harvest of seven MengTo single-file scenes (notes in the technique-harvest workdir, id mt-scenes)
+- files: scripts/lib/size.mjs (data URI split), kb/recipes/procedural-build-up-and-pointer-ground.md (new)
+`tw size` now reports base64 data URIs by media type and warns when they are over half the file; a new recipe covers staggered build-up and pointer ground displacement with measured budgets.
+
 ### C-20261128-1 · 2026-11-28 · mrdoob harvest: audio, share, culling
 - because: technique harvest of five mrdoob repositories (notes in the technique-harvest workdir)
 - files: kb/recipes/procedural-game-audio.md (new), kb/recipes/share-clip-and-url-state.md (new), kb/recipes/capture-stills-and-video.md (Audio from the page), kb/topics/performance.md, kb/topics/testing.md, kb/topics/agent-tooling.md, kb/scenarios/geospatial-and-globes.md, kb/scenarios/generative-art.md
