@@ -4,6 +4,12 @@ Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261129-1 · 2026-11-29 · ThreeUI harvest noted: component library packaging
+- because: R-20261129-1 (technique harvest mt-threeui)
+- files: RESEARCH.md (Findings log, Open questions)
+
+Records how ThreeUI packages three.js components as an npm library and the packaging recipe we lack. No skill text changed.
+
 ### C-20261128-1 · 2026-11-28 · harvest target r/TopologyAI; three tool ideas recorded as not built
 - because: user request (technique harvest 2026-11-28: 1y66rh1-render, kevintngo-lumenwake)
 - files: harvest.json, RESEARCH.md (Open questions)
