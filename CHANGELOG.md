@@ -2,6 +2,10 @@
 
 Plugin versions. Skill-level changes are in each `skills/*/CHANGELOG.md`; the session record is `ai-docs/log.md`.
 
+## 1.22.1 · 2026-11-29
+
+- Claude directory: removed the accidentally committed `.wiki-verify/` folder (919 files of old release copies) and ignored it. New `directory/` folder, built by `python dev/build_directory.py`, holds only skills, kb, README, LICENSE and the manifest as Markdown/JSON, because the directory refuses scripts and HTML from non-Verified organizations. The directory submission points at that folder; the full repository is unchanged otherwise. Rebuild it before each release.
+
 ## 1.22.0 · 2026-11-29
 
 - Knowledge: new recipe `film-timeline-director`: a scripted cinematic where a shot table (time range, camera keys, cut, handheld) drives camera, cut fades, look and audio stems from one film clock; handheld from film time, never the wall clock; `__tw` extended, never replaced. Verified: `tw check --eval` of frame 180 gave the same camera twice; `tw video` 12 s at 30 fps, 360 frames, blackdetect hits only at 0, the 6 s cut and the end. threewright-video Step 2 points to it.
