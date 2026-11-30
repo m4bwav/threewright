@@ -12,3 +12,4 @@ evals/*/results/
 templates/product-viewer/model.glb
 templates/splats/scene.splat
 .wiki-verify/
+!directory/.claude-plugin/icon.png
