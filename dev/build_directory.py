@@ -31,6 +31,14 @@ def copy_tree(src: Path, dst: Path) -> int:
             continue
         if f.stat().st_size > 250_000:
             raise SystemExit(f"too big for the directory: {f}")
+        if f.suffix.lower() in {".md", ".txt", ".json", ".yaml", ".yml"}:
+            b = f.read_bytes()
+            try:
+                b.decode("utf-8")
+            except UnicodeDecodeError as e:
+                raise SystemExit(f"not UTF-8 (the directory refuses it): {f}: {e}")
+            if b"\0" in b:
+                raise SystemExit(f"NUL byte (the directory refuses it): {f}")
         t = dst / f.relative_to(src)
         t.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(f, t)
