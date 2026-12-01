@@ -2,7 +2,7 @@
 
 <!-- harvestwright: tripo-game-asset https://github.com/Tripo-Developer/tripo-hermes-plugin tier - 2026-12-01 -->
 
-A text-to-3D or image-to-3D service (or a marketplace) hands you a rigged GLB with some clips. Its size, pivot, clip names and root motion are whatever the generator chose. Fix them once at load, then the game code never cares where the model came from. Method written fresh from notes on the Tripo game-asset skill (ideas only, no code reused). The loader steps below are not yet built in a page here; `tw glb-inspect` is tested.
+A text-to-3D or image-to-3D service (or a marketplace) hands you a rigged GLB with some clips. Its size, pivot, clip names and root motion are whatever the generator chose. Fix them once at load, then the game code never cares where the model came from. Method written fresh from notes on the Tripo game-asset skill (ideas only, no code reused). `tw glb-inspect` is tested, and steps 2 to 5 ran as written in a headless Chrome page on `Soldier.glb` (2026-12-01): bind height 1.800 with min Y 0, idle-to-run cross-fade playing, hips in place, no skinned mesh culled, no console errors.
 
 ## 1. Inspect first
 
