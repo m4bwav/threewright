@@ -98,6 +98,9 @@ Static tools (no browser):
   glb <file.glb|.gltf> [--strict]   model report: size, draw calls, triangles, textures in px,
                         extensions and their decoders, animations, world bounds, web-budget warnings
                         --strict exits 1 on any warning
+  glb-inspect <file.glb> [--json] [--strict]   rigged character readiness: height, min Y (feet at origin?),
+                        clips with duration, roles by keyword (idle walk run jump attack hit die) and missing roles,
+                        root-bone travel per clip (root motion), skinned mesh count; --strict exits 1 on any warning
   kb search <words>     find knowledge-base entries (top 8, one line each)
   kb show <slug> [--section name ...]   print an entry or only some sections
   kb list [--kind topic|scenario|library|recipe|rule] ; kb index ; kb validate [--strict]
@@ -568,6 +571,7 @@ const commands = {
   async size(a) { const m = await import('./lib/size.mjs'); return m.cmdSize(a, print); },
   async lint(a) { const m = await import('./lib/lint.mjs'); return m.cmdLint(a, print); },
   async look(a) { const m = await import('./lib/look.mjs'); return m.cmdLook(a, print); },
+  async 'glb-inspect'(a) { const m = await import('./lib/glbinspect.mjs'); return m.cmdGlbInspect(a, print); },
   async glb(a) { const m = await import('./lib/glb.mjs'); return m.cmdGlb(a, print); },
   async kb(a) { const m = await import('./lib/kb.mjs'); return m.cmdKb(a, print, ROOT); },
   async vendor(a) { const m = await import('./lib/vendor.mjs'); return m.cmdVendor(a, print); },
