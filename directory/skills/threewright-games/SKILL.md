@@ -28,6 +28,7 @@ New game: `TW new game-starter <dir>`, then `npm install`. It pins three 0.186.1
 7. HUD and minimap (including a minimap on a small planet): [references/hud-and-minimap.md](references/hud-and-minimap.md).
 8. Mobile shell for a browser game (turn-sideways prompt, no-WebGL fallback page with links, PWA manifest, loading screen with flavour text): [references/mobile-shell.md](references/mobile-shell.md).
 9. A creature with legs that walks over uneven ground without clips (re-step on drift, support plane, two-bone IK, spring smoothing): [references/legged-locomotion.md](references/legged-locomotion.md).
+10. A generated or downloaded rigged GLB as the player (check it with `TW glb-inspect`, scale to height, feet at origin, role to clip map with fallbacks, strip root motion, `frustumCulled = false` on skinned meshes, LOD from the original): [references/generated-characters.md](references/generated-characters.md).
 
 ## Sfxwright, when installed
 

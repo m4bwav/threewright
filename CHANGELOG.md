@@ -2,6 +2,12 @@
 
 Plugin versions. Skill-level changes are in each `skills/*/CHANGELOG.md`; the session record is `ai-docs/log.md`.
 
+## 1.23.0 · 2026-12-01
+
+- `tw glb-inspect <file.glb> [--json] [--strict]` (scripts/lib/glbinspect.mjs): is a rigged GLB ready to drive as a character? Height and min Y (feet at origin), skinned mesh count, each clip's duration and the root bone's horizontal travel in world metres (root motion above 10% of height), role map by keyword (idle walk run jump attack hit die) and missing roles. Test tests/glbinspect.test.mjs (offset pivot and walking root flagged; grounded in-place model passes). Held-out three r186 `Soldier.glb`: before, no tool reported roles or root motion (0 roles); after, height 1.832, grounded, 2 skinned meshes, 4 clips, roles idle/walk/run, missing jump/attack/hit/die, all clips in place (root travel 0.010 to 0.055 m).
+- threewright-games: new reference `generated-characters.md` (scale to height, feet at origin, role fallbacks, strip root motion, frustumCulled off on skinned meshes, LOD from the original).
+- Technique harvest of Tripo's game-asset skill (no licence file: ideas only, written fresh).
+
 ## 1.22.1 · 2026-11-29
 
 - Claude directory: removed the accidentally committed `.wiki-verify/` folder (919 files of old release copies) and ignored it. New `directory/` folder, built by `python dev/build_directory.py`, holds only skills, kb, README, LICENSE and the manifest as Markdown/JSON, because the directory refuses scripts and HTML from non-Verified organizations. The directory submission points at that folder; the full repository is unchanged otherwise. Rebuild it before each release.

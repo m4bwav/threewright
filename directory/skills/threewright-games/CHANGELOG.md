@@ -4,6 +4,12 @@ Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261201-1 · 2026-12-01 · generated-character recipe and tw glb-inspect
+- because: technique harvest tripo-game-asset (ideas only, written fresh)
+- files: references/generated-characters.md (new), SKILL.md (Step 2 item 10)
+
+Loading a generated rigged GLB as a controllable character: inspect, normalise, role map with fallbacks, root motion stripped, skinned meshes not culled, LOD from the original. The loader code is not yet built in a page; glb-inspect is tested.
+
 ### C-20261128-2 · 2026-11-28 · visual scorecard and tw score; legged locomotion recipe
 - because: R-20261128-1 (technique harvest: mm-visual-scorecard-anchors, mm-procedural-legged-locomotion)
 - files: references/visual-scorecard.md (new), references/legged-locomotion.md (new), SKILL.md (Step 2 item 9, Step 3)

@@ -70,6 +70,7 @@ node scripts/tw.mjs perf page/ --cull-report                        # instanced 
 node scripts/tw.mjs lint src/                # stale APIs, with the release that changed them and the fix
 node scripts/tw.mjs look render.png ref.png --fit look.cube   # colour-grade match 0-100 (OKLab), sheet, LUT
 node scripts/tw.mjs glb model.glb            # size, triangles, textures, decoders needed
+node scripts/tw.mjs glb-inspect hero.glb    # rigged character: height, feet at origin, clip roles, root motion
 node scripts/tw.mjs size dist --budget 300   # raw, gzip and brotli bytes per file; exit 1 over the budget; packed-payload warning
 node scripts/tw.mjs score scores.json --look shot.json --min premium   # visual scorecard tier; flags scores the look numbers contradict
 node scripts/tw.mjs kb search "bloom webgpu" # then: kb show <slug> --section <name>
