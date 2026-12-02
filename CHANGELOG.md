@@ -2,6 +2,10 @@
 
 Plugin versions. Skill-level changes are in each `skills/*/CHANGELOG.md`; the session record is `ai-docs/log.md`.
 
+## 1.24.1 · 2026-12-01
+
+- inject.mjs: harvestwright provenance line in its header for the hsl-cover \__tw.triangles()\ addition. No behaviour change.
+
 ## 1.24.0 · 2026-12-01
 
 - `tw sheet --views auto:N` (scripts/lib/cover.mjs, `__tw.triangles()` in inject.mjs): picks N views greedily by newly seen surface from 64 sphere directions (front always first), labels each by its nearest standard name (`~back-left-top`) and prints cumulative coverage % of the reachable surface, with front,right,top for comparison. Surface samples are area-uniform; visibility is an orthographic depth buffer per direction. Idea from CoVeR (arXiv 2609.08345, no code or licence released: written fresh). Test tests/cover.test.mjs (courtyard scene: auto:3 beats front,right,top; deterministic). Evaluator meshes: figure auto:3 93.1% vs front,right,top 61.4%; building 78.6% vs 35.5%. Held-out three r186 `Soldier.glb` in the product viewer: auto:3 75.9%, auto:6 86.1%, front,right,top 54.1%.
