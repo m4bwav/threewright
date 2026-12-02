@@ -66,6 +66,7 @@ Verify a page (file, folder with index.html, or URL); text first, images on requ
                         every shot also writes <file>.view.json (camera pose, fov, page time); --view
                         <file>.view.json reopens that exact view, so before/after and bug reports match
   sheet <page> --out f.png [--views current,front,right,top]   several angles in one image
+      --views auto:N picks N views by newly seen surface (front first, ~nearest name), prints coverage %
   sheet <page> --sweep "find('knot').material.roughness=0,0.5,1"   one tile per value, current view
                         (shot and sheet take --labels: name tags on objects, legend printed as text)
   video <page> --out f.mp4|.webm|.gif|.mov --seconds 5 --fps 30 [--alpha] [--frames-dir d]
@@ -264,7 +265,7 @@ async function glString(page) {
   return page.eval(`(() => { try { const c = document.createElement('canvas'); const g = c.getContext('webgl2'); if (!g) return 'no WebGL2'; const e = g.getExtension('WEBGL_debug_renderer_info'); return e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : g.getParameter(g.RENDERER); } catch (e) { return String(e); } })()`);
 }
 
-const formatImage = (x) => `wrote ${x.file} (${x.width}x${x.height}, ${x.tokens} image tokens${x.seenAs ? `; the model downscales it to ${x.seenAs}` : ''})${x.labels && x.labels.length ? '\nlabels: ' + x.labels.join(' · ') : ''}`;
+const formatImage = (x) => `wrote ${x.file} (${x.width}x${x.height}, ${x.tokens} image tokens${x.seenAs ? `; the model downscales it to ${x.seenAs}` : ''})${x.labels && x.labels.length ? '\nlabels: ' + x.labels.join(' · ') : ''}${x.coverage ? `\ncoverage: ${x.coverage.views} of reachable surface (fixed ${x.coverage.fixed})` : ''}`;
 const formatLook = (l) => `look: entropy=${l.entropy} bits dominant=${l.dominant} edges=${l.edges} contrast=${l.contrast} (advisory)${l.low.length ? '\n' + l.low.map((w) => 'low: ' + w).join('\n') : ''}`;
 const formatShot = (x) => (x.view ? formatView(x.view) + '\n' : '') + (!x.pixels ? formatImage(x) : `${formatImage(x)}\n${formatPixels(x.pixels)}${x.pixels.warn.length ? '\n' + x.pixels.warn.map((w) => 'CHECK ' + w).join('\n') : ''}`) + (x.look ? '\n' + formatLook(x.look) : '');
 // SwiftShader is Chrome's CPU renderer: frame times and GPU costs measured on it are not a GPU's.
@@ -314,7 +315,16 @@ async function takeSheet(ctx, a, out) {
   const { writeDataUrl, imageFit, evalWithTarget } = await import('./lib/page.mjs');
   const { parseSweep } = await import('./lib/args.mjs');
   const opts = JSON.stringify({ tileW: tw, tileH: th, cols: a.cols ? Number(a.cols) : undefined, labels: !!a.labels });
-  let views = list(a.views), url;
+  let views = list(a.views), url, cover;
+  const { parseAuto, pickViews } = await import('./lib/cover.mjs');
+  const auto = views.length === 1 ? parseAuto(views[0]) : null;
+  if (auto) {
+    // --views auto:N: N views picked greedily by newly seen surface; coverage % against front,right,top.
+    const tris = await ctx.page.eval('window.__tw.triangles()');
+    if (!tris || !tris.length) throw new Error('--views auto: no mesh triangles found in the scene');
+    cover = pickViews(tris, auto, { fixed: ['front', 'right', 'top'] });
+    views = cover.views;
+  }
   if (a.sweep) {
     // --sweep "find('knot').material.roughness=0,0.5,1": one tile per value, then the old value back.
     const { lhs, values } = parseSweep(String(a.sweep));
@@ -331,7 +341,8 @@ async function takeSheet(ctx, a, out) {
   const labels = a.labels ? await ctx.page.eval('window.__tw.sheetLabels') : undefined;
   const n = views.length || 4, cols = Math.min(n, Number(a.cols || 2)), rows = Math.ceil(n / cols);
   const fit = imageFit(tw * cols, th * rows);
-  return { file: out, width: tw * cols, height: th * rows, tokens: fit.tokens, seenAs: fit.scaled ? `${fit.width}x${fit.height}` : undefined, labels };
+  const coverage = cover ? { views: cover.views.map((v) => `${v.label} ${v.coverage}%`).join(', '), percent: cover.coverage, fixed: `${cover.fixed.views.join(',')} ${cover.fixed.coverage[cover.fixed.coverage.length - 1]}%`, chosen: cover.views } : undefined;
+  return { file: out, width: tw * cols, height: th * rows, tokens: fit.tokens, seenAs: fit.scaled ? `${fit.width}x${fit.height}` : undefined, labels, coverage };
 }
 
 const commands = {

@@ -69,6 +69,7 @@ node scripts/tw.mjs feel canvas-game/ --pixels --box hud=400,8,60,20 --probe "#t
 node scripts/tw.mjs shaders page/ --dump shaders/   # WebGL programs, materials, failing lines with context
 node scripts/tw.mjs shot page/ --eval "__tw.setProgress(0.5)" --out mid.png   # set a state, then capture
 node scripts/tw.mjs sheet page/ --out s.png  # four angles in one image, prints its token cost
+node scripts/tw.mjs sheet page/ --views auto:3 --out s.png  # 3 views chosen by newly seen surface, prints coverage %
 node scripts/tw.mjs sheet page/ --sweep "find('knot').material.roughness=0,0.5,1" --cols 3   # one tile per value
 node scripts/tw.mjs shot "page/?model=a.glb" --color-scheme light --out l.png   # query strings and light/dark palettes
 node scripts/tw.mjs video page/ --out turn.mp4 --seconds 3 --fps 30
@@ -78,6 +79,7 @@ node scripts/tw.mjs perf page/ --cull-report                        # instanced 
 node scripts/tw.mjs lint src/                # stale APIs, with the release that changed them and the fix
 node scripts/tw.mjs look render.png ref.png --fit look.cube   # colour-grade match 0-100 (OKLab), sheet, LUT
 node scripts/tw.mjs glb model.glb            # size, triangles, textures, decoders needed
+node scripts/tw.mjs glb-inspect hero.glb    # rigged character: height, feet at origin, clip roles, root motion
 node scripts/tw.mjs size dist --budget 300   # raw, gzip and brotli bytes per file; exit 1 over the budget; packed-payload warning
 node scripts/tw.mjs score scores.json --look shot.json --min premium   # visual scorecard tier; flags scores the look numbers contradict
 node scripts/tw.mjs kb search "bloom webgpu" # then: kb show <slug> --section <name>

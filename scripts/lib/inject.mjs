@@ -584,13 +584,37 @@ function pageMain(cfg) {
     }
   }
 
+  // World-space triangles of the visible non-backdrop meshes (9 numbers each), for tw sheet --views auto:N.
+  // harvestwright: hsl-cover https://github.com/humansensinglab/CoVeR tier - 2026-12-01
+  T.triangles = (max = 200000) => {
+    const { scene, camera } = target();
+    if (!scene) return [];
+    const out = [], v = [0, 0, 0];
+    scene.updateMatrixWorld(true);
+    scene.traverseVisible((o) => {
+      const g = o.isMesh && o.geometry, pos = g && g.attributes && g.attributes.position;
+      if (!pos || o.isInstancedMesh || [].concat(o.material || []).every((m) => m && m.isShadowMaterial)) return;
+      if (!g.boundingBox) { try { g.computeBoundingBox(); } catch { return; } }
+      if (isBackdrop(o, g.boundingBox.clone().applyMatrix4(o.matrixWorld), scene, camera)) return;
+      const idx = g.index, n = idx ? idx.count : pos.count, e = o.matrixWorld.elements;
+      for (let i = 0; i < n - (n % 3) && (i % 3 || out.length < max * 9); i++) {
+        const k = idx ? idx.getX(i) : i;
+        v[0] = pos.getX(k); v[1] = pos.getY(k); v[2] = pos.getZ(k);
+        out.push(e[0] * v[0] + e[4] * v[1] + e[8] * v[2] + e[12], e[1] * v[0] + e[5] * v[1] + e[9] * v[2] + e[13], e[2] * v[0] + e[6] * v[1] + e[10] * v[2] + e[14]);
+      }
+    });
+    return out;
+  };
+
   // Contact sheet: render the main scene from several angles into one image.
   T.sheet = (opts = {}) => {
     const { scene, camera, renderer } = target();
     if (!scene || !camera || !renderer) return null;
     // opts.steps (sheet --sweep): [{ label, set }], one tile each from the current view.
     const steps = opts.steps;
-    const views = steps ? steps.map((st) => st.label) : opts.views || ['current', 'front', 'right', 'top'];
+    // A view is a name, or { label, dir } from tw sheet --views auto:N.
+    const views = steps ? steps.map((st) => st.label) : (opts.views || ['current', 'front', 'right', 'top']).map((v) => (typeof v === 'string' ? v : v.label));
+    const vdirs = (opts.views || []).map((v) => (typeof v === 'string' ? null : v.dir));
     T.sheetLabels = [];
     const tileW = opts.tileW || 480, tileH = opts.tileH || 270;
     const cols = Math.min(views.length, opts.cols || 2), rows = Math.ceil(views.length / cols);
@@ -607,7 +631,7 @@ function pageMain(cfg) {
     views.forEach((v, idx) => {
       if (steps) steps[idx].set();
       else if (v !== 'current') {
-        const d = dirs[v] || dirs.iso;
+        const d = vdirs[idx] || dirs[v] || dirs.iso;
         const len = Math.hypot(d[0], d[1], d[2]);
         camera.position.set(center.x + (d[0] / len) * dist, center.y + (d[1] / len) * dist, center.z + (d[2] / len) * dist);
         camera.up.set(0, 1, 0);
