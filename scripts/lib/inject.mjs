@@ -1,4 +1,5 @@
 // Script injected into every page before its own scripts run.
+// harvestwright: hsl-cover https://github.com/humansensinglab/CoVeR tier - 2026-12-01 (__tw.triangles for sheet --views auto:N)
 // 1. Catches the objects three.js announces through the __THREE_DEVTOOLS__ hook
 //    (Scene, WebGLRenderer, WebGPURenderer, AnimationMixer, Loader), so scenes can
 //    be inspected with no cooperation from the page.
