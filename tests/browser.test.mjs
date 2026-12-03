@@ -295,6 +295,28 @@ test('mobile shell loads the game and hides its cards on a landscape desktop', {
   assert.match(r.out, /eval: true/, r.out);
 });
 
+// harvestwright: lo-tw-touch https://github.com/kevintngo/cinderwatch (phone mode in tools/cdp.js, MIT; written fresh)
+test('--touch makes a phone: the turn-sideways card shows in portrait and hides after rotate', { skip, timeout: 300000 }, () => {
+  const card = "getComputedStyle(document.getElementById('rotate')).display";
+  const p = tw('check', join(ROOT, 'tests/fixtures/pages/mobile-shell'), '--size', '390x844', '--touch', '--eval', `[matchMedia('(pointer: coarse)').matches, ${card}]`);
+  assert.ok(p.out.includes('eval: [true,"grid"]'), p.out + p.err);
+  const r = tw('check', join(ROOT, 'tests/fixtures/pages/mobile-shell'), '--size', '390x844', '--touch', '--actions', 'rotate 844x390', '--eval', card);
+  assert.ok(r.out.includes('eval: "none"'), r.out + r.err);
+});
+
+test('tap, swipe and pinch arrive as touch events; --safe-area sets the insets', { skip, timeout: 300000 }, () => {
+  const r = tw('check', join(ROOT, 'tests/fixtures/pages/touch'), '--size', '390x844', '--touch', '--safe-area', '47,0,34,0',
+    '--actions', 'tap 100,200; swipe 50,400 300,400; pinch 195,500 40 120', '--eval', 'JSON.stringify({ ...touchLog, inset: insetTop() })');
+  const m = JSON.parse(JSON.parse(r.out.match(/eval: (.*)/)[1]));
+  assert.equal(m.maxFingers, 2, r.out);
+  assert.equal(m.gap0, 80); assert.equal(m.gap1, 240);
+  assert.deepEqual(m.last, [300, 400]);
+  assert.equal(m.starts, m.ends);
+  assert.equal(m.inset, 47);
+  const no = tw('check', join(ROOT, 'tests/fixtures/pages/touch'), '--actions', 'tap 100,200');
+  assert.match(no.out + no.err, /needs the page opened with --touch/);
+});
+
 // harvestwright: 1y66rh1-render https://github.com/kevintngo/cinderwatch tier - 2026-11-28
 // A hand-written post chain (world to a target, one quad to the canvas): the summary is the
 // world's, and draw calls are summed over both render() calls of the frame. Before the fix

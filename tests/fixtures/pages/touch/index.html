@@ -1,0 +1,17 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>touch fixture</title>
+<style>html,body{margin:0;height:100%;background:#223;touch-action:none}#pad{position:fixed;inset:0;padding:env(safe-area-inset-top) 0 0 env(safe-area-inset-left)}</style>
+</head><body><div id="pad"></div>
+<script>
+// Counts what tw's touch actions deliver: starts, ends, most fingers at once,
+// first and last two-finger gap, and the last single-finger point.
+window.touchLog = { starts: 0, ends: 0, maxFingers: 0, gap0: null, gap1: null, last: null, mouse: 0 };
+const L = window.touchLog;
+const gap = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+addEventListener('touchstart', (e) => { L.starts++; L.maxFingers = Math.max(L.maxFingers, e.touches.length); if (e.touches.length === 2) L.gap0 = gap(e.touches); }, { passive: false });
+addEventListener('touchmove', (e) => { L.maxFingers = Math.max(L.maxFingers, e.touches.length); if (e.touches.length === 2) L.gap1 = gap(e.touches); else L.last = [e.touches[0].clientX, e.touches[0].clientY]; e.preventDefault(); }, { passive: false });
+addEventListener('touchend', () => { L.ends++; });
+addEventListener('mousedown', () => { L.mouse++; });
+window.insetTop = () => parseFloat(getComputedStyle(document.getElementById('pad')).paddingTop);
+</script></body></html>

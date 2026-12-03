@@ -8,6 +8,11 @@
 //   drag <x>,<y> <x2>,<y2> [steps]  press, move in steps (default 10), release
 //   wheel <x>,<y> <dy> [dx]       scroll wheel at a point (positive dy scrolls down or zooms out)
 //   wait <ms>                     let the page run
+// Touch (page opened with --touch; a finger, not the mouse):
+//   tap <x>,<y> [holdMs]          touch start, hold (default 50), touch end
+//   swipe <x>,<y> <x2>,<y2> [ms]  one finger moved in 16 ms steps (default 250 ms)
+//   pinch <cx>,<cy> <from> <to>   two fingers on a horizontal line, half-gap from -> to px in 8 steps
+//   rotate <W>x<H>                turn the phone: new viewport size and orientation mid-run
 
 const NAMED = {
   Space: [' ', 32], Enter: ['Enter', 13], Escape: ['Escape', 27], Tab: ['Tab', 9], Backspace: ['Backspace', 8],
@@ -53,7 +58,15 @@ export function parseActions(src) {
       case 'drag': out.push({ op, from: point(rest[0], 'drag'), to: point(rest[1], 'drag'), steps: num(rest[2], 'drag steps', 10) }); break;
       case 'wheel': out.push({ op, at: point(rest[0], 'wheel'), dy: num(rest[1], 'wheel dy'), dx: num(rest[2], 'wheel dx', 0) }); break;
       case 'wait': out.push({ op, ms: num(rest[0], 'wait') }); break;
-      default: throw new Error(`unknown action "${op}": use key, type, click, move, drag, wheel or wait`);
+      case 'tap': out.push({ op, at: point(rest[0], 'tap'), hold: num(rest[1], 'tap hold', 50) }); break;
+      case 'swipe': out.push({ op, from: point(rest[0], 'swipe'), to: point(rest[1], 'swipe'), ms: num(rest[2], 'swipe ms', 250) }); break;
+      case 'pinch': out.push({ op, at: point(rest[0], 'pinch'), from: num(rest[1], 'pinch from'), to: num(rest[2], 'pinch to') }); break;
+      case 'rotate': {
+        const m = String(rest[0] || '').match(/^([0-9]+)x([0-9]+)$/);
+        if (!m) throw new Error(`rotate needs a size WxH such as 844x390 (got "${rest[0] || ''}")`);
+        out.push({ op, size: [Number(m[1]), Number(m[2])] }); break;
+      }
+      default: throw new Error(`unknown action "${op}": use key, type, click, move, drag, wheel, wait, tap, swipe, pinch or rotate`);
     }
   }
   return out;
@@ -62,7 +75,10 @@ export function parseActions(src) {
 const realSleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // virtual: the page runs on tw's virtual clock (tw video), so waits advance it instead of real time.
-export async function runActions(page, actions, { virtual = false } = {}) {
+export async function runActions(page, actions, { virtual = false, touch = false, dpr = 1 } = {}) {
+  const needsTouch = actions.find((a) => ['tap', 'swipe', 'pinch', 'rotate'].includes(a.op));
+  if (needsTouch && !touch) throw new Error(`action "${needsTouch.op}" needs the page opened with --touch`);
+  const finger = (type, pts) => page.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([x, y], id) => ({ x, y, id })) });
   const sleep = virtual ? (ms) => page.eval(`window.__tw.advance(${Number(ms)}), true`) : realSleep;
   const mouse = (type, [x, y], extra = {}) => page.send('Input.dispatchMouseEvent', { type, x, y, ...extra });
   for (const a of actions) {
@@ -92,6 +108,29 @@ export async function runActions(page, actions, { virtual = false } = {}) {
       await mouse('mouseWheel', a.at, { deltaX: a.dx, deltaY: a.dy });
     } else if (a.op === 'wait') {
       await sleep(a.ms);
+    } else if (a.op === 'tap') {
+      await finger('touchStart', [a.at]);
+      if (a.hold) await sleep(a.hold);
+      await finger('touchEnd', []);
+    } else if (a.op === 'swipe') {
+      const steps = Math.max(1, Math.round(a.ms / 16));
+      await finger('touchStart', [a.from]);
+      for (let i = 1; i <= steps; i++) {
+        const t = i / steps;
+        await finger('touchMove', [[a.from[0] + (a.to[0] - a.from[0]) * t, a.from[1] + (a.to[1] - a.from[1]) * t]]);
+        await sleep(16);
+      }
+      await finger('touchEnd', []);
+    } else if (a.op === 'pinch') {
+      const [cx, cy] = a.at;
+      const at = (g) => [[cx - g, cy], [cx + g, cy]];
+      await finger('touchStart', at(a.from));
+      for (let i = 1; i <= 8; i++) { await finger('touchMove', at(a.from + (a.to - a.from) * (i / 8))); await sleep(16); }
+      await finger('touchEnd', []);
+    } else if (a.op === 'rotate') {
+      const { deviceMetrics } = await import('./page.mjs');
+      await page.send('Emulation.setDeviceMetricsOverride', deviceMetrics(a.size[0], a.size[1], dpr, true));
+      await sleep(100);
     }
   }
 }

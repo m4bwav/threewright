@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 
 import { parseArgs, list, parseSweep } from '../scripts/lib/args.mjs';
-import { imageFit, parseSize, evalWithTarget, digestLogs, resolveTarget } from '../scripts/lib/page.mjs';
+import { imageFit, parseSize, evalWithTarget, digestLogs, resolveTarget, deviceMetrics, parseInsets } from '../scripts/lib/page.mjs';
 import { cmdSpec, quoteWin } from '../scripts/lib/proc.mjs';
 import vm from 'node:vm';
 import { hintsFor } from '../scripts/lib/hints.mjs';
@@ -651,4 +651,19 @@ test('tw audio renders a DSP class offline and reports rms and zero crossings wi
   const bad = spawnSync(process.execPath, [tw, 'audio', fixture, '--export', 'Nope'], { encoding: 'utf8' });
   assert.notEqual(bad.status, 0);
   assert.match(bad.stderr, /no export Nope/);
+});
+
+// harvestwright: lo-tw-touch https://github.com/kevintngo/cinderwatch (phone mode in tools/cdp.js, MIT; written fresh)
+test('touch actions parse, and phone metrics carry an orientation', () => {
+  assert.deepEqual(parseActions('tap 10,20; tap 1,2 300; swipe 0,0 100,0 160; pinch 50,60 40 120; rotate 844x390'), [
+    { op: 'tap', at: [10, 20], hold: 50 }, { op: 'tap', at: [1, 2], hold: 300 },
+    { op: 'swipe', from: [0, 0], to: [100, 0], ms: 160 }, { op: 'pinch', at: [50, 60], from: 40, to: 120 },
+    { op: 'rotate', size: [844, 390] },
+  ]);
+  assert.throws(() => parseActions('rotate sideways'), /WxH/);
+  assert.equal(deviceMetrics(390, 844, 2, true).screenOrientation.type, 'portraitPrimary');
+  assert.equal(deviceMetrics(844, 390, 2, true).screenOrientation.angle, 90);
+  assert.equal(deviceMetrics(960, 540, 1, false).screenOrientation, undefined);
+  assert.deepEqual(parseInsets('47,0,34,0'), { top: 47, right: 0, bottom: 34, left: 0 });
+  assert.throws(() => parseInsets('47,0'), /top,right,bottom,left/);
 });

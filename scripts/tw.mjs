@@ -78,7 +78,7 @@ Verify a page (file, folder with index.html, or URL); text first, images on requ
   --actions "key KeyW 500; click 480,270; drag 100,100 300,120; wheel 480,270 -120; type hi; wait 500"
                         input sent before check, shot, sheet or video measures or captures
       page options: --size 960x540 --dpr 1 --gl auto|gpu|swiftshader --webgpu --wait 1000 --root dir
-                    --reduced-motion --color-scheme light|dark --timeout 60000 --headed
+                    --reduced-motion --color-scheme light|dark --touch --safe-area t,r,b,l --timeout 60000 --headed
                     --cdn auto|offline|net   pinned jsDelivr/unpkg files come from node_modules or the
                                              npm cache (auto: CDN when absent, npm if the CDN fails)
 Static tools (no browser):
@@ -117,7 +117,7 @@ Static tools (no browser):
 Global: --json for machine output. Image costs use Claude's 28 px patches (TW_IMAGE_TIER=standard
 for models before Claude 4.7).`;
 
-const BOOLS = ['json', 'canvas', 'webgpu', 'headed', 'strict', 'reducedMotion', 'reduced-motion', 'alpha', 'check', 'all', 'help', 'fix', 'keepFrames', 'force', 'md', 'tree', 'labels', 'sources', 'offline', 'dry-run', 'no-vendor', 'monkey', 'pixels', 'metrics', 'cull-report', 'cullReport'];
+const BOOLS = ['json', 'canvas', 'webgpu', 'headed', 'strict', 'reducedMotion', 'reduced-motion', 'touch', 'alpha', 'check', 'all', 'help', 'fix', 'keepFrames', 'force', 'md', 'tree', 'labels', 'sources', 'offline', 'dry-run', 'no-vendor', 'monkey', 'pixels', 'metrics', 'cull-report', 'cullReport'];
 
 function print(obj, asJson, textFn) {
   if (asJson) console.log(JSON.stringify(obj, null, 2));
@@ -125,7 +125,7 @@ function print(obj, asJson, textFn) {
 }
 
 function pageOpts(a) {
-  return { size: a.size, dpr: a.dpr, gl: a.gl, webgpu: !!a.webgpu, root: a.root, headed: !!a.headed, reducedMotion: !!(a.reducedMotion || a['reduced-motion']), colorScheme: a.colorScheme || a['color-scheme'], timeout: a.timeout ? Number(a.timeout) : undefined, cdn: a.cdn };
+  return { size: a.size, dpr: a.dpr, gl: a.gl, webgpu: !!a.webgpu, root: a.root, headed: !!a.headed, reducedMotion: !!(a.reducedMotion || a['reduced-motion']), colorScheme: a.colorScheme || a['color-scheme'], touch: !!a.touch, safeArea: a.safeArea || a['safe-area'], timeout: a.timeout ? Number(a.timeout) : undefined, cdn: a.cdn };
 }
 
 function formatCheck(r) {
@@ -230,7 +230,7 @@ async function applyView(ctx, a) {
 async function doActions(ctx, a, opts = {}) {
   if (!a.actions) return;
   const { parseActions, runActions } = await import('./lib/actions.mjs');
-  await runActions(ctx.page, parseActions(a.actions), opts);
+  await runActions(ctx.page, parseActions(a.actions), { ...opts, touch: ctx.touch, dpr: ctx.dpr });
   if (!opts.virtual) await ctx.settle({ wait: Number(a.actionsWait || 300) });
 }
 
