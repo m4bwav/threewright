@@ -4,6 +4,12 @@ Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261202-1 · 2026-12-02 · pencil hatching measured in three.js
+- because: technique harvest leftover lo-hatch-test (kevintngo/procedural-rpg, MIT)
+- files: references/pencil-hatching.md (status, In three.js, Test before trusting it), SKILL.md (reference list)
+
+Held paper axes rebuilt on r186 (fixture tests/fixtures/pages/hatching): reprojection swim 0.060 against 0.438 for screen space. The old shot-and-diff test was replaced, since raw diffs favour the wrong method.
+
 ### C-20261128-2 · 2026-11-28 · GPU compute particles recipe
 - because: technique harvest item three-vfx (Three-VFX by mustache-dev, MIT)
 - files: kb/recipes/gpu-compute-particles.md (new), references/particles.md (pointer)

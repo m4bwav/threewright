@@ -389,3 +389,13 @@ test('pack makes one file from the import-map template that renders from file://
     assert.doesNotMatch(readFileSync(out, 'utf8'), /type="importmap"|https:\/\/cdn/);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
+
+test('pencil hatching on held paper axes swims far less than screen-space hatching', { skip, timeout: 300000 }, () => {
+  const r = tw('check', join(ROOT, 'tests/fixtures/pages/hatching'), '--json', '--size', '640x360', '--eval', 'JSON.stringify([window.__swim(0.1, 0), window.__swim(0, 0.1)])');
+  assert.equal(r.code, 0, r.out + r.err);
+  for (const s of JSON.parse(r.json.eval)) {
+    assert.ok(s.held.compared > 20000);
+    assert.ok(s.held.swim < 0.1, `held swim ${s.held.swim}`);
+    assert.ok(s.screen.swim > 0.3, `screen swim ${s.screen.swim}`);
+  }
+});
