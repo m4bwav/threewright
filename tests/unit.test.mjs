@@ -667,3 +667,14 @@ test('touch actions parse, and phone metrics carry an orientation', () => {
   assert.deepEqual(parseInsets('47,0,34,0'), { top: 47, right: 0, bottom: 34, left: 0 });
   assert.throws(() => parseInsets('47,0'), /top,right,bottom,left/);
 });
+
+test('pack splits a page into import map, module entries and the rest, and flags unsafe payloads', async () => {
+  const { splitPage, payloadProblems } = await import('../scripts/lib/pack.mjs');
+  const p = splitPage('<head><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js"}}</script></head><body><script type="module" src="./main.js"></script><script type="module">import "three";</script></body>');
+  assert.equal(p.imports.three.endsWith('three.module.js'), true);
+  assert.deepEqual(p.modules, [{ src: './main.js' }, { code: 'import "three";' }]);
+  assert.equal(/importmap|type="module"/.test(p.rest), false);
+  assert.deepEqual(payloadProblems('var a=1;'), []);
+  assert.equal(payloadProblems('x="</script>"').length, 1);
+  assert.match(payloadProblems('import("https://esm.sh/x")')[0], /remote import/);
+});

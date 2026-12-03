@@ -374,3 +374,18 @@ test('perf --cull-report flags a map-wide instanced mesh and passes a local one'
   assert.equal(r.json.flagged, 1);
   assert.equal(tw('perf', join(ROOT, 'tests/fixtures/pages/cull-instanced'), '--cull-report', '--strict').code, 1);
 });
+
+test('pack makes one file from the import-map template that renders from file://', { skip, timeout: 300000 }, async () => {
+  const { findBundler } = await import('../scripts/lib/pack.mjs');
+  if (!(await findBundler(ROOT))) return; // no rolldown or esbuild (npm install in dev/)
+  const dir = mkdtempSync(join(tmpdir(), 'tw-pack-'));
+  try {
+    const out = join(dir, 'one.html');
+    const r = tw('pack', join(ROOT, 'templates/html-importmap'), '--out', out, '--max-kb', '800', '--json');
+    assert.equal(r.code, 0, r.out + r.err);
+    assert.equal(r.json.problems.length, 0);
+    assert.ok(r.json.fileCheck.coverage > 0.05);
+    assert.equal(r.json.fileCheck.failed.length, 0);
+    assert.doesNotMatch(readFileSync(out, 'utf8'), /type="importmap"|https:\/\/cdn/);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});

@@ -108,6 +108,10 @@ Static tools (no browser):
   kb note <slug> "<text>"   add a dated note to an entry
   new <template> <dir> [--force] [--no-vendor]   copy a verified starter (tw templates lists them);
                         site templates vendor their CDN modules unless --no-vendor
+  pack <page|dir> [--out one.html] [--max-kb 800] [--no-check]   one self-contained HTML: module scripts
+                        bundled to a minified IIFE (rolldown or esbuild from the project; --bundler-dir),
+                        import map resolved offline like vendor, local CSS inlined; then opened from its
+                        file:// URL, where it must show content with no failed requests
   vendor <dir|page.html> [--offline] [--dry-run]   copy the pinned CDN modules the page imports
                         (and their own imports) into vendor/ and point the import map at them
   templates             list starters and where each was verified
@@ -117,7 +121,7 @@ Static tools (no browser):
 Global: --json for machine output. Image costs use Claude's 28 px patches (TW_IMAGE_TIER=standard
 for models before Claude 4.7).`;
 
-const BOOLS = ['json', 'canvas', 'webgpu', 'headed', 'strict', 'reducedMotion', 'reduced-motion', 'touch', 'alpha', 'check', 'all', 'help', 'fix', 'keepFrames', 'force', 'md', 'tree', 'labels', 'sources', 'offline', 'dry-run', 'no-vendor', 'monkey', 'pixels', 'metrics', 'cull-report', 'cullReport'];
+const BOOLS = ['json', 'canvas', 'webgpu', 'headed', 'strict', 'reducedMotion', 'reduced-motion', 'touch', 'alpha', 'check', 'all', 'help', 'fix', 'keepFrames', 'force', 'md', 'tree', 'labels', 'sources', 'offline', 'dry-run', 'no-vendor', 'no-check', 'monkey', 'pixels', 'metrics', 'cull-report', 'cullReport'];
 
 function print(obj, asJson, textFn) {
   if (asJson) console.log(JSON.stringify(obj, null, 2));
@@ -585,6 +589,7 @@ const commands = {
   async 'glb-inspect'(a) { const m = await import('./lib/glbinspect.mjs'); return m.cmdGlbInspect(a, print); },
   async glb(a) { const m = await import('./lib/glb.mjs'); return m.cmdGlb(a, print); },
   async kb(a) { const m = await import('./lib/kb.mjs'); return m.cmdKb(a, print, ROOT); },
+  async pack(a) { const m = await import('./lib/pack.mjs'); return m.cmdPack(a, print); },
   async vendor(a) { const m = await import('./lib/vendor.mjs'); return m.cmdVendor(a, print); },
   async new(a) { const m = await import('./lib/templates.mjs'); return m.cmdNew(a, print, ROOT); },
   async templates(a) { const m = await import('./lib/templates.mjs'); return m.cmdTemplates(a, print, ROOT); },
