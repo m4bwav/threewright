@@ -4,6 +4,12 @@ Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261202-1 · 2026-12-02 · scatter rules and role-layered impacts
+- because: technique harvest leftovers (RimWorld local studies, ideas only; deferred as not edited in the first run)
+- files: SKILL.md (Step 2 items 11 and 12)
+
+Props scatter by declared per-feature rules rather than one density; impacts split into flash, sparks and residue layers with ranged values. Triggers unchanged, so evals were not re-run.
+
 ### C-20261201-1 · 2026-12-01 · generated-character recipe and tw glb-inspect
 - because: technique harvest tripo-game-asset (ideas only, written fresh)
 - files: references/generated-characters.md (new), SKILL.md (Step 2 item 10)
