@@ -50,7 +50,7 @@ export function vendorPath(ref) {
   return `vendor/${ref.name}@${ref.version}/${ref.path}`;
 }
 
-async function packageDir(ref, roots, offline) {
+export async function packageDir(ref, roots, offline) {
   const inst = findInstalled(ref.name, ref.version, roots);
   if (inst) return inst;
   const cached = cacheDirFor(ref.name, ref.version);

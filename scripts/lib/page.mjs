@@ -43,7 +43,7 @@ export function parseSize(s, fallback = [960, 540]) {
 
 // Turn a file path or URL into something the browser can load.
 export async function resolveTarget(target, root) {
-  if (/^(https?|data|about):/i.test(target)) return { url: target, server: null, base: null };
+  if (/^(https?|data|about|file):/i.test(target)) return { url: target, server: null, base: null };
   // A query or hash after a local path (page/?model=x.glb, page.html#view) goes on the served URL.
   let suffix = '';
   // Git Bash converts /c/... to C:/... for native programs, but not in an argument holding

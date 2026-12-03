@@ -2,6 +2,10 @@
 
 Plugin versions. Skill-level changes are in each `skills/*/CHANGELOG.md`; the session record is `ai-docs/log.md`.
 
+## 1.26.0 · 2026-12-02
+
+- `tw pack <page|dir> --out one.html [--max-kb N] [--bundler-dir d] [--no-check]`: one self-contained HTML from an import-map page. Module scripts are bundled to one minified IIFE with the project's rolldown or esbuild, bare imports resolve through the import map offline (as `tw vendor`), local stylesheets are inlined, a closing script tag or remote import in the payload fails, and the result is opened from its `file://` URL (tw now accepts file URLs) and must show content with no failed requests. Held-out: a 40-box post-quad page, blank from `file://` before, 745,222 bytes and 11.4% content pixels after. `html-importmap` template: 565,314 bytes. dev/ gains rolldown for the test. Idea from the single-file build in kevintngo's game (1y66rh1), written fresh.
+
 ## 1.25.0 · 2026-12-02
 
 - `--touch` and `--safe-area t,r,b,l` on check, shot, sheet and video: mobile device metrics with a matching screen orientation and touch emulation, so `(pointer: coarse)` and orientation queries match. New `--actions` verbs `tap x,y [holdMs]`, `swipe x,y x2,y2 [ms]`, `pinch cx,cy fromHalfGap toHalfGap` and `rotate WxH`, sent as CDP touch events; they refuse to run without `--touch`. Idea from the phone mode in kevintngo/cinderwatch `tools/cdp.js` (MIT, written fresh). Tests: fixture `tests/fixtures/pages/touch` (tap, swipe, two-finger pinch gap 80 to 240, safe-area inset 47) and the mobile-shell fixture at 390x844: before, pointer fine and the turn-sideways card hidden (`[false,"none"]`); after, `[true,"grid"]`, hidden again after `rotate 844x390`.
