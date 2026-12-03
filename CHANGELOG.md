@@ -2,6 +2,10 @@
 
 Plugin versions. Skill-level changes are in each `skills/*/CHANGELOG.md`; the session record is `ai-docs/log.md`.
 
+## 1.26.1 · 2026-12-02
+
+- threewright-shaders `pencil-hatching` measured in three.js r186: fixture `tests/fixtures/pages/hatching` (held paper axes against screen-space strokes, `window.__swim` reprojection measure) and a browser test. Swim held 0.060 against screen 0.438 (pan 0.1 rad), 0.061 against 0.444 (tilt), 0.064 against 0.437 (pan 0.3 rad). The reference's old shot-and-diff test pointed the wrong way (held 24.3% of pixels differ, screen 2.3%) and is replaced.
+
 ## 1.26.0 · 2026-12-02
 
 - `tw pack <page|dir> --out one.html [--max-kb N] [--bundler-dir d] [--no-check]`: one self-contained HTML from an import-map page. Module scripts are bundled to one minified IIFE with the project's rolldown or esbuild, bare imports resolve through the import map offline (as `tw vendor`), local stylesheets are inlined, a closing script tag or remote import in the payload fails, and the result is opened from its `file://` URL (tw now accepts file URLs) and must show content with no failed requests. Held-out: a 40-box post-quad page, blank from `file://` before, 745,222 bytes and 11.4% content pixels after. `html-importmap` template: 565,314 bytes. dev/ gains rolldown for the test. Idea from the single-file build in kevintngo's game (1y66rh1), written fresh.
