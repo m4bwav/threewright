@@ -2,6 +2,10 @@
 
 Plugin versions. Skill-level changes are in each `skills/*/CHANGELOG.md`; the session record is `ai-docs/log.md`.
 
+## 1.25.0 · 2026-12-02
+
+- `--touch` and `--safe-area t,r,b,l` on check, shot, sheet and video: mobile device metrics with a matching screen orientation and touch emulation, so `(pointer: coarse)` and orientation queries match. New `--actions` verbs `tap x,y [holdMs]`, `swipe x,y x2,y2 [ms]`, `pinch cx,cy fromHalfGap toHalfGap` and `rotate WxH`, sent as CDP touch events; they refuse to run without `--touch`. Idea from the phone mode in kevintngo/cinderwatch `tools/cdp.js` (MIT, written fresh). Tests: fixture `tests/fixtures/pages/touch` (tap, swipe, two-finger pinch gap 80 to 240, safe-area inset 47) and the mobile-shell fixture at 390x844: before, pointer fine and the turn-sideways card hidden (`[false,"none"]`); after, `[true,"grid"]`, hidden again after `rotate 844x390`.
+
 ## 1.24.1 · 2026-12-01
 
 - inject.mjs: harvestwright provenance line in its header for the hsl-cover \__tw.triangles()\ addition. No behaviour change.

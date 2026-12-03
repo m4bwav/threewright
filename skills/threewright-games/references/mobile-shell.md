@@ -93,7 +93,7 @@ In `game.js`: `const done = __shell.startLoading(THREE.DefaultLoadingManager, LI
 ## Verify
 
 - `TW check dist --size 480x270` passes with the loading card gone (`--eval "!document.getElementById('loading')"` is true).
-- Portrait: Chrome DevTools device mode (a phone preset, portrait) shows the rotate card. `TW shot` has no touch emulation (2026-11-19), so at `--size 390x844` the card stays hidden, which is the desktop case and also worth checking.
+- Portrait: `TW check dist --size 390x844 --touch --eval "getComputedStyle(document.getElementById('rotate')).display"` prints `"grid"` (the rotate card shows), and with `--actions "rotate 844x390"` it prints `"none"`. Without `--touch` the pointer is fine and the card stays hidden, which is the desktop case and also worth checking. `--safe-area 47,0,34,0` sets `env(safe-area-inset-*)` for notch padding.
 - Fallback: open the page with WebGL disabled (Chrome `--disable-webgl`) and see the links.
 - Lighthouse or Chrome DevTools Application tab reads the manifest without errors.
 - Fixture: `tests/fixtures/pages/mobile-shell` holds these blocks verbatim (unit test) and passes `tw check` (browser test), checked 2026-11-19 on three 0.186.1. Idea seen in a commercial web game demo; written fresh.

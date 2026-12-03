@@ -61,6 +61,20 @@ export async function resolveTarget(target, root) {
   return { url: server.url + '/' + rel.split(sep).join('/') + suffix, server, base };
 }
 
+export function deviceMetrics(width, height, dpr, mobile) {
+  const m = { width, height, deviceScaleFactor: dpr, mobile: !!mobile };
+  if (mobile) m.screenOrientation = width > height ? { type: 'landscapePrimary', angle: 90 } : { type: 'portraitPrimary', angle: 0 };
+  return m;
+}
+
+// --safe-area top,right,bottom,left in CSS px (env(safe-area-inset-*)).
+export function parseInsets(s) {
+  const v = String(s).split(',').map(Number);
+  if (v.length !== 4 || v.some((n) => !Number.isFinite(n) || n < 0)) throw new Error(`--safe-area takes top,right,bottom,left such as 47,0,34,0 (got "${s}")`);
+  const [top, right, bottom, left] = v;
+  return { top, right, bottom, left };
+}
+
 export async function openPage(target, opts = {}) {
   const [width, height] = parseSize(opts.size, [960, 540]);
   const dpr = Number(opts.dpr || 1);
@@ -112,7 +126,16 @@ export async function openPage(target, opts = {}) {
   await page.send('Log.enable');
   await page.send('Network.enable');
   await page.send('Page.enable');
-  await page.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: dpr, mobile: false });
+  // --touch: a phone. Mobile metrics with a matching orientation and touch emulation, so
+  // (pointer: coarse), (hover: none) and orientation queries match and touch actions arrive.
+  const touch = !!opts.touch;
+  await page.send('Emulation.setDeviceMetricsOverride', deviceMetrics(width, height, dpr, touch));
+  if (touch) await page.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+  if (opts.safeArea) {
+    if (!touch) throw new Error('--safe-area needs --touch');
+    await page.send('Emulation.setSafeAreaInsetsOverride', { insets: parseInsets(opts.safeArea) })
+      .catch((e) => { throw new Error(`--safe-area: this Chrome has no safe-area override (${e.message})`); });
+  }
   const media = [];
   if (opts.reducedMotion) media.push({ name: 'prefers-reduced-motion', value: 'reduce' });
   if (opts.colorScheme) {
@@ -131,7 +154,7 @@ export async function openPage(target, opts = {}) {
   await loaded;
 
   const ctx = {
-    browser, page, server, logs, url, width, height, dpr, cdn,
+    browser, page, server, logs, url, width, height, dpr, cdn, touch,
     async networkIdle(quietMs = 500, maxMs = 20000) {
       const t0 = Date.now();
       while (Date.now() - t0 < maxMs) {
