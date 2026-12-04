@@ -4,6 +4,11 @@ Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261204-2 · 2026-12-04 · sub-frame motion blur recipe
+- because: technique harvest issen (Leonxlnx, MIT, method only, written fresh)
+- files: SKILL.md Step 2; kb/recipes/subframe-motion-blur.md (new), tests/subframe-recipe.test.mjs (new)
+- Step 2 points stepped renders that want motion blur to the new recipe, whose sample scheduling is measured in Node. Triggers unchanged, so evals were not re-run.
+
 ### C-20261204-1 · 2026-12-04 · multiplane paper diorama recipe
 - because: technique harvest paper-fox (Leonxlnx, MIT, method only, written fresh)
 - files: SKILL.md Step 2; kb/recipes/multiplane-paper-diorama.md (new), tests/diorama-recipe.test.mjs (new)
