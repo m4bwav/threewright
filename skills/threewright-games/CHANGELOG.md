@@ -4,6 +4,12 @@ Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261204-2 · 2026-12-04 · luma band check and many-agent module contract
+- because: technique harvest athenaion (MIT, method only, written fresh)
+- files: references/render-critic.md (Pair it with; new section Many agents on one world)
+
+Added the `tw look --bands` exposure check to the loop and the build/test, only/skip, one-render-slot contract for parallel agents.
+
 ### C-20261204-1 · 2026-12-04 · stateless gait cycle recipe
 - because: technique harvest walking-block (MIT, method only, written fresh)
 - files: kb/recipes/stateless-gait-cycle.md (new), tests/gait-recipe.test.mjs (new), references/legged-locomotion.md (pointer)

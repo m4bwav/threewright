@@ -703,3 +703,20 @@ test('pack splits a page into import map, module entries and the rest, and flags
   assert.equal(payloadProblems('x="</script>"').length, 1);
   assert.match(payloadProblems('import("https://esm.sh/x")')[0], /remote import/);
 });
+
+// tw look --bands: a render inside the references' luma band passes; a brightened copy fails (exit 1).
+test('look --bands passes a render inside the luma band and fails a brightened one', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'tw-bands-'));
+  const ramp = (off) => { const data = Buffer.alloc(64 * 64 * 4); for (let i = 0; i < 64 * 64; i++) { const v = Math.min(255, Math.round((i / (64 * 64 - 1)) * 230) + off); data.fill(v, i * 4, i * 4 + 3); data[i * 4 + 3] = 255; } return encodePng({ width: 64, height: 64, data }); };
+  writeFileSync(join(dir, 'r1.png'), ramp(0)); writeFileSync(join(dir, 'r2.png'), ramp(6));
+  writeFileSync(join(dir, 'in.png'), ramp(3)); writeFileSync(join(dir, 'hot.png'), ramp(20));
+  const tw = resolve(dirname(fileURLToPath(import.meta.url)), '../scripts/tw.mjs');
+  const run = (f, ...x) => spawnSync(process.execPath, [tw, 'look', join(dir, f), join(dir, 'r1.png'), join(dir, 'r2.png'), '--bands', ...x], { encoding: 'utf8' });
+  const ok = run('in.png');
+  assert.equal(ok.status, 0, ok.stderr); assert.match(ok.stdout, /p50 .* in/); assert.match(ok.stdout, /PASS/);
+  const hot = run('hot.png');
+  assert.equal(hot.status, 1); assert.match(hot.stdout, /OUT/); assert.match(hot.stdout, /FAIL/);
+  assert.equal(run('in.png', '--tol', '0').status, 0);
+  const j = JSON.parse(run('hot.png', '--json', '--tol', '30').stdout);
+  assert.equal(j.pass, true); assert.equal(j.rows.length, 5);
+});

@@ -70,6 +70,7 @@ node scripts/tw.mjs audio dsp.js --export EngineCore --set rpm=3000,load=1   # m
 node scripts/tw.mjs perf page/ --cull-report                        # instanced meshes that never cull
 node scripts/tw.mjs lint src/                # stale APIs, with the release that changed them and the fix
 node scripts/tw.mjs look render.png ref.png --fit look.cube   # colour-grade match 0-100 (OKLab), sheet, LUT
+node scripts/tw.mjs look render.png ref1.png ref2.png --bands   # luma p02-p98 inside the references' band; exit 1 outside
 node scripts/tw.mjs glb model.glb            # size, triangles, textures, decoders needed
 node scripts/tw.mjs glb-inspect hero.glb    # rigged character: height, feet at origin, clip roles, root motion
 node scripts/tw.mjs size dist --budget 300   # raw, gzip and brotli bytes per file; exit 1 over the budget; packed-payload warning

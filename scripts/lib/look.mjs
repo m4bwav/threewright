@@ -4,6 +4,7 @@
 // grade toward the reference. Idea from pittasavors7/RedditReferenceTest (MIT / Apache-2.0),
 // re-implemented here; the weights below are threewright's own, checked on graded pairs (tests).
 // harvestwright: cook https://github.com/Leonxlnx/cook tier A 2026-12-03 (--grid per-region check, written fresh)
+// harvestwright: athenaion https://github.com/Leonxlnx/athenaion tier - 2026-12-04 (--bands luminance percentile band, written fresh)
 
 import { readFileSync, writeFileSync } from 'node:fs';
 import { decodePng, encodePng } from './png.mjs';
@@ -209,7 +210,33 @@ export function sideBySide(imgs, height = 320) {
   return { width, height, data };
 }
 
+// --bands: Rec.709 luma of the sRGB-encoded values (0-255), percentiles of the render against the
+// min-max band over every reference. A tight shared band is a usable exposure target (athenaion:
+// p90 196-202 over nine references). Exit 1 when a value is outside band +/- tol.
+export const BAND_PCTS = [2, 10, 50, 90, 98];
+export function lumaPercentiles(img, pcts = BAND_PCTS) {
+  const hist = new Float64Array(256), d = img.data;
+  for (let o = 0; o < d.length; o += 4) hist[Math.min(255, Math.round(0.2126 * d[o] + 0.7152 * d[o + 1] + 0.0722 * d[o + 2]))]++;
+  const n = d.length / 4;
+  return pcts.map((p) => { const want = (p / 100) * n; let acc = 0; for (let v = 0; v < 256; v++) { acc += hist[v]; if (acc >= want && acc > 0) return v; } return 255; });
+}
+export function lumaBands(render, refs, tol = 2) {
+  const r = lumaPercentiles(render), rs = refs.map((x) => lumaPercentiles(x));
+  const rows = BAND_PCTS.map((p, i) => { const lo = Math.min(...rs.map((x) => x[i])), hi = Math.max(...rs.map((x) => x[i])), v = r[i]; return { p: `p${String(p).padStart(2, '0')}`, value: v, lo, hi, in: v >= lo - tol && v <= hi + tol }; });
+  return { tol, refs: refs.length, rows, pass: rows.every((x) => x.in) };
+}
+
 export async function cmdLook(a, print) {
+  if (a.bands) {
+    const [fr, ...fs] = a._.slice(1);
+    if (!fr || !fs.length) throw new Error('look <render.png> <ref.png> [more refs] --bands [--tol 2]');
+    const tol = a.tol === undefined ? 2 : Number(a.tol);
+    if (!(tol >= 0)) throw new Error('--tol wants a number of luma levels >= 0');
+    const r = lumaBands(decodePng(readFileSync(fr)), fs.map((f) => decodePng(readFileSync(f))), tol);
+    print(r, a.json, (x) => [`luma bands: render vs ${x.refs} reference(s), tol ${x.tol}`, 'pct  render  band', ...x.rows.map((b) => `${b.p}  ${String(b.value).padStart(6)}  ${b.lo}-${b.hi}  ${b.in ? 'in' : 'OUT'}`), x.pass ? 'PASS' : 'FAIL'].join('\n'));
+    if (!r.pass) process.exitCode = 1;
+    return;
+  }
   const [fr, ff] = a._.slice(1);
   if (!fr || !ff) throw new Error('look <render.png> <reference.png> [--min 70] [--sheet s.png] [--fit look.cube] [--grid 4x3]');
   const render = decodePng(readFileSync(fr)), reference = decodePng(readFileSync(ff));

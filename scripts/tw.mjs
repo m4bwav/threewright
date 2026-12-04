@@ -86,6 +86,7 @@ Static tools (no browser):
   lint <files|dirs> [--target r186] [--md] [--strict]   stale or risky three.js API use, with the
                         release that changed it and the fix (rules: kb/rules/lint-rules.json)
   look <render.png> <reference.png> [--min 70] [--sheet s.png] [--fit look.cube] [--grid 4x3]   colour-grade match; --grid flags regions too grey, dark or bright
+  look <render.png> <ref.png> [more refs] --bands [--tol 2]   luma p02/p10/p50/p90/p98 vs the references' min-max band; exit 1 outside
                         0-100 from OKLab statistics (brightness, tint, chroma, hue, contrast, detail);
                         camera need not match; --fit writes a .cube LUT for LUTPass and re-scores
   score <scores.json> [--look shot.json] [--min premium|showcase]   visual scorecard: ten categories
@@ -121,7 +122,7 @@ Static tools (no browser):
 Global: --json for machine output. Image costs use Claude's 28 px patches (TW_IMAGE_TIER=standard
 for models before Claude 4.7).`;
 
-const BOOLS = ['json', 'canvas', 'webgpu', 'headed', 'strict', 'reducedMotion', 'reduced-motion', 'touch', 'alpha', 'check', 'all', 'help', 'fix', 'keepFrames', 'force', 'md', 'tree', 'labels', 'sources', 'offline', 'dry-run', 'no-vendor', 'no-check', 'monkey', 'pixels', 'metrics', 'cull-report', 'cullReport'];
+const BOOLS = ['bands', 'json', 'canvas', 'webgpu', 'headed', 'strict', 'reducedMotion', 'reduced-motion', 'touch', 'alpha', 'check', 'all', 'help', 'fix', 'keepFrames', 'force', 'md', 'tree', 'labels', 'sources', 'offline', 'dry-run', 'no-vendor', 'no-check', 'monkey', 'pixels', 'metrics', 'cull-report', 'cullReport'];
 
 function print(obj, asJson, textFn) {
   if (asJson) console.log(JSON.stringify(obj, null, 2));

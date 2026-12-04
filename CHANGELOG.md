@@ -2,6 +2,10 @@
 
 Plugin versions. Skill-level changes are in each `skills/*/CHANGELOG.md`; the session record is `ai-docs/log.md`.
 
+## 1.33.0 · 2026-12-04
+
+- `tw look <render> <ref...> --bands [--tol 2]`: Rec.709 luma percentiles p02/p10/p50/p90/p98 (0-255) of the render against the min-max band over all references; prints a table and exits 1 when a value is outside band +/- tol. Measured on athenaion's references: band from ref1-8, held-out ref9 p98 232 in 227-243 (its dark tail p02 3, p10 23 sits below the band and fails, as in the harvest notes), the final render shot5 p98 225 fails at tol 0 and passes at tol 2. Also a module build/test contract note in threewright-games `references/render-critic.md`. Idea from athenaion by Leonxlnx (MIT), written fresh.
+
 ## 1.32.0 · 2026-12-04
 
 - Recipe `fft-ocean`: notes on four FFT cascades (1800/117/21/3.7 m at N 256, band split at L_next/6) and a sea-state spectrum (fetch-limited JONSWAP, separate swell, storm spreading). Method from open-water by Leonxlnx (MIT), in our words.
