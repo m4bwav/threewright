@@ -2459,7 +2459,7 @@
     "Verify",
     "Notes"
    ],
-   "bytes": 5063
+   "bytes": 5371
   },
   {
    "slug": "instanced-scatter",
@@ -2916,6 +2916,9 @@
    "summary": "Offline motion blur by averaging several sub-frame renders centred on each frame, clamped inside the shot so blur never crosses a cut, with the sample count set from on-screen speed.",
    "tags": [
     "motion blur",
+    "temporal stability",
+    "soft shadows",
+    "jitter",
     "shutter",
     "sub-frame",
     "accumulation",
@@ -2933,10 +2936,11 @@
    "sections": [
     "Goal",
     "Code",
+    "Stable sampling patterns",
     "Verify",
     "Notes"
    ],
-   "bytes": 7372
+   "bytes": 9914
   },
   {
    "slug": "tsl-custom-material",
