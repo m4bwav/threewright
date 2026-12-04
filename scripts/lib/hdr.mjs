@@ -57,6 +57,7 @@ const KR = 0.2627, KB = 0.0593, KG = 1 - KR - KB;
 export function gradeFrame({ width, height, data, channels = 4 }, opts = {}) {
   const half = data instanceof Uint16Array ? halfTable() : null;
   const w = width & ~1, h = height & ~1, cw = w / 2, ch = h / 2;
+  if ((width | height) & 1 && !gradeFrame.warned) { gradeFrame.warned = true; process.stderr.write(`tw: HDR10 needs even sizes (4:2:0); ${width}x${height} is cropped to ${w}x${h}\n`); }
   const out = Buffer.alloc((w * h + 2 * cw * ch) * 2);
   const cb = new Float64Array(cw * ch), cr = new Float64Array(cw * ch);
   const q = (v) => Math.min(1023, Math.max(0, Math.round(v)));
