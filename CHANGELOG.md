@@ -2,6 +2,10 @@
 
 Plugin versions. Skill-level changes are in each `skills/*/CHANGELOG.md`; the session record is `ai-docs/log.md`.
 
+## 1.36.0 · 2026-12-04
+
+- New recipe `hdri-sun-light-match` and `scripts/lib/hdri-sun.mjs`: `findSun` (blur sigma 2 px, argmax, luminance-weighted centroid of direction vectors over pixels above half the local peak in a window that wraps the u seam) and `sunIrradiance` (cap 1.5 deg minus the 2 to 3 deg sky ring median), fed to a DirectionalLight or WebGPU sun light; clipped-sun halo restore for LDR backdrops as prose. `tests/hdri-sun-light-match.test.mjs` on synthetic 1024x512 equirects with a glint pixel: tuning (az 24, el 6.1) brightest pixel 99.7 deg off, found 0.052 deg; held-out seam sun (u 0.9985, el 40) 133.5 deg to 0.059 deg; irradiance within 1.1 % of analytic. Method from Leonxlnx/casa-ocaso (MIT), written fresh.
+
 ## 1.35.0 · 2026-12-04
 
 - New recipe `score-synced-piano-keys`: piano keys and dampers from a note list, with the key travel starting a velocity-dependent time before note-on (Goebl et al. 2005 fits: 173 ms at v 10, 27 ms at v 127), a critically damped release half way up at note-off, and damper lift from CC64 with a 32-76 half-pedal zone. `tests/piano-keys-recipe.test.mjs` runs the fence in Node against a naive track (motion starts at note-on, 50 ms travel, damper follows the key): tuning 48 notes at 60 fps, key-bottom-to-sound median 60 ms to 10.5 ms, dampers dropped under pedal 22 to 0; held-out 40 notes at 30 fps, 68.9 ms to 17.5 ms, 21 to 0. Method from Leonxlnx/afterglow (MIT, docs), written fresh.

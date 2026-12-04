@@ -2431,6 +2431,37 @@
    "bytes": 4283
   },
   {
+   "slug": "hdri-sun-light-match",
+   "kind": "recipe",
+   "path": "recipes/hdri-sun-light-match.md",
+   "title": "HDRI sun light match",
+   "summary": "Find the sun in an equirect HDR (blur, argmax, seam-wrapping weighted centroid) and set a DirectionalLight or SunLight direction, colour and intensity from it; restore a clipped sun on LDR backdrops.",
+   "tags": [
+    "hdri",
+    "environment",
+    "sun",
+    "directional light",
+    "sunlight",
+    "webgpu",
+    "equirect",
+    "irradiance",
+    "golden hour",
+    "shadows",
+    "backdrop"
+   ],
+   "applies_to": ">=r163",
+   "status": "current",
+   "renderer": "both",
+   "last_verified": "2026-12-04",
+   "sections": [
+    "Goal",
+    "Code",
+    "Verify",
+    "Notes"
+   ],
+   "bytes": 5063
+  },
+  {
    "slug": "instanced-scatter",
    "kind": "recipe",
    "path": "recipes/instanced-scatter.md",
