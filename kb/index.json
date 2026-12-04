@@ -2445,6 +2445,36 @@
    "bytes": 6335
   },
   {
+   "slug": "multiplane-paper-diorama",
+   "kind": "recipe",
+   "path": "recipes/multiplane-paper-diorama.md",
+   "title": "Multiplane paper diorama",
+   "summary": "Flat paper cut-out layers at several depths before one perspective camera, each sized by its distance so the rest frame matches the layout, with drop shadows of one on-screen length.",
+   "tags": [
+    "paper cut-out",
+    "multiplane",
+    "diorama",
+    "parallax",
+    "2.5d",
+    "layers",
+    "drop shadow",
+    "film",
+    "storybook",
+    "camera"
+   ],
+   "applies_to": ">=r152",
+   "status": "current",
+   "renderer": "both",
+   "last_verified": "2026-12-04",
+   "sections": [
+    "Goal",
+    "Code",
+    "Verify",
+    "Notes"
+   ],
+   "bytes": 8287
+  },
+  {
    "slug": "optimize-gltf",
    "kind": "recipe",
    "path": "recipes/optimize-gltf.md",
@@ -2720,6 +2750,36 @@
     "Notes"
    ],
    "bytes": 4175
+  },
+  {
+   "slug": "stateless-gait-cycle",
+   "kind": "recipe",
+   "path": "recipes/stateless-gait-cycle.md",
+   "title": "Stateless gait cycle",
+   "summary": "Walk a many-legged rig as a pure function of time: a duty-factor cycle whose stance speed equals the body speed, so planted feet never slide, any frame renders in any order, and footfalls drive dust and camera shake.",
+   "tags": [
+    "procedural animation",
+    "walk cycle",
+    "gait",
+    "duty factor",
+    "legs",
+    "two-bone ik",
+    "mech",
+    "deterministic",
+    "film",
+    "footfall"
+   ],
+   "applies_to": ">=r152",
+   "status": "current",
+   "renderer": "both",
+   "last_verified": "2026-12-04",
+   "sections": [
+    "Goal",
+    "Code",
+    "Verify",
+    "Notes"
+   ],
+   "bytes": 7424
   },
   {
    "slug": "tsl-custom-material",
