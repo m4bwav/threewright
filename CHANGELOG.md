@@ -2,6 +2,10 @@
 
 Plugin versions. Skill-level changes are in each `skills/*/CHANGELOG.md`; the session record is `ai-docs/log.md`.
 
+## 1.37.0 · 2026-12-04
+
+- New `tw loopseam <frames-dir>`: mean absolute luma step between consecutive PNG frames, then the wrap step (last frame back to the first) over the median step. Above 2 is JUMP, below 0.25 is DUPLICATE (last frame equals the first, a held frame at the wrap), both exit 1; a near-still clip reports STATIC. `tests/loopseam.test.mjs` on synthetic loops whose field is driven by a point on a circle: tuning 64x36 at 30 frames, held-out 96x54 at 48 frames with another field scale through the CLI (ok ratio 1.08, duplicate 0, jump 5.28). threewright-video Step 4 uses it. Perfect-loop idea from Leonxlnx/lumenshaders (MIT), written fresh.
+
 ## 1.36.0 · 2026-12-04
 
 - New recipe `hdri-sun-light-match` and `scripts/lib/hdri-sun.mjs`: `findSun` (blur sigma 2 px, argmax, luminance-weighted centroid of direction vectors over pixels above half the local peak in a window that wraps the u seam) and `sunIrradiance` (cap 1.5 deg minus the 2 to 3 deg sky ring median), fed to a DirectionalLight or WebGPU sun light; clipped-sun halo restore for LDR backdrops as prose. `tests/hdri-sun-light-match.test.mjs` on synthetic 1024x512 equirects with a glint pixel: tuning (az 24, el 6.1) brightest pixel 99.7 deg off, found 0.052 deg; held-out seam sun (u 0.9985, el 40) 133.5 deg to 0.059 deg; irradiance within 1.1 % of analytic. Method from Leonxlnx/casa-ocaso (MIT), written fresh.
