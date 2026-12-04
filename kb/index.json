@@ -2782,6 +2782,36 @@
    "bytes": 7424
   },
   {
+   "slug": "subframe-motion-blur",
+   "kind": "recipe",
+   "path": "recipes/subframe-motion-blur.md",
+   "title": "Sub-frame motion blur for offline renders",
+   "summary": "Offline motion blur by averaging several sub-frame renders centred on each frame, clamped inside the shot so blur never crosses a cut, with the sample count set from on-screen speed.",
+   "tags": [
+    "motion blur",
+    "shutter",
+    "sub-frame",
+    "accumulation",
+    "offline render",
+    "video",
+    "film",
+    "capture",
+    "whip pan",
+    "cut"
+   ],
+   "applies_to": ">=r152",
+   "status": "current",
+   "renderer": "both",
+   "last_verified": "2026-12-04",
+   "sections": [
+    "Goal",
+    "Code",
+    "Verify",
+    "Notes"
+   ],
+   "bytes": 7372
+  },
+  {
    "slug": "tsl-custom-material",
    "kind": "recipe",
    "path": "recipes/tsl-custom-material.md",

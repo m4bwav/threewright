@@ -2,6 +2,10 @@
 
 Plugin versions. Skill-level changes are in each `skills/*/CHANGELOG.md`; the session record is `ai-docs/log.md`.
 
+## 1.31.0 · 2026-12-04
+
+- New recipe `subframe-motion-blur`: offline motion blur for stepped renders by averaging sub-frame renders centred on the frame time, clamped inside the frame's shot so blur never crosses a cut, with the sample count set from on-screen speed (capped) and bloom and tone mapping run once on the linear average. `tests/subframe-recipe.test.mjs` runs the recipe's own code in Node on a scripted pan, whip and cut: at 60 fps with a 180 degree shutter, a shutter opening at the frame start lags the sharp frame by 14.06 px and an unclamped centred one puts 4 samples in the wrong shot, against 0 px and 0 samples; held-out 24 fps, 270 degree shutter, four shots: 6 leaked samples against 0. Idea from Leonxlnx/issen (MIT), method only, written fresh.
+
 ## 1.30.0 · 2026-12-04
 
 - New recipe `multiplane-paper-diorama`: flat paper cut-out layers at several depths before one perspective camera, each sized by its own distance so the rest frame matches the layout at any depth, with a drop shadow converted per depth so it keeps one on-screen length, pan parallax, far-to-near draw order and push-past culling, plus the paper bake (fibre, optional Voronoi crumple, lit cut edge). `tests/diorama-recipe.test.mjs` runs the recipe's own code in Node: at fov 50, layers 0.5 to 4 m, the rest error is 1.1e-13 px against 966 px for one fixed pixel size, and a 9 px shadow stays at 8.98 px at every depth against 2.2 to 18.0 px; held-out portrait stage at fov 35, layers 0.3 to 9 m: 1.3e-13 px against 1515 px. Idea from Leonxlnx/paper-fox (MIT), method only, written fresh.
