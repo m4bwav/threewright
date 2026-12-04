@@ -4,6 +4,11 @@ Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261204-2 · 2026-12-04 · many agents on one world
+- because: technique harvest athenaion (Leonxlnx, MIT, method only)
+- files: references/render-critic.md (Many agents on one world)
+A per-module build/test contract, only/skip lists and one render slot per agent, so parallel agents building one world do not break each other's renders.
+
 ### C-20261204-1 · 2026-12-04 · stateless gait cycle recipe
 - because: technique harvest walking-block (MIT, method only, written fresh)
 - files: kb/recipes/stateless-gait-cycle.md (new), tests/gait-recipe.test.mjs (new), references/legged-locomotion.md (pointer)
