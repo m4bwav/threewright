@@ -47,6 +47,13 @@ Best sources: threejs.org/tsl and docs pages, the three.js webgpu examples sourc
 
 Newest first.
 
+### R-20261204-2 · 2026-12-04 · Harvest: big ray-marched scenes, cone pre-pass and one program per hit kind
+- Summary: for a height-field or SDF world too heavy for one shader. (1) Cone pre-pass: march one cone per 4x4 pixel block at quarter resolution, stopping when the distance bound drops under the cone radius; store that distance, and start every primary ray of the block there, so full-resolution rays skip the empty sky and air. (2) Split shading: the primary trace writes a small G-buffer (hit distance, hit kind, cell id) to float targets, then one full-screen pass per hit kind (terrain, trees, rocks, water) shades only its own pixels (discard the rest, additive blend). (3) Each pass compiles the same source with `#if` switches resolved and unreachable functions dropped, so no program holds every material. The source reports the single program committed 45 to 50 GB of driver memory on an AMD iGPU, split passes about 6 GB (its README; not reproduced here). threewright-shaders has no recipe for this: a backlog seed for a ray-marching performance section in references/ray-tracing-in-shaders.md, tested on the fixture by timing a terrain march with and without the pre-pass.
+- Track: subject
+- Sources: https://github.com/Leonxlnx/procedural-alpine-lake (no licence: method from the README only, no code read for this note)
+- Magnitude: minor (note, no code yet)
+- Applied: none (seed)
+
 ### R-20261204-1 · 2026-12-04 · Harvest: blackbody fire colour as a lookup texture
 - Summary: fire, embers and hot metal coloured from temperature, not a hand gradient. Integrate Planck radiance against the CIE 1931 2-degree curves at 10 nm, convert XYZ to linear sRGB, store chromaticity normalised to luminance 1 in RGB and log2 luminance relative to 1500 K in A, 256 texels over 500-4000 K; the shader reads colour x exp2(contrast x A). Contrast 1 is physical, 0.4-0.7 the production look; optional Bradford white balance to a chosen blackbody white. threewright has no fire, smoke, volume or blackbody recipe: a backlog seed for kb/recipes/blackbody-fire-colour.md with a numeric test (1000 K, 1500 K, 3000 K texels against a reference Planck table).
 - Track: subject
