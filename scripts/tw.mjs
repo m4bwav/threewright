@@ -69,7 +69,7 @@ Verify a page (file, folder with index.html, or URL); text first, images on requ
       --views auto:N picks N views by newly seen surface (front first, ~nearest name), prints coverage %
   sheet <page> --sweep "find('knot').material.roughness=0,0.5,1"   one tile per value, current view
                         (shot and sheet take --labels: name tags on objects, legend printed as text)
-  video <page> --out f.mp4|.webm|.gif|.mov --seconds 5 --fps 30 [--alpha] [--frames-dir d]
+  video <page> --out f.mp4|.webm|.gif|.mov --seconds 5 --fps 30 [--alpha] [--frames-dir d] [--hdr10 [--max-cll 1000,180]]
                         deterministic capture via ffmpeg (alpha: .webm or .mov, page cleared transparent;
                         --capture canvas reads the canvas alone, without HTML overlays; a page's
                         __tw.renderFrame(i, fps) or advanceTime(ms) drives the frames when defined;
@@ -121,7 +121,7 @@ Static tools (no browser):
 Global: --json for machine output. Image costs use Claude's 28 px patches (TW_IMAGE_TIER=standard
 for models before Claude 4.7).`;
 
-const BOOLS = ['json', 'canvas', 'webgpu', 'headed', 'strict', 'reducedMotion', 'reduced-motion', 'touch', 'alpha', 'check', 'all', 'help', 'fix', 'keepFrames', 'force', 'md', 'tree', 'labels', 'sources', 'offline', 'dry-run', 'no-vendor', 'no-check', 'monkey', 'pixels', 'metrics', 'cull-report', 'cullReport'];
+const BOOLS = ['json', 'hdr10', 'canvas', 'webgpu', 'headed', 'strict', 'reducedMotion', 'reduced-motion', 'touch', 'alpha', 'check', 'all', 'help', 'fix', 'keepFrames', 'force', 'md', 'tree', 'labels', 'sources', 'offline', 'dry-run', 'no-vendor', 'no-check', 'monkey', 'pixels', 'metrics', 'cull-report', 'cullReport'];
 
 function print(obj, asJson, textFn) {
   if (asJson) console.log(JSON.stringify(obj, null, 2));
@@ -505,6 +505,13 @@ const commands = {
     return withPage(a._[1], a, async (ctx) => {
       await ctx.settle({ wait: 0 });
       await doActions(ctx, a, { virtual: true });
+      if (a.hdr10) { // harvestwright: room-at-dawn https://github.com/Leonxlnx/room-at-dawn tier - 2026-12-04
+        const { pageHasHdrHook, pageHdrFrames, encodeHdr10 } = await import('./lib/hdr.mjs');
+        if (!a.out || !/.(mp4|mov|mkv)$/i.test(a.out)) throw new Error('--hdr10 needs --out .mp4, .mov or .mkv');
+        if (!(await pageHasHdrHook(ctx))) throw new Error('--hdr10: the page has no window.__tw.renderFrameHDR(i, fps); see kb/recipes/hdr10-film-output.md');
+        const r = await encodeHdr10(pageHdrFrames(ctx, { frames, fps }), { out: a.out, fps, crf: a.crf ? Number(a.crf) : undefined, maxCll: a.maxCll, masterDisplay: a.masterDisplay });
+        return print({ ...r, bytes: statSync(r.out).size }, a.json, (x) => `wrote ${x.out} · HDR10 PQ BT.2020 10-bit · ${x.frames} frames at ${x.fps} fps · ${Math.round(x.bytes / 1024)} KB`);
+      }
       // --audio page (harvestwright: mrdoob-codevember-2026 https://github.com/mrdoob/codevember-2026 tier - 2026-11-28):
       // frames first into a silent file, then the page's offline audio, then a mux into --out.
       const pageAudio = a.audio === 'page';
