@@ -2,6 +2,10 @@
 
 Plugin versions. Skill-level changes are in each `skills/*/CHANGELOG.md`; the session record is `ai-docs/log.md`.
 
+## 1.39.0 · 2026-12-04
+
+- Recipe `subframe-motion-blur` gains "Stable sampling patterns": `stableJitter(k, n)` gives each sub-frame a sun disc offset (golden angle), an AA offset and a permuted shutter moment from the sample index only, so still parts of an accumulated frame keep the same samples and their noise does not crawl. `tests/subframe-stable.test.mjs` on a 1D soft shadow edge, flicker as mean absolute second temporal difference (0-255): 8 samples still 0 against 5.15 seeded by frame, moving 0.5 px per frame 1.28 against 5.03; held out 4 samples 1.12 against 6.55, 16 samples 1.17 against 3.22. threewright-video points to it. Idea from Leonxlnx/golden-temple (MIT), method only, written fresh.
+
 ## 1.38.0 · 2026-12-04
 
 - New `tw pops <frames-dir>`: flags a frame unlike both neighbours while they agree, min(step in, step out) over 2 times the step across it plus 0.004 (mean absolute luma per pixel), POP exits 1; `--skip a-b` leaves planned flashes out. Cuts and steady motion pass. Catches one-frame faults with normal brightness (a frame from the wrong time, a texture not ready) that a luma flicker check misses. `tests/framepops.test.mjs`: tuning 64x36 at 30 frames, held-out 96x54 at 48 frames with a cut through the CLI (no pops; wrong-time and half-blank frames both found, the luma flicker test found neither). threewright-video Step 4 uses it. Frame-forensics idea from Leonxlnx/shanshui (MIT), written fresh.

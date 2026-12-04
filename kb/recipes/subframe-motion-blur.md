@@ -3,16 +3,17 @@ title: Sub-frame motion blur for offline renders
 slug: subframe-motion-blur
 kind: recipe
 summary: Offline motion blur by averaging several sub-frame renders centred on each frame, clamped inside the shot so blur never crosses a cut, with the sample count set from on-screen speed.
-tags: [motion blur, shutter, sub-frame, accumulation, offline render, video, film, capture, whip pan, cut]
+tags: [motion blur, temporal stability, soft shadows, jitter, shutter, sub-frame, accumulation, offline render, video, film, capture, whip pan, cut]
 applies_to: ">=r152"
 status: current
 renderer: both
 last_verified: 2026-12-04
-sources: [https://github.com/Leonxlnx/issen]
+sources: [https://github.com/Leonxlnx/issen, https://github.com/Leonxlnx/golden-temple]
 related: [film-timeline-director, capture-stills-and-video, multiplane-paper-diorama, bloom-webgl]
 ---
 
 <!-- harvestwright: issen https://github.com/Leonxlnx/issen tier - 2026-12-04 -->
+<!-- harvestwright: golden-temple https://github.com/Leonxlnx/golden-temple tier - 2026-12-04 -->
 
 # Sub-frame motion blur for offline renders
 
@@ -104,9 +105,31 @@ window.__tw.renderFrame = (frame, fps) => {
 };
 ```
 
+## Stable sampling patterns
+
+Every per-sample random choice (the anti-aliasing offset, the shutter moment, the sun direction for soft shadows, the SSAO kernel rotation) must depend only on the sample index `k` and the count `n`, never on the frame number. Then a still part of the picture gets the same samples every frame and its leftover noise is frozen in place instead of crawling. Seed by frame and the average is a fresh noise draw each frame, which reads as shimmer on soft shadow edges and AO. Method after Leonxlnx/golden-temple (MIT), written fresh.
+
+```js
+// Per-sample pattern from k and n only. sun: offset in a unit disc (scale by the sun's angular
+// radius); aa: sub-pixel offset in [-0.5, 0.5); shutter: moment in [-0.5, 0.5) of the shutter.
+const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
+export function stableJitter(k, n) {
+  const r = Math.sqrt((k + 0.5) / n), a = GOLDEN_ANGLE * k + 0.7;
+  // A fixed permutation decorrelates the shutter moment from the AA offset (7 when n is a multiple of 5).
+  const p = (k * (n % 5 === 0 ? 7 : 5) + 1) % n;
+  return {
+    sun: [r * Math.cos(a), r * Math.sin(a)],
+    aa: [((k * 0.618034 + 0.5) % 1) - 0.5, ((k * 0.754878 + 0.5) % 1) - 0.5],
+    shutter: (p + 0.5) / n - 0.5,
+  };
+}
+```
+
+In the page: offset the projection by `aa` (`camera.setViewOffset` or a jittered projection matrix), rotate the sun's direction by `sun` times its angular radius and re-render the shadow map per sample, and seed SSAO with `k`. A soft shadow then comes from the averaged sun jitter, so set the shadow filter to plain PCF without three.js's screen-space tap rotation, which crawls under a moving camera (unverified in a page). The `shutter` value replaces the evenly spaced `shutterTimes` only when the AA and shutter patterns line up into visible stripes; this is not measured here.
+
 ## Verify
 
-`node --test tests/subframe-recipe.test.mjs` runs the first fence in Node on a scripted point that pans, whips and cuts, against two baselines with 4 samples: shutter opening at the frame start, and centred but not clamped to the shot. Tuning, 60 fps, 180 degree shutter, three shots over 5 s: the open shutter lags the sharp frame by up to 14.06 px; the unclamped one puts 4 samples in the wrong shot; both leave copies up to 9.37 px apart. The recipe: 0 samples across a cut, lag 1.1e-13 px (float noise), copies at most 1.11 px apart outside frames at the 32 cap, for 1492 renders against 1200. Held out, 24 fps, 270 degree shutter, four shots and a faster whip: unclamped leaks 6 samples, the recipe 0; open-shutter lag 3.79 px against 2.3e-13 px; 1025 renders against 576. The three.js wiring snippet is not yet checked in a page with `tw video`.
+`node --test tests/subframe-recipe.test.mjs` runs the first fence in Node on a scripted point that pans, whips and cuts, against two baselines with 4 samples: shutter opening at the frame start, and centred but not clamped to the shot. Tuning, 60 fps, 180 degree shutter, three shots over 5 s: the open shutter lags the sharp frame by up to 14.06 px; the unclamped one puts 4 samples in the wrong shot; both leave copies up to 9.37 px apart. The recipe: 0 samples across a cut, lag 1.1e-13 px (float noise), copies at most 1.11 px apart outside frames at the 32 cap, for 1492 renders against 1200. Held out, 24 fps, 270 degree shutter, four shots and a faster whip: unclamped leaks 6 samples, the recipe 0; open-shutter lag 3.79 px against 2.3e-13 px; 1025 renders against 576. The three.js wiring snippet is not yet checked in a page with `tw video`. `tests/subframe-stable.test.mjs` runs the `stableJitter` fence on a 1D soft shadow edge (penumbra from the sun offset) and scores flicker as the mean absolute second temporal difference in 0-255 luma, against the same scene seeded by frame. Tuning, 8 samples, 200 px, 60 frames: a still edge 0 against 5.15, an edge moving 0.5 px per frame 1.28 against 5.03 (512 samples give 0.10). Held out, 320 px, 90 frames, penumbra 12 px: 4 samples at 0.7 px per frame 1.12 against 6.55, 16 samples at 1.3 px per frame 1.17 against 3.22.
 
 ## Notes
 

@@ -4,6 +4,11 @@ Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261204-8 · 2026-12-04 · stable sub-frame sampling patterns
+- because: technique harvest golden-temple (Leonxlnx, MIT, index-only sampling idea, written fresh)
+- files: SKILL.md Step 2 motion blur line; kb/recipes/subframe-motion-blur.md Stable sampling patterns (new), tests/subframe-stable.test.mjs (new)
+- The motion blur line now says to seed per-sample jitter by sample index only. Triggers unchanged, so evals were not re-run.
+
 ### C-20261204-7 · 2026-12-04 · tw pops single-frame pop check
 - because: technique harvest shanshui (Leonxlnx, MIT, frame-forensics idea, check written fresh)
 - files: SKILL.md Step 4; scripts/lib/framepops.mjs (new), tests/framepops.test.mjs (new)
