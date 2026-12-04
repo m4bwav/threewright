@@ -94,6 +94,7 @@ export function structureTensor(img, w, h, sigma = 2) {
 
 export function kuwaharaAnisotropic(img, w, h, opts = {}) {
   const { radius = 4, alpha = 1, hardness = 1000, q = 8, sectors = 8, tensorSigma = 2 } = opts;
+  if (!(radius >= 1)) return Float32Array.from(img); // radius below 1 px: no paint pass
   const T = structureTensor(img, w, h, tensorSigma);
   const out = new Float32Array(img.length);
   const sectorWidth = Math.PI / sectors;
