@@ -2,6 +2,10 @@
 
 Plugin versions. Skill-level changes are in each `skills/*/CHANGELOG.md`; the session record is `ai-docs/log.md`.
 
+## 1.34.0 · 2026-12-04
+
+- New recipe `anisotropic-kuwahara-paint`: a painterly post pass (structure tensor, ellipse aligned with the edge, eight smooth sectors, mean weighted by inverse variance) with a CPU reference fence and a GLSL paint pass. `tests/kuwahara-recipe.test.mjs` runs the CPU fence on noisy synthetic stills against no filter, a box blur and the four-quadrant Kuwahara at radius 4: tuning (curved boundary, diagonal 2 px stroke, noise 0.08) flat RMSE 0.0809 to 0.0186, edge RMSE 0.2297 (box) and 0.2650 (isotropic) against 0.0576, stroke error 0.3059 (box) and 0.5519 (isotropic) against 0.0386; held-out (rings, shallow stroke, noise 0.12) stroke error 0.5464 (isotropic) against 0.2203. Idea from Leonxlnx/first-bloom (no licence, idea only), method after Kyprianidis et al. 2009, written fresh. The GLSL fence is not yet run in a browser.
+
 ## 1.33.0 · 2026-12-04
 
 - `tw video --hdr10`: a page returns scene-linear float frames from `window.__tw.renderFrameHDR(i, fps)` (1.0 = 203 nits); tw converts BT.709 to BT.2020, applies SMPTE ST 2084, writes 10-bit limited Y'CbCr and encodes libx265 yuv420p10le with bt2020/smpte2084 tags, mastering display and `--max-cll` (default 1000,180). New recipe `hdr10-film-output`; tests in `tests/hdr10.test.mjs` (203 nits decodes to code 573, 1000 nits to 723). Method from Leonxlnx/room-at-dawn (MIT), written fresh. No SDR twin yet.

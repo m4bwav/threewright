@@ -2035,6 +2035,37 @@
    "bytes": 6144
   },
   {
+   "slug": "anisotropic-kuwahara-paint",
+   "kind": "recipe",
+   "path": "recipes/anisotropic-kuwahara-paint.md",
+   "title": "Anisotropic Kuwahara paint filter",
+   "summary": "A painterly post pass that flattens noise into bold brush masses while keeping edges and thin strokes, by averaging the calmest of eight sectors of an ellipse aligned with the local structure tensor.",
+   "tags": [
+    "painterly",
+    "kuwahara",
+    "anisotropic",
+    "structure tensor",
+    "brush",
+    "oil paint",
+    "watercolor",
+    "stylized",
+    "post-processing",
+    "npr",
+    "film"
+   ],
+   "applies_to": ">=r152",
+   "status": "current",
+   "renderer": "webgl",
+   "last_verified": "2026-12-04",
+   "sections": [
+    "Goal",
+    "Code",
+    "Verify",
+    "Notes"
+   ],
+   "bytes": 10675
+  },
+  {
    "slug": "bloom-webgl",
    "kind": "recipe",
    "path": "recipes/bloom-webgl.md",

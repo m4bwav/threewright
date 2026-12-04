@@ -4,6 +4,11 @@ Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261204-4 · 2026-12-04 · anisotropic Kuwahara paint recipe
+- because: technique harvest first-bloom (Leonxlnx, no licence, idea only, written fresh)
+- files: SKILL.md Step 2; kb/recipes/anisotropic-kuwahara-paint.md (new), tests/kuwahara-recipe.test.mjs (new)
+- Step 2 points a painterly film look to the new recipe. Triggers unchanged, so evals were not re-run.
+
 ### C-20261204-3 · 2026-12-04 · tw video --hdr10 and HDR10 film recipe
 - because: technique harvest room-at-dawn (Leonxlnx, MIT, method only, written fresh)
 - files: SKILL.md Step 2; kb/recipes/hdr10-film-output.md (new), scripts/lib/hdr.mjs (new), tests/hdr10.test.mjs (new)
