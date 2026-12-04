@@ -2,6 +2,10 @@
 
 Plugin versions. Skill-level changes are in each `skills/*/CHANGELOG.md`; the session record is `ai-docs/log.md`.
 
+## 1.38.0 · 2026-12-04
+
+- New `tw pops <frames-dir>`: flags a frame unlike both neighbours while they agree, min(step in, step out) over 2 times the step across it plus 0.004 (mean absolute luma per pixel), POP exits 1; `--skip a-b` leaves planned flashes out. Cuts and steady motion pass. Catches one-frame faults with normal brightness (a frame from the wrong time, a texture not ready) that a luma flicker check misses. `tests/framepops.test.mjs`: tuning 64x36 at 30 frames, held-out 96x54 at 48 frames with a cut through the CLI (no pops; wrong-time and half-blank frames both found, the luma flicker test found neither). threewright-video Step 4 uses it. Frame-forensics idea from Leonxlnx/shanshui (MIT), written fresh.
+
 ## 1.37.0 · 2026-12-04
 
 - New `tw loopseam <frames-dir>`: mean absolute luma step between consecutive PNG frames, then the wrap step (last frame back to the first) over the median step. Above 2 is JUMP, below 0.25 is DUPLICATE (last frame equals the first, a held frame at the wrap), both exit 1; a near-still clip reports STATIC. `tests/loopseam.test.mjs` on synthetic loops whose field is driven by a point on a circle: tuning 64x36 at 30 frames, held-out 96x54 at 48 frames with another field scale through the CLI (ok ratio 1.08, duplicate 0, jump 5.28). threewright-video Step 4 uses it. Perfect-loop idea from Leonxlnx/lumenshaders (MIT), written fresh.

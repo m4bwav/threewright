@@ -4,6 +4,11 @@ Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261204-7 · 2026-12-04 · tw pops single-frame pop check
+- because: technique harvest shanshui (Leonxlnx, MIT, frame-forensics idea, check written fresh)
+- files: SKILL.md Step 4; scripts/lib/framepops.mjs (new), tests/framepops.test.mjs (new)
+- Step 4 adds `tw pops` on the frames dir, so a one-frame fault with normal brightness is caught. Triggers unchanged, so evals were not re-run.
+
 ### C-20261204-6 · 2026-12-04 · tw loopseam loop-closure check
 - because: technique harvest lumenshaders (Leonxlnx, MIT, perfect-loop idea, check written fresh)
 - files: SKILL.md Step 4; scripts/lib/loopseam.mjs (new), tests/loopseam.test.mjs (new)
