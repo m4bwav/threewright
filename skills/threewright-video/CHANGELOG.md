@@ -4,6 +4,11 @@ Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261204-5 · 2026-12-04 · score-synced piano keys recipe
+- because: technique harvest afterglow (Leonxlnx, MIT, method only, written fresh)
+- files: SKILL.md Step 2; kb/recipes/score-synced-piano-keys.md (new), tests/piano-keys-recipe.test.mjs (new)
+- Step 2 points instruments played to a score at the new recipe. Triggers unchanged, so evals were not re-run.
+
 ### C-20261204-4 · 2026-12-04 · anisotropic Kuwahara paint recipe
 - because: technique harvest first-bloom (Leonxlnx, no licence, idea only, written fresh)
 - files: SKILL.md Step 2; kb/recipes/anisotropic-kuwahara-paint.md (new), tests/kuwahara-recipe.test.mjs (new)

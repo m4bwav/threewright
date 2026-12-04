@@ -2063,7 +2063,7 @@
     "Verify",
     "Notes"
    ],
-   "bytes": 10675
+   "bytes": 10764
   },
   {
    "slug": "bloom-webgl",
@@ -2761,6 +2761,37 @@
     "Notes"
    ],
    "bytes": 4946
+  },
+  {
+   "slug": "score-synced-piano-keys",
+   "kind": "recipe",
+   "path": "recipes/score-synced-piano-keys.md",
+   "title": "Score-synced piano keys",
+   "summary": "Animate piano keys and dampers from a note list so each key bottoms when its note sounds: travel starts a velocity-dependent time before note-on, and dampers stay up under the pedal.",
+   "tags": [
+    "music sync",
+    "midi",
+    "piano",
+    "keys",
+    "dampers",
+    "sustain pedal",
+    "note-on",
+    "film",
+    "animation",
+    "deterministic",
+    "score"
+   ],
+   "applies_to": ">=r152",
+   "status": "current",
+   "renderer": "both",
+   "last_verified": "2026-12-04",
+   "sections": [
+    "Goal",
+    "Code",
+    "Verify",
+    "Notes"
+   ],
+   "bytes": 5743
   },
   {
    "slug": "seeded-randomness",
