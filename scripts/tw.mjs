@@ -85,7 +85,7 @@ Static tools (no browser):
   diff <a.png> <b.png> [--threshold 0.1] [--max 0.001] [--out d.png]   pixel comparison, PASS/FAIL
   lint <files|dirs> [--target r186] [--md] [--strict]   stale or risky three.js API use, with the
                         release that changed it and the fix (rules: kb/rules/lint-rules.json)
-  look <render.png> <reference.png> [--min 70] [--sheet s.png] [--fit look.cube]   colour-grade match
+  look <render.png> <reference.png> [--min 70] [--sheet s.png] [--fit look.cube] [--grid 4x3]   colour-grade match; --grid flags regions too grey, dark or bright
                         0-100 from OKLab statistics (brightness, tint, chroma, hue, contrast, detail);
                         camera need not match; --fit writes a .cube LUT for LUTPass and re-scores
   score <scores.json> [--look shot.json] [--min premium|showcase]   visual scorecard: ten categories

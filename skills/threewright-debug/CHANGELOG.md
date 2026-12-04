@@ -2,7 +2,13 @@
 
 Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with the reason. Reasons cite findings in [RESEARCH.md](RESEARCH.md) (`R-`), lessons in [LEARNINGS.md](LEARNINGS.md) (`L-`), and test runs in [TESTS.md](TESTS.md) (`T-`). State in `evergreen.json`. Protocol: the installed evergreen plugin (`protocol: "plugin"` in evergreen.json).
 
-Entry shape: `### C-20261110-1 · 2026-11-10 · tw look in Step 3
+Entry shape: `### C-20261203-1 · 2026-12-03 · tw look --grid in Step 3
+- because: user request (technique harvest, repo cook)
+- files: SKILL.md Step 3; scripts/lib/look.mjs
+
+Step 3 names `--grid` for per-region brightness and chroma against a reference with matching framing.
+
+### C-20261110-1 · 2026-11-10 · tw look in Step 3
 - because: user request (technique harvest, post 1wvv7p9)
 - files: SKILL.md Step 3; scripts/lib/look.mjs
 
