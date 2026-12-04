@@ -4,6 +4,11 @@ Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261204-6 · 2026-12-04 · tw loopseam loop-closure check
+- because: technique harvest lumenshaders (Leonxlnx, MIT, perfect-loop idea, check written fresh)
+- files: SKILL.md Step 4; scripts/lib/loopseam.mjs (new), tests/loopseam.test.mjs (new)
+- Step 4 replaces the by-eye first-and-last frame comparison with `tw loopseam`. Triggers unchanged, so evals were not re-run.
+
 ### C-20261204-5 · 2026-12-04 · score-synced piano keys recipe
 - because: technique harvest afterglow (Leonxlnx, MIT, method only, written fresh)
 - files: SKILL.md Step 2; kb/recipes/score-synced-piano-keys.md (new), tests/piano-keys-recipe.test.mjs (new)
