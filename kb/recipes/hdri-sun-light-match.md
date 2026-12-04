@@ -62,3 +62,4 @@ Restoring a clipped sun on LDR backdrops: 8-bit backdrop faces (JPEG cube faces,
 ## Notes
 
 - 2026-12-04: added from the casa-ocaso harvest. Measured: tuning 0.052 deg (brightest pixel 99.7 deg, glint), held-out seam 0.059 deg (brightest pixel 133.5 deg), irradiance within 1.1 %.
+- Limit: the sun must span at least about one pixel. An independent check with a sun of sigma 0.1 deg on a 1024-wide map (0.35 deg pixels) locked onto a lone hot glint pixel (75.65 deg off), since after the 2-pixel blur the two look alike. Use a 2k or larger HDRI, or clear isolated single hot pixels first.
