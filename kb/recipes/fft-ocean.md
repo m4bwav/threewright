@@ -8,7 +8,7 @@ applies_to: ">=r171"
 status: current
 renderer: webgpu
 last_verified: 2026-11-11
-sources: [https://www.reddit.com/r/aigamedev/comments/1vic0bw/]
+sources: [https://www.reddit.com/r/aigamedev/comments/1vic0bw/, https://github.com/Leonxlnx/open-water]
 related: [tsl, tsl-custom-material, tsl-loom-warp, fixed-timestep-loop]
 template: html-webgpu
 ---
@@ -252,4 +252,6 @@ The plane tiles one `L` = 128 m patch 5 times across 640 m; the tiling repeats a
 - `heightAt` ignores the horizontal shift, so with high `choppy` a boat sits slightly off the drawn crest. Iterate once (sample, subtract the shift, sample again) if that shows.
 - Tiers only step down, never up, so the sea does not flicker between tiers. Re-seed the spectrum on a tier change (done here) so the sea state stays the same.
 - Normals come from height differences only; with strong chop they are a bit too soft. A fourth FFT of the slope gives exact normals.
-- 2026-11-11: added from the technique harvest (post 1vic0bw).
+- Cascades, for a sea that reads from the horizon to the bow (method from open-water by Leonxlnx, MIT, GPU FFT in WebGL2): four patches of N = 256 at 1800, 117, 21 and 3.7 m, summed in the vertex and fragment stages. Each cascade keeps only wave numbers from 6 x the next smaller patch's fundamental (2 pi / L_next) up, and the smallest keeps the rest, so the bands are wavelength > 19.5 m, 19.5 to 3.5 m, 3.5 to 0.62 m and < 0.62 m, with texels of 7.0, 0.46, 0.08 and 0.014 m. Patch sizes that are not near multiples of each other keep the tiling from lining up. Check a new set the same way: band edge = L_next / 6, texel = L / N, and each band's shortest wave at least 4 texels long.
+- Spectrum for a real sea state instead of Phillips: a fetch-limited JONSWAP (Elfouhaily 1997, peak enhancement gamma 1.7 rising with inverse wave age, plus a capillary tail), a narrow directional lobe near the peak blended into broad spreading, and a separate swell term (JONSWAP gamma 5 from Hs, Tp and a direction, narrow cos^2s spread) added on top. For storms blend the spreading toward broad ("confused sea"). Slopes too small for the finest cascade can be added back as a roughness term for glints (Cox-Munk).
+- 2026-11-11: added from the technique harvest (post 1vic0bw). 2026-12-04: cascades and sea-state spectrum notes from the open-water harvest.
