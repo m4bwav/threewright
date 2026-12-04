@@ -562,6 +562,27 @@ test('look score ranks graded renders and the fitted LUT raises the score', asyn
   assert.match(lutToCube(lut), /^TITLE .*\nLUT_3D_SIZE 17\n/);
 });
 
+// tw look --grid: one washed-out region barely moves the global score but must be the only cell flagged.
+test('look --grid flags only the region that went grey', async () => {
+  const { lookScore, regionGrid, rgbToOklab, oklabToRgb } = await import('../scripts/lib/look.mjs');
+  const width = 160, height = 90, data = Buffer.alloc(width * height * 4);
+  for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+    const o = y * width * 4 + x * 4;
+    data[o] = 60 + x; data[o + 1] = 90 + (y >> 1); data[o + 2] = 200 - x / 2; data[o + 3] = 255;
+  }
+  const ref = { width, height, data }, d = Buffer.from(data);
+  for (let y = 0; y < height / 3; y++) for (let x = (width * 3) / 4; x < width; x++) {
+    const o = y * width * 4 + x * 4, [L, a, b] = rgbToOklab(d[o] / 255, d[o + 1] / 255, d[o + 2] / 255);
+    const v = oklabToRgb(L, a * 0.2, b * 0.2);
+    d[o] = v[0] * 255; d[o + 1] = v[1] * 255; d[o + 2] = v[2] * 255;
+  }
+  const ren = { width, height, data: d }, g = regionGrid(ren, ref, 4, 3);
+  assert.deepEqual(g.flagged, ['r1c4']);
+  assert.ok(g.cells[3].flags.includes('too grey') && g.cells[3].chromaRatio < 0.4, JSON.stringify(g.cells[3]));
+  assert.ok(lookScore(ren, ref).score > 80, 'global score should hide a one-cell problem');
+  assert.deepEqual(regionGrid(ref, ref, 4, 3).flagged, []);
+});
+
 test('tw look CLI prints a score, writes the sheet and LUT, and fails below --min', () => {
   const dir = mkdtempSync(join(tmpdir(), 'tw-look-'));
   const img = (r, g, b) => { const data = Buffer.alloc(32 * 32 * 4); for (let i = 0; i < data.length; i += 4) { data[i] = r + (i % 50); data[i + 1] = g; data[i + 2] = b; data[i + 3] = 255; } return encodePng({ width: 32, height: 32, data }); };
@@ -571,6 +592,10 @@ test('tw look CLI prints a score, writes the sheet and LUT, and fails below --mi
   assert.equal(r.status, 1, r.stderr);
   assert.match(r.stdout, /look score [\d.]+\/100 \(min 90\) FAIL/);
   assert.ok(existsSync(join(dir, 's.png')) && existsSync(join(dir, 'f.cube')));
+  const wide = Buffer.alloc(64 * 32 * 4, 128); writeFileSync(join(dir, 'w.png'), encodePng({ width: 64, height: 32, data: wide }));
+  const g = spawnSync(process.execPath, [tw, 'look', join(dir, 'a.png'), join(dir, 'w.png'), '--grid', '2x2'], { encoding: 'utf8' });
+  assert.match(g.stdout, /CHECK grid: aspect differs/);
+  assert.equal(spawnSync(process.execPath, [tw, 'look', join(dir, 'a.png'), join(dir, 'b.png'), '--grid', '0x3'], { encoding: 'utf8' }).status, 1);
   rmSync(dir, { recursive: true, force: true });
 });
 

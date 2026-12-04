@@ -2,6 +2,10 @@
 
 Plugin versions. Skill-level changes are in each `skills/*/CHANGELOG.md`; the session record is `ai-docs/log.md`.
 
+## 1.27.0 · 2026-12-03
+
+- `tw look --grid COLSxROWS`: mean OKLab lightness and chroma per cell, render against reference, flags each cell too grey (chroma under 0.6x), oversaturated, too dark or too bright (lightness off by more than 0.08), and warns when the two aspect ratios differ. The global score hides a one-region problem: a synthetic gradient with its top-right cell at 0.2x chroma still scores 82.8 and the grid flags only r1c4; held-out, the plugin icon with its bottom-left cell darkened by 0.15 L scores 87.8 and the grid flags only r3c1 (dL -0.095). Idea from the per-region colour check in Leonxlnx/cook (MIT), written fresh.
+
 ## 1.26.1 · 2026-12-02
 
 - threewright-shaders `pencil-hatching` measured in three.js r186: fixture `tests/fixtures/pages/hatching` (held paper axes against screen-space strokes, `window.__swim` reprojection measure) and a browser test. Swim held 0.060 against screen 0.438 (pan 0.1 rad), 0.061 against 0.444 (tilt), 0.064 against 0.437 (pan 0.3 rad). The reference's old shot-and-diff test pointed the wrong way (held 24.3% of pixels differ, screen 2.3%) and is replaced.

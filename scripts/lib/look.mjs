@@ -3,6 +3,7 @@
 // the camera does not have to match. Optional --fit writes a .cube LUT that moves the render's
 // grade toward the reference. Idea from pittasavors7/RedditReferenceTest (MIT / Apache-2.0),
 // re-implemented here; the weights below are threewright's own, checked on graded pairs (tests).
+// harvestwright: cook https://github.com/Leonxlnx/cook tier A 2026-12-03 (--grid per-region check, written fresh)
 
 import { readFileSync, writeFileSync } from 'node:fs';
 import { decodePng, encodePng } from './png.mjs';
@@ -97,6 +98,30 @@ export function lookScore(render, reference) {
   return compareLooks(lookStats(toLab(render)), lookStats(toLab(reference)));
 }
 
+// --grid CxR: mean OKLab lightness and chroma per cell, render against reference, so a region that is
+// too grey, too dark or too bright shows where it is, not only in the global score. Both images are
+// cut by fraction of width and height, so this needs matching framing (a fixed camera per shot).
+export function regionGrid(render, reference, cols = 4, rows = 3, { dl = 0.08, chroma = 0.6 } = {}) {
+  const cell = (lab) => {
+    const out = Array.from({ length: cols * rows }, () => ({ n: 0, l: 0, c: 0 }));
+    for (let y = 0; y < lab.h; y++) for (let x = 0; x < lab.w; x++) {
+      const i = y * lab.w + x, k = out[Math.min(rows - 1, Math.floor((y * rows) / lab.h)) * cols + Math.min(cols - 1, Math.floor((x * cols) / lab.w))];
+      k.n++; k.l += lab.L[i]; k.c += Math.hypot(lab.A[i], lab.B[i]);
+    }
+    return out.map((k) => ({ l: k.n ? k.l / k.n : 0, c: k.n ? k.c / k.n : 0 }));
+  };
+  const f = cell(toLab(render)), r = cell(toLab(reference));
+  const cells = f.map((x, i) => {
+    const ratio = (x.c + 0.005) / (r[i].c + 0.005), d = x.l - r[i].l, flags = [];
+    if (r[i].c > 0.02 && ratio < chroma) flags.push('too grey');
+    if (x.c > 0.02 && ratio > 1 / chroma) flags.push('oversaturated');
+    if (d < -dl) flags.push('too dark');
+    if (d > dl) flags.push('too bright');
+    return { cell: `r${Math.floor(i / cols) + 1}c${(i % cols) + 1}`, dL: Math.round(d * 1000) / 1000, chromaRatio: Math.round(ratio * 100) / 100, flags };
+  });
+  return { cols, rows, cells, flagged: cells.filter((c) => c.flags.length).map((c) => c.cell) };
+}
+
 // --- LUT fit: L by histogram matching, a/b by per-band mean shift and spread scale. ---
 export function fitTransfer(render, reference) {
   const rl = toLab(render), fl = toLab(reference);
@@ -186,7 +211,7 @@ export function sideBySide(imgs, height = 320) {
 
 export async function cmdLook(a, print) {
   const [fr, ff] = a._.slice(1);
-  if (!fr || !ff) throw new Error('look <render.png> <reference.png> [--min 70] [--sheet s.png] [--fit look.cube]');
+  if (!fr || !ff) throw new Error('look <render.png> <reference.png> [--min 70] [--sheet s.png] [--fit look.cube] [--grid 4x3]');
   const render = decodePng(readFileSync(fr)), reference = decodePng(readFileSync(ff));
   const r = { ...lookScore(render, reference) };
   const shown = [reference, render];
@@ -198,10 +223,18 @@ export async function cmdLook(a, print) {
     shown.push(graded);
   }
   if (a.sheet) { writeFileSync(String(a.sheet), encodePng(sideBySide(shown))); r.sheet = String(a.sheet); }
+  if (a.grid) {
+    const m = /^(\d+)x(\d+)$/.exec(String(a.grid));
+    if (!m || +m[1] < 1 || +m[2] < 1 || +m[1] * +m[2] > 400) throw new Error('--grid wants COLSxROWS, e.g. 4x3 (at most 400 cells)');
+    r.grid = regionGrid(render, reference, +m[1], +m[2]);
+    const ar = render.width / render.height, af = reference.width / reference.height;
+    if (Math.abs(ar / af - 1) > 0.01) r.grid.warn = `aspect differs (render ${render.width}x${render.height}, reference ${reference.width}x${reference.height}): cells do not line up`;
+  }
   if (a.min !== undefined) { r.min = Number(a.min); r.pass = r.score >= r.min; }
   print(r, a.json, (x) => [
     `look score ${x.score}/100${x.min !== undefined ? ` (min ${x.min}) ${x.pass ? 'PASS' : 'FAIL'}` : ''} · penalties: ${Object.entries(x.parts).map(([k, v]) => `${k} ${v}`).join(' · ')}`,
     x.fit ? `fitted LUT ${x.fit.file} (${x.fit.size}^3): score after ${x.fit.scoreAfter}/100` : '',
+    x.grid ? `grid ${x.grid.cols}x${x.grid.rows} (dL = render minus reference lightness): ${x.grid.flagged.length ? x.grid.cells.filter((c) => c.flags.length).map((c) => `${c.cell} ${c.flags.join('+')} dL ${c.dL} chroma x${c.chromaRatio}`).join(' · ') : 'no region off'}${x.grid.warn ? `\nCHECK grid: ${x.grid.warn}` : ''}` : '',
     x.sheet ? `wrote ${x.sheet} (reference | render${x.fit ? ' | render with LUT' : ''})` : '',
   ].filter(Boolean).join('\n'));
   if (r.pass === false) process.exitCode = 1;
