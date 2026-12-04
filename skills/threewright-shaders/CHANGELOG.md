@@ -4,6 +4,11 @@ Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261204-2 · 2026-12-04 · research seed: cone pre-pass and split shading passes
+- because: R-20261204-2 (technique harvest Leonxlnx/procedural-alpine-lake, unlicensed, method only)
+- files: RESEARCH.md (R-20261204-2)
+Records the cone pre-pass, per-hit-kind shading passes and per-pass shader stripping as a seed for a ray-marching performance section.
+
 ### C-20261204-1 · 2026-12-04 · FFT ocean cascades and sea-state spectrum
 - because: technique harvest Leonxlnx/open-water (MIT, method only)
 - files: kb/recipes/fft-ocean.md (Notes, sources)
