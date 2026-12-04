@@ -10,3 +10,5 @@ A spider, crab or mech that walks over uneven ground without walk clips. Method 
 4. **Second-order smoothing.** Smooth body position and tilt with a second-order spring set by frequency, damping and initial response, not a lerp; guard the step size (split or clamp a large `dt`) so a hitch does not make it explode. Run it in the fixed tick (Step 2, rule 1).
 
 Feet that slide read as weightless (game-juice locomotion row). The planted foot must stay put in world space until its next step.
+
+For a walk on a known path that must render frame-exact (a film shot, out-of-order capture), use the stateless duty-factor cycle instead: kb recipe `stateless-gait-cycle`.

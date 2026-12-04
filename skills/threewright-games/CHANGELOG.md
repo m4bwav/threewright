@@ -4,6 +4,12 @@ Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261204-1 · 2026-12-04 · stateless gait cycle recipe
+- because: technique harvest walking-block (MIT, method only, written fresh)
+- files: kb/recipes/stateless-gait-cycle.md (new), tests/gait-recipe.test.mjs (new), references/legged-locomotion.md (pointer)
+
+A time-parametric walk for film shots and known paths, measured in Node (no stance slide, support never drops, order-free). The rig snippet is not yet checked in a page. Triggers unchanged, so evals were not re-run.
+
 ### C-20261203-1 · 2026-12-03 · procedural tree skeleton recipe
 - because: technique harvest sakura-realm (MIT, method only, written fresh)
 - files: kb/recipes/procedural-tree-skeleton.md (new), tests/tree-recipe.test.mjs (new)
