@@ -4,6 +4,11 @@ Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261204-1 · 2026-12-04 · multiplane paper diorama recipe
+- because: technique harvest paper-fox (Leonxlnx, MIT, method only, written fresh)
+- files: SKILL.md Step 2; kb/recipes/multiplane-paper-diorama.md (new), tests/diorama-recipe.test.mjs (new)
+- Step 2 points layered paper-cut films to the new recipe, whose layout math is measured in Node. Triggers unchanged, so evals were not re-run.
+
 ### C-20261129-1 · 2026-11-29 · film-timeline-director recipe
 - because: technique harvest of MengTo/a-long-expected-party (MIT): timeline-driven film in one page
 - files: SKILL.md Step 2; kb/recipes/film-timeline-director.md

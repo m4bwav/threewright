@@ -2,6 +2,10 @@
 
 Plugin versions. Skill-level changes are in each `skills/*/CHANGELOG.md`; the session record is `ai-docs/log.md`.
 
+## 1.30.0 · 2026-12-04
+
+- New recipe `multiplane-paper-diorama`: flat paper cut-out layers at several depths before one perspective camera, each sized by its own distance so the rest frame matches the layout at any depth, with a drop shadow converted per depth so it keeps one on-screen length, pan parallax, far-to-near draw order and push-past culling, plus the paper bake (fibre, optional Voronoi crumple, lit cut edge). `tests/diorama-recipe.test.mjs` runs the recipe's own code in Node: at fov 50, layers 0.5 to 4 m, the rest error is 1.1e-13 px against 966 px for one fixed pixel size, and a 9 px shadow stays at 8.98 px at every depth against 2.2 to 18.0 px; held-out portrait stage at fov 35, layers 0.3 to 9 m: 1.3e-13 px against 1515 px. Idea from Leonxlnx/paper-fox (MIT), method only, written fresh.
+
 ## 1.29.0 · 2026-12-04
 
 - New recipe `stateless-gait-cycle`: a many-legged walk as a pure function of time, with a duty-factor cycle whose stance speed equals the body speed, alternating leg groups, a lift-hang-drop swing, body dip and shudder per touchdown, footfall events and a two-bone knee with a pole. `tests/gait-recipe.test.mjs` runs the recipe's own code in Node: on 8 legs planted feet drift 1.4e-14 m against 2.49 m for a sinusoidal swing, 4 feet always down; held-out 6-leg tripod drifts 6.7e-16 m against 0.095 m, 3 feet always down, knee bone-length error 2.0e-15, shuffled frame order identical. Idea from Leonxlnx/walking-block (MIT), method only, written fresh.
