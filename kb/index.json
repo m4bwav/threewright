@@ -106,7 +106,7 @@
     "Verify",
     "Notes"
    ],
-   "bytes": 6581
+   "bytes": 7186
   },
   {
    "slug": "cameras-and-controls",
@@ -2560,6 +2560,33 @@
     "Notes"
    ],
    "bytes": 5163
+  },
+  {
+   "slug": "procedural-tree-skeleton",
+   "kind": "recipe",
+   "path": "recipes/procedural-tree-skeleton.md",
+   "title": "Procedural tree skeleton",
+   "summary": "Grow a tree in plain JavaScript with no model file: pipe-model radii at every fork, branch length from radius by one allometric law, tropisms and a crown envelope, blossoms weighted by skylight.",
+   "tags": [
+    "procedural",
+    "tree",
+    "vegetation",
+    "pipe model",
+    "allometry",
+    "instancedmesh",
+    "seeded randomness"
+   ],
+   "applies_to": ">=r162",
+   "status": "current",
+   "renderer": "both",
+   "last_verified": "2026-12-03",
+   "sections": [
+    "Goal",
+    "Code",
+    "Verify",
+    "Notes"
+   ],
+   "bytes": 7901
   },
   {
    "slug": "raycast-hover-and-click",

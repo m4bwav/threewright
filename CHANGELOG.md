@@ -2,6 +2,10 @@
 
 Plugin versions. Skill-level changes are in each `skills/*/CHANGELOG.md`; the session record is `ai-docs/log.md`.
 
+## 1.28.0 · 2026-12-03
+
+- New recipe `procedural-tree-skeleton`: a pure JavaScript tree generator with pipe-model radii at every fork, branch length from radius by one allometric law, gravity, light and a crown envelope, and blossoms weighted by skylight; drawn with one InstancedMesh. `tests/tree-recipe.test.mjs` runs the recipe's own code in Node: on held-out seed 7, 610 branches, pipe-model error 3.24e-16, allometry error 4.52e-15, skylight 0.623 on the top quartile of tips against 0.087 on the bottom. Idea from Leonxlnx/sakura-realm (MIT), method only, written fresh.
+
 ## 1.27.1 · 2026-12-03
 
 - threewright-shaders: procedural terrain note (erode fBm before shading, coast SDF for sea cells). Idea from Leonxlnx/napali, method only.

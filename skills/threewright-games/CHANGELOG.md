@@ -4,6 +4,12 @@ Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261203-1 · 2026-12-03 · procedural tree skeleton recipe
+- because: technique harvest sakura-realm (MIT, method only, written fresh)
+- files: kb/recipes/procedural-tree-skeleton.md (new), tests/tree-recipe.test.mjs (new)
+
+Vegetation without model files: a seeded tree skeleton obeying the pipe model and an allometric length law, shaped by tropisms and a crown envelope, with skylight-weighted blossoms. The render snippet is not yet checked in a page. Triggers unchanged, so evals were not re-run.
+
 ### C-20261202-1 · 2026-12-02 · scatter rules and role-layered impacts
 - because: technique harvest leftovers (RimWorld local studies, ideas only; deferred as not edited in the first run)
 - files: SKILL.md (Step 2 items 11 and 12)
