@@ -227,12 +227,14 @@ export async function cmdLook(a, print) {
     const m = /^(\d+)x(\d+)$/.exec(String(a.grid));
     if (!m || +m[1] < 1 || +m[2] < 1 || +m[1] * +m[2] > 400) throw new Error('--grid wants COLSxROWS, e.g. 4x3 (at most 400 cells)');
     r.grid = regionGrid(render, reference, +m[1], +m[2]);
+    const ar = render.width / render.height, af = reference.width / reference.height;
+    if (Math.abs(ar / af - 1) > 0.01) r.grid.warn = `aspect differs (render ${render.width}x${render.height}, reference ${reference.width}x${reference.height}): cells do not line up`;
   }
   if (a.min !== undefined) { r.min = Number(a.min); r.pass = r.score >= r.min; }
   print(r, a.json, (x) => [
     `look score ${x.score}/100${x.min !== undefined ? ` (min ${x.min}) ${x.pass ? 'PASS' : 'FAIL'}` : ''} · penalties: ${Object.entries(x.parts).map(([k, v]) => `${k} ${v}`).join(' · ')}`,
     x.fit ? `fitted LUT ${x.fit.file} (${x.fit.size}^3): score after ${x.fit.scoreAfter}/100` : '',
-    x.grid ? `grid ${x.grid.cols}x${x.grid.rows} (dL = render minus reference lightness): ${x.grid.flagged.length ? x.grid.cells.filter((c) => c.flags.length).map((c) => `${c.cell} ${c.flags.join('+')} dL ${c.dL} chroma x${c.chromaRatio}`).join(' · ') : 'no region off'}` : '',
+    x.grid ? `grid ${x.grid.cols}x${x.grid.rows} (dL = render minus reference lightness): ${x.grid.flagged.length ? x.grid.cells.filter((c) => c.flags.length).map((c) => `${c.cell} ${c.flags.join('+')} dL ${c.dL} chroma x${c.chromaRatio}`).join(' · ') : 'no region off'}${x.grid.warn ? `\nCHECK grid: ${x.grid.warn}` : ''}` : '',
     x.sheet ? `wrote ${x.sheet} (reference | render${x.fit ? ' | render with LUT' : ''})` : '',
   ].filter(Boolean).join('\n'));
   if (r.pass === false) process.exitCode = 1;

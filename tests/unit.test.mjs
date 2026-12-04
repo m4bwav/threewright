@@ -592,6 +592,10 @@ test('tw look CLI prints a score, writes the sheet and LUT, and fails below --mi
   assert.equal(r.status, 1, r.stderr);
   assert.match(r.stdout, /look score [\d.]+\/100 \(min 90\) FAIL/);
   assert.ok(existsSync(join(dir, 's.png')) && existsSync(join(dir, 'f.cube')));
+  const wide = Buffer.alloc(64 * 32 * 4, 128); writeFileSync(join(dir, 'w.png'), encodePng({ width: 64, height: 32, data: wide }));
+  const g = spawnSync(process.execPath, [tw, 'look', join(dir, 'a.png'), join(dir, 'w.png'), '--grid', '2x2'], { encoding: 'utf8' });
+  assert.match(g.stdout, /CHECK grid: aspect differs/);
+  assert.equal(spawnSync(process.execPath, [tw, 'look', join(dir, 'a.png'), join(dir, 'b.png'), '--grid', '0x3'], { encoding: 'utf8' }).status, 1);
   rmSync(dir, { recursive: true, force: true });
 });
 
