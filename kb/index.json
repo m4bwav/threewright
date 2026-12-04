@@ -2250,7 +2250,7 @@
     "Verify",
     "Notes"
    ],
-   "bytes": 15514
+   "bytes": 16837
   },
   {
    "slug": "film-timeline-director",
@@ -2364,6 +2364,40 @@
     "Notes"
    ],
    "bytes": 10323
+  },
+  {
+   "slug": "hdr10-film-output",
+   "kind": "recipe",
+   "path": "recipes/hdr10-film-output.md",
+   "title": "HDR10 film output from a float render",
+   "summary": "Render scene-linear floats with SDR white at 1.0 (203 nits) and let tw video --hdr10 grade them to PQ BT.2020 and encode 10-bit HEVC with HDR10 metadata.",
+   "tags": [
+    "hdr",
+    "hdr10",
+    "pq",
+    "smpte 2084",
+    "bt.2020",
+    "10-bit",
+    "hevc",
+    "x265",
+    "video",
+    "film",
+    "capture",
+    "float",
+    "halffloat",
+    "tone mapping"
+   ],
+   "applies_to": ">=r152",
+   "status": "current",
+   "renderer": "webgl",
+   "last_verified": "2026-12-04",
+   "sections": [
+    "Goal",
+    "Code",
+    "Verify",
+    "Notes"
+   ],
+   "bytes": 4283
   },
   {
    "slug": "instanced-scatter",

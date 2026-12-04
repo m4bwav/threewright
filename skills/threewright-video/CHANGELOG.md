@@ -4,6 +4,11 @@ Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261204-3 · 2026-12-04 · tw video --hdr10 and HDR10 film recipe
+- because: technique harvest room-at-dawn (Leonxlnx, MIT, method only, written fresh)
+- files: SKILL.md Step 2; kb/recipes/hdr10-film-output.md (new), scripts/lib/hdr.mjs (new), tests/hdr10.test.mjs (new)
+- Step 2 points HDR output to the new `--hdr10` path: PQ grade with SDR white at 203 nits, BT.2020, 10-bit HEVC with mastering display and max-cll. Triggers unchanged, so evals were not re-run.
+
 ### C-20261204-2 · 2026-12-04 · sub-frame motion blur recipe
 - because: technique harvest issen (Leonxlnx, MIT, method only, written fresh)
 - files: SKILL.md Step 2; kb/recipes/subframe-motion-blur.md (new), tests/subframe-recipe.test.mjs (new)

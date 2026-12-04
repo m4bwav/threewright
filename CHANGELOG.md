@@ -2,6 +2,10 @@
 
 Plugin versions. Skill-level changes are in each `skills/*/CHANGELOG.md`; the session record is `ai-docs/log.md`.
 
+## 1.33.0 · 2026-12-04
+
+- `tw video --hdr10`: a page returns scene-linear float frames from `window.__tw.renderFrameHDR(i, fps)` (1.0 = 203 nits); tw converts BT.709 to BT.2020, applies SMPTE ST 2084, writes 10-bit limited Y'CbCr and encodes libx265 yuv420p10le with bt2020/smpte2084 tags, mastering display and `--max-cll` (default 1000,180). New recipe `hdr10-film-output`; tests in `tests/hdr10.test.mjs` (203 nits decodes to code 573, 1000 nits to 723). Method from Leonxlnx/room-at-dawn (MIT), written fresh. No SDR twin yet.
+
 ## 1.32.0 · 2026-12-04
 
 - Recipe `fft-ocean`: notes on four FFT cascades (1800/117/21/3.7 m at N 256, band split at L_next/6) and a sea-state spectrum (fetch-limited JONSWAP, separate swell, storm spreading). Method from open-water by Leonxlnx (MIT), in our words.
