@@ -2,6 +2,10 @@
 
 Plugin versions. Skill-level changes are in each `skills/*/CHANGELOG.md`; the session record is `ai-docs/log.md`.
 
+## 1.32.0 · 2026-12-04
+
+- Recipe `fft-ocean`: notes on four FFT cascades (1800/117/21/3.7 m at N 256, band split at L_next/6) and a sea-state spectrum (fetch-limited JONSWAP, separate swell, storm spreading). Method from open-water by Leonxlnx (MIT), in our words.
+
 ## 1.31.0 · 2026-12-04
 
 - New recipe `subframe-motion-blur`: offline motion blur for stepped renders by averaging sub-frame renders centred on the frame time, clamped inside the frame's shot so blur never crosses a cut, with the sample count set from on-screen speed (capped) and bloom and tone mapping run once on the linear average. `tests/subframe-recipe.test.mjs` runs the recipe's own code in Node on a scripted pan, whip and cut: at 60 fps with a 180 degree shutter, a shutter opening at the frame start lags the sharp frame by 14.06 px and an unclamped centred one puts 4 samples in the wrong shot, against 0 px and 0 samples; held-out 24 fps, 270 degree shutter, four shots: 6 leaked samples against 0. Idea from Leonxlnx/issen (MIT), method only, written fresh.

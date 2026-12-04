@@ -4,6 +4,11 @@ Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261204-1 · 2026-12-04 · FFT ocean cascades and sea-state spectrum
+- because: technique harvest Leonxlnx/open-water (MIT, method only)
+- files: kb/recipes/fft-ocean.md (Notes, sources)
+The recipe now says how to split four N 256 cascades into wave bands and how to drive the spectrum from a sea state instead of Phillips.
+
 ### C-20261203-1 · 2026-12-03 · procedural terrain erosion note
 - because: technique harvest Leonxlnx/napali (method only)
 - files: SKILL.md (references list)
