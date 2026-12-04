@@ -40,7 +40,7 @@ Settle before rendering: destination (README, social, editor, web embed), aspect
 
 ## Step 4: verify without watching
 
-Run the three checks in `capture-stills-and-video` `## Verify`: ffprobe (codec, pix_fmt, frame count, fps, colour transfer), a four-frame strip image looked at once, and blackdetect plus freezedetect with no hits. Check the file size against the destination limit. A loop: render with `--frames-dir d` and run `TW loopseam d`; it compares the wrap step (last frame back to the first) with the median step and fails JUMP (the loop does not return to its start) or DUPLICATE (the last frame repeats the first, so playback holds a frame).
+Run the three checks in `capture-stills-and-video` `## Verify`: ffprobe (codec, pix_fmt, frame count, fps, colour transfer), a four-frame strip image looked at once, and blackdetect plus freezedetect with no hits. Check the file size against the destination limit. A loop: render with `--frames-dir d` and run `TW loopseam d`; it compares the wrap step (last frame back to the first) with the median step and fails JUMP (the loop does not return to its start) or DUPLICATE (the last frame repeats the first, so playback holds a frame). Any clip rendered with `--frames-dir d`: run `TW pops d`; it fails POP on a frame unlike both neighbours (a texture not ready, a frame from the wrong time) that blackdetect, freezedetect and a brightness check miss; `--skip a-b` for planned flashes.
 
 ## Step 5: report
 
