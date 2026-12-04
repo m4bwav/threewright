@@ -2,6 +2,10 @@
 
 Plugin versions. Skill-level changes are in each `skills/*/CHANGELOG.md`; the session record is `ai-docs/log.md`.
 
+## 1.35.0 · 2026-12-04
+
+- New recipe `score-synced-piano-keys`: piano keys and dampers from a note list, with the key travel starting a velocity-dependent time before note-on (Goebl et al. 2005 fits: 173 ms at v 10, 27 ms at v 127), a critically damped release half way up at note-off, and damper lift from CC64 with a 32-76 half-pedal zone. `tests/piano-keys-recipe.test.mjs` runs the fence in Node against a naive track (motion starts at note-on, 50 ms travel, damper follows the key): tuning 48 notes at 60 fps, key-bottom-to-sound median 60 ms to 10.5 ms, dampers dropped under pedal 22 to 0; held-out 40 notes at 30 fps, 68.9 ms to 17.5 ms, 21 to 0. Method from Leonxlnx/afterglow (MIT, docs), written fresh.
+
 ## 1.34.0 · 2026-12-04
 
 - New recipe `anisotropic-kuwahara-paint`: a painterly post pass (structure tensor, ellipse aligned with the edge, eight smooth sectors, mean weighted by inverse variance) with a CPU reference fence and a GLSL paint pass. `tests/kuwahara-recipe.test.mjs` runs the CPU fence on noisy synthetic stills against no filter, a box blur and the four-quadrant Kuwahara at radius 4: tuning (curved boundary, diagonal 2 px stroke, noise 0.08) flat RMSE 0.0809 to 0.0186, edge RMSE 0.2297 (box) and 0.2650 (isotropic) against 0.0576, stroke error 0.3059 (box) and 0.5519 (isotropic) against 0.0386; held-out (rings, shallow stroke, noise 0.12) stroke error 0.5464 (isotropic) against 0.2203. Idea from Leonxlnx/first-bloom (no licence, idea only), method after Kyprianidis et al. 2009, written fresh. The GLSL fence is not yet run in a browser.
