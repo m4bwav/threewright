@@ -4,6 +4,11 @@ Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261203-1 · 2026-12-03 · procedural terrain erosion note
+- because: technique harvest Leonxlnx/napali (method only)
+- files: SKILL.md (references list)
+Adds a line: erode fBm terrain (stream power, MFD drainage, talus) before shading and pin sea cells at height <= 0 with a coast SDF.
+
 ### C-20261202-1 · 2026-12-02 · pencil hatching measured in three.js
 - because: technique harvest leftover lo-hatch-test (kevintngo/procedural-rpg, MIT)
 - files: references/pencil-hatching.md (status, In three.js, Test before trusting it), SKILL.md (reference list)
