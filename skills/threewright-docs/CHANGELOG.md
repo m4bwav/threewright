@@ -4,6 +4,11 @@ Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261205-2 · 2026-12-05 · Colour lock for explainers: tw palette
+- because: harvest viz-colour-lock (Aaryan1524/Visualize, MIT, method only)
+- files: references/explainers.md (Colour lock), SKILL.md (Steps 3 and 4)
+Grey structure, saturated colour only for the focus part and forces; `TW palette` fails above two saturated hue families. Held-out pages: locked passes, rainbow (6 families) and tinted (3) fail; `tw shot --metrics` gave no colour verdict on any.
+
 ### C-20261205-1 · 2026-12-05 · Interactive explainers: one model, tw explain
 - because: harvest viz-sim-single-source (Aaryan1524/Visualize, MIT, method only)
 - files: SKILL.md (Step 3, Step 4); references/explainers.md (new)

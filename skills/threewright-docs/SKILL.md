@@ -25,7 +25,7 @@ Read `evergreen.json` next to this file. If `verify_at_use` is true, re-check th
 
 1. Data by file reference: write the numbers to a CSV or JSON beside the output; never paste thousands of rows into context.
 2. A stock chart type that a library already draws (Plotly 3D traces, globe.gl, 3d-force-graph, deck.gl): use it. Otherwise start from `TW new chart-3d-scatter|surface|globe <dir>` and replace the data.
-3. Explainer with steps, sliders or numbers on screen: read [references/explainers.md](references/explainers.md) (one model feeds animation, readouts and challenge answers; at most two callouts per step).
+3. Explainer with steps, sliders or numbers on screen: read [references/explainers.md](references/explainers.md) (one model feeds animation, readouts and challenge answers; at most two callouts per step; grey structure, colour only for the focus part and forces).
 4. Keep what the templates carry: axes with units, legend, tooltip, keyboard orbit, pause control, `prefers-reduced-motion`, `role="img"` with `aria-label` and a described finding, and the HTML data table after the canvas. Title the figure with the finding, not "3D chart".
 
 ## Step 4: verify and produce the fallbacks
@@ -33,7 +33,7 @@ Read `evergreen.json` next to this file. If `verify_at_use` is true, re-check th
 1. `TW check <page>`: `result: OK`, and the `pixels:` line shows content inside the frame.
 2. `TW shot <page> --size 960x540` once: labels and legend legible (CSS2D labels show in shots, not in `TW sheet`).
 3. `TW check <page> --reduced-motion` passes. If the page has a light palette, look at one `TW shot <page> --color-scheme light` too (headless Chrome reports dark by default).
-4. Explainer: `TW explain <page>` prints `result: OK` (every readout matches the model at every step and variant; callouts within budget, apart and on screen).
+4. Explainer: `TW explain <page>` prints `result: OK` (every readout matches the model at every step and variant; callouts within budget, apart and on screen). `TW palette <page>` prints `result: OK` (at most two saturated hue families: the focus part and one force).
 5. Fallbacks as the destination needs: `TW video <page> --out fig.gif --seconds 4 --fps 15 --size 640x360` (check the file size), a still with `TW shot`, a GLB through `GLTFExporter` then `TW glb fig.glb`.
 
 ## Step 5: place and report

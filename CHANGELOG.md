@@ -2,6 +2,10 @@
 
 Plugin versions. Skill-level changes are in each `skills/*/CHANGELOG.md`; the session record is `ai-docs/log.md`.
 
+## 1.42.0 · 2026-12-05
+
+- New `tw palette <page|shot.png>`: colour lock check. Counts saturated hue families (OKLCh chroma 0.08 and up, peaks within 30 degrees fold together, families under 0.3% of the frame dropped) and fails above `--accents` (default 2: the focus part and one force) or when saturated pixels cover more than `--max-share` (0.25) of the frame. threewright-docs explainers.md gains a Colour lock section. `tests/palette.test.mjs`; held-out explainer scenes: locked passes (1 family), rainbow (6) and four-accent (3 counted) fail; `tw shot --metrics` gave no colour verdict on any. Idea from Aaryan1524/Visualize (MIT), written fresh.
+
 ## 1.41.0 · 2026-12-05
 
 - New `tw explain <page>`: seeks every step and variant of an explainer's `window.__explain`, fails when a `[data-readout]` number differs from `model()` beyond its shown rounding, or `[data-callout]` chips go over budget (2), overlap or leave the viewport. threewright-docs gains `references/explainers.md` (one pure model feeds animation, readouts and challenge answers). `tests/explain.test.mjs`: tuning pendulum fixture, 3 of 3 faults found; held-out projectile fixture with variants, 5 of 5 found (3 moon-variant drifts, 2 off-screen chips), `tw check` found none of them. Idea from Aaryan1524/Visualize (MIT), written fresh.
