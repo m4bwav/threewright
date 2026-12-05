@@ -107,7 +107,7 @@ export function checkReview(review, { baseDir = '.' } = {}) {
   const problems = [];
   if (!review || review.schema !== 'tw-review/1') problems.push('schema is not tw-review/1');
   const round = Number(review && review.round);
-  if (!Number.isInteger(round) || round < 1) problems.push('round must be an integer from 1');
+  if (!Number.isInteger(round) || round < 1 || round > MAX_ROUNDS) problems.push(`round must be an integer from 1 to ${MAX_ROUNDS}`);
   const inputs = (review && review.inputs) || {};
   for (const v of VIEWS) if (!inputs.shots || !inputs.shots[v]) problems.push(`inputs.shots.${v} missing`);
   for (const [kind, list] of [['shot', Object.values(inputs.shots || {})], ['code', inputs.code || []]]) {
@@ -124,12 +124,25 @@ export function checkReview(review, { baseDir = '.' } = {}) {
     if (typeof v.pass !== 'boolean') problems.push(`${name}.pass must be true or false`);
     if (!Array.isArray(v.blockers)) problems.push(`${name}.blockers must be a list`);
     if (!Array.isArray(v.nits)) problems.push(`${name}.nits must be a list`);
+    if (Array.isArray(v.blockers)) v.blockers.forEach((x, i) => {
+      const ok = (typeof x === 'string' && x.trim()) || (x && typeof x === 'object' && !Array.isArray(x)
+        && typeof x.issue === 'string' && x.issue.trim()
+        && ['where', 'fix'].every((k) => x[k] === undefined || typeof x[k] === 'string'));
+      if (!ok) problems.push(`${name}.blockers[${i}] must be a string or {issue, where, fix} with string fields`);
+    });
+    if (Array.isArray(v.nits)) v.nits.forEach((x, i) => {
+      if (typeof x !== 'string') problems.push(`${name}.nits[${i}] must be a string`);
+    });
     const b = Array.isArray(v.blockers) ? v.blockers.length : 0;
     blockers += b; nits += Array.isArray(v.nits) ? v.nits.length : 0;
     if (v.pass === true && b) problems.push(`${name} says pass with ${b} blocker(s)`);
     if (v.pass === false && !b) problems.push(`${name} says fail with no blocker named`);
     if (name === 'concept') {
-      const n = Array.isArray(v.facts) ? v.facts.filter((s) => typeof s === 'string' && s.trim()).length : 0;
+      if (v.facts !== undefined && !Array.isArray(v.facts)) problems.push('concept.facts must be a list');
+      if (Array.isArray(v.facts)) v.facts.forEach((x, i) => {
+        if (typeof x !== 'string' || !x.trim()) problems.push(`concept.facts[${i}] must be a non-empty string`);
+      });
+      const n = Array.isArray(v.facts) ?v.facts.filter((s) => typeof s === 'string' && s.trim()).length : 0;
       if (n < 3 || n > 5) problems.push(`concept.facts needs 3 to 5 facts, has ${n}`);
     }
     if (name === 'visual' && v.facts) problems.push('visual verdict carries facts: the visual reviewer saw more than images');

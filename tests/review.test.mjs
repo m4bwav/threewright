@@ -60,6 +60,33 @@ test('checkReview: OK, FIX, STOP and the invalid cases', () => {
   assert.match(checkReview({ ...review, ...good() }).problems.join(), /shot changed since the brief/);
 });
 
+test('checkReview rejects malformed blockers, non-string facts and rounds past the maximum', () => {
+  const d = fixture();
+  const { review } = makeBrief({ shotsDir: d, code: [join(d, 'engine.js')] });
+  const objBlockers = good(); objBlockers.visual.blockers = {};
+  assert.match(checkReview({ ...review, ...objBlockers }).problems.join(), /visual\.blockers must be a list/);
+  for (const bad of [42, null, [], {}, { issue: '' }, { issue: 'x', fix: 3 }]) {
+    const g = good(); g.visual = { pass: false, blockers: [bad], nits: [] };
+    const r = checkReview({ ...review, ...g });
+    assert.equal(r.status, 'INVALID', JSON.stringify(bad));
+    assert.match(r.problems.join(), /visual\.blockers\[0\] must be a string or \{issue, where, fix\}/);
+  }
+  const strBlocker = good(); strBlocker.visual = { pass: false, blockers: ['wheel floats'], nits: [] };
+  assert.equal(checkReview({ ...review, ...strBlocker }).status, 'FIX');
+  const badNit = good(); badNit.concept.nits = [7];
+  assert.match(checkReview({ ...review, ...badNit }).problems.join(), /concept\.nits\[0\] must be a string/);
+  const badFacts = good(); badFacts.concept.facts = ['a', 'b', 'c', 4, { f: 'd' }];
+  const rf = checkReview({ ...review, ...badFacts });
+  assert.equal(rf.status, 'INVALID');
+  assert.match(rf.problems.join(), /concept\.facts\[3\] must be a non-empty string/);
+  assert.match(rf.problems.join(), /concept\.facts\[4\] must be a non-empty string/);
+  const factsObj = good(); factsObj.concept.facts = { a: 1 };
+  assert.match(checkReview({ ...review, ...factsObj }).problems.join(), /concept\.facts must be a list/);
+  const r3 = checkReview({ ...review, ...good(), round: 3 });
+  assert.equal(r3.status, 'INVALID');
+  assert.match(r3.problems.join(), /round must be an integer from 1 to 2/);
+});
+
 test('CLI: brief writes three files; check exits 1 until verdicts are in, 0 after', () => {
   const d = fixture();
   const out = join(d, 'rev');

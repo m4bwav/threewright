@@ -2,6 +2,10 @@
 
 Plugin versions. Skill-level changes are in each `skills/*/CHANGELOG.md`; the session record is `ai-docs/log.md`.
 
+## 1.42.1 · 2026-12-05
+
+- `tw review check` validates verdict shapes: each blocker must be a non-empty string or an object with a string `issue` (and string `where`/`fix` when given), each nit a string, every concept fact a non-empty string (non-strings were silently dropped), `facts` a list, and `round` 1 to 2 (round 3+ was accepted). Malformed verdicts are INVALID. New test in `tests/review.test.mjs`.
+
 ## 1.42.0 · 2026-12-05
 
 - New `tw palette <page|shot.png>`: colour lock check. Counts saturated hue families (OKLCh chroma 0.08 and up, peaks within 30 degrees fold together, families under 0.3% of the frame dropped) and fails above `--accents` (default 2: the focus part and one force) or when saturated pixels cover more than `--max-share` (0.25) of the frame. threewright-docs explainers.md gains a Colour lock section. `tests/palette.test.mjs`; held-out explainer scenes: locked passes (1 family), rainbow (6) and four-accent (3 counted) fail; `tw shot --metrics` gave no colour verdict on any. Idea from Aaryan1524/Visualize (MIT), written fresh.
