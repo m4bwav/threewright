@@ -2,6 +2,10 @@
 
 Plugin versions. Skill-level changes are in each `skills/*/CHANGELOG.md`; the session record is `ai-docs/log.md`.
 
+## 1.40.0 · 2026-12-05
+
+- New `tw review brief|check`: the builder no longer grades its own shots. `brief` writes two disjoint prompts for fresh read-only verifiers, `concept.md` (code and config plus the light and mid shots; 3 to 5 real-world facts first, then falsify) and `visual.md` (only the light, dark, mid and final shots, no code or subject text, checked), and `review.json` pinning every input by sha256. `check` gates the returned verdicts: pass with blockers, fail without one, facts outside 3 to 5, a visual verdict carrying facts, missing fields, and any shot or code changed since the brief are INVALID; blockers give FIX, or STOP at round 2. `tests/review.test.mjs`; held out 9 new verdict sets on differently named shots: 8 of 8 defects caught, the valid set passes (before: no gate, 0 of 8). threewright Step 4 uses it. Split-verifier idea from Aaryan1524/Visualize (MIT), method only, written fresh.
+
 ## 1.39.0 · 2026-12-04
 
 - Recipe `subframe-motion-blur` gains "Stable sampling patterns": `stableJitter(k, n)` gives each sub-frame a sun disc offset (golden angle), an AA offset and a permuted shutter moment from the sample index only, so still parts of an accumulated frame keep the same samples and their noise does not crawl. `tests/subframe-stable.test.mjs` on a 1D soft shadow edge, flicker as mean absolute second temporal difference (0-255): 8 samples still 0 against 5.15 seeded by frame, moving 0.5 px per frame 1.28 against 5.03; held out 4 samples 1.12 against 6.55, 16 samples 1.17 against 3.22. threewright-video points to it. Idea from Leonxlnx/golden-temple (MIT), method only, written fresh.
