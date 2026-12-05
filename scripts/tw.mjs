@@ -93,6 +93,9 @@ Static tools (no browser):
                         release that changed it and the fix (rules: kb/rules/lint-rules.json)
   look <render.png> <reference.png> [--min 70] [--sheet s.png] [--fit look.cube] [--grid 4x3]   colour-grade match; --grid flags regions too grey, dark or bright
   loopseam <frames-dir> [--max 2] [--min 0.25] [--json]   does a rendered loop close: wrap step (last to first frame) against the median step; JUMP or DUPLICATE exit 1
+  explain <page> [--max-callouts 2] [--pad 0] [--rel 0] [--json]   interactive explainer: seeks every step (and variant) of
+                        window.__explain, fails when a [data-readout] number differs from model(), or callouts
+                        go over budget, overlap or leave the viewport
   pops <frames-dir> [--ratio 2] [--floor 0.004] [--skip a-b] [--json]   single-frame pops: a frame unlike both neighbours while they agree; POP exits 1
                         0-100 from OKLab statistics (brightness, tint, chroma, hue, contrast, detail);
                         camera need not match; --fit writes a .cube LUT for LUTPass and re-scores
@@ -603,6 +606,7 @@ const commands = {
   async review(a) { const m = await import('./lib/review.mjs'); return m.cmdReview(a, print); },
   async look(a) { const m = await import('./lib/look.mjs'); return m.cmdLook(a, print); },
   async loopseam(a) { const m = await import('./lib/loopseam.mjs'); return m.cmdLoopSeam(a, print); },
+  async explain(a) { const m = await import('./lib/explain.mjs'); return m.cmdExplain(a, print, pageOpts); },
   async pops(a) { const m = await import('./lib/framepops.mjs'); return m.cmdPops(a, print); },
   async 'glb-inspect'(a) { const m = await import('./lib/glbinspect.mjs'); return m.cmdGlbInspect(a, print); },
   async glb(a) { const m = await import('./lib/glb.mjs'); return m.cmdGlb(a, print); },

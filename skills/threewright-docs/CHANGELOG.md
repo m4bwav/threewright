@@ -4,6 +4,11 @@ Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261205-1 · 2026-12-05 · Interactive explainers: one model, tw explain
+- because: harvest viz-sim-single-source (Aaryan1524/Visualize, MIT, method only)
+- files: SKILL.md (Step 3, Step 4); references/explainers.md (new)
+- Explainers keep every shown number in one pure model; `tw explain` checks readouts against it per step and variant, and the callout budget (2), overlap and viewport.
+
 ### C-20260926-3 · 2026-09-26 · Light palette check in Step 4
 - because: ai-docs/HANDOFF.md (tw bugs: no way to emulate prefers-color-scheme: light)
 - files: SKILL.md (Step 4)

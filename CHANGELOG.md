@@ -2,6 +2,10 @@
 
 Plugin versions. Skill-level changes are in each `skills/*/CHANGELOG.md`; the session record is `ai-docs/log.md`.
 
+## 1.41.0 · 2026-12-05
+
+- New `tw explain <page>`: seeks every step and variant of an explainer's `window.__explain`, fails when a `[data-readout]` number differs from `model()` beyond its shown rounding, or `[data-callout]` chips go over budget (2), overlap or leave the viewport. threewright-docs gains `references/explainers.md` (one pure model feeds animation, readouts and challenge answers). `tests/explain.test.mjs`: tuning pendulum fixture, 3 of 3 faults found; held-out projectile fixture with variants, 5 of 5 found (3 moon-variant drifts, 2 off-screen chips), `tw check` found none of them. Idea from Aaryan1524/Visualize (MIT), written fresh.
+
 ## 1.40.0 · 2026-12-05
 
 - New `tw review brief|check`: the builder no longer grades its own shots. `brief` writes two disjoint prompts for fresh read-only verifiers, `concept.md` (code and config plus the light and mid shots; 3 to 5 real-world facts first, then falsify) and `visual.md` (only the light, dark, mid and final shots, no code or subject text, checked), and `review.json` pinning every input by sha256. `check` gates the returned verdicts: pass with blockers, fail without one, facts outside 3 to 5, a visual verdict carrying facts, missing fields, and any shot or code changed since the brief are INVALID; blockers give FIX, or STOP at round 2. `tests/review.test.mjs`; held out 9 new verdict sets on differently named shots: 8 of 8 defects caught, the valid set passes (before: no gate, 0 of 8). threewright Step 4 uses it. Split-verifier idea from Aaryan1524/Visualize (MIT), method only, written fresh.
