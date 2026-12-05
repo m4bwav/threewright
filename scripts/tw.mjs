@@ -28,6 +28,12 @@ Verify a page (file, folder with index.html, or URL); text first, images on requ
   check <page> --cycles 5 [--cycle "<js>"]   run window.__tw.cycle() (or the js) N times and fail on
                         steady growth of geometries, textures or programs (a leak)
   check <page> --shot a.png --sheet b.png --tree   extra outputs from the same browser launch
+  review brief <shots-dir> --code model.js,config.json [--subject "..."] [--out dir] [--round 1]
+                        two disjoint briefs for fresh read-only verifiers: concept.md (code + light/mid shots,
+                        3-5 real-world facts first, then falsify) and visual.md (only light, dark, mid, final
+                        shots); review.json pins every input by sha256
+  review check <review.json>   OK | FIX (round n of 2) | STOP | INVALID: schema, blockers vs nits,
+                        3-5 facts, no shot or code changed since the brief; exits 1 unless OK
                         (pages defining render_game_to_text() get its text printed as game:)
   shaders <page> [--dump dir]   WebGL programs, their materials and link status; a failing
                         shader's error lines with source context; --dump writes .vert/.frag files
@@ -594,6 +600,7 @@ const commands = {
   async score(a) { const m = await import('./lib/score.mjs'); return m.cmdScore(a, print); },
   async size(a) { const m = await import('./lib/size.mjs'); return m.cmdSize(a, print); },
   async lint(a) { const m = await import('./lib/lint.mjs'); return m.cmdLint(a, print); },
+  async review(a) { const m = await import('./lib/review.mjs'); return m.cmdReview(a, print); },
   async look(a) { const m = await import('./lib/look.mjs'); return m.cmdLook(a, print); },
   async loopseam(a) { const m = await import('./lib/loopseam.mjs'); return m.cmdLoopSeam(a, print); },
   async pops(a) { const m = await import('./lib/framepops.mjs'); return m.cmdPops(a, print); },
