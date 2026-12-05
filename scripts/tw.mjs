@@ -96,6 +96,9 @@ Static tools (no browser):
   explain <page> [--max-callouts 2] [--pad 0] [--rel 0] [--json]   interactive explainer: seeks every step (and variant) of
                         window.__explain, fails when a [data-readout] number differs from model(), or callouts
                         go over budget, overlap or leave the viewport
+  palette <page|shot.png> [--accents 2] [--max-share 0.25] [--json]   colour lock: counts saturated hue families
+                        (OKLCh chroma 0.08 and up); FAIL when more than the accent budget or when colour covers
+                        the structure; structure stays grey, colour marks only the focus part and the forces
   pops <frames-dir> [--ratio 2] [--floor 0.004] [--skip a-b] [--json]   single-frame pops: a frame unlike both neighbours while they agree; POP exits 1
                         0-100 from OKLab statistics (brightness, tint, chroma, hue, contrast, detail);
                         camera need not match; --fit writes a .cube LUT for LUTPass and re-scores
@@ -607,6 +610,14 @@ const commands = {
   async look(a) { const m = await import('./lib/look.mjs'); return m.cmdLook(a, print); },
   async loopseam(a) { const m = await import('./lib/loopseam.mjs'); return m.cmdLoopSeam(a, print); },
   async explain(a) { const m = await import('./lib/explain.mjs'); return m.cmdExplain(a, print, pageOpts); },
+  async palette(a) {
+    const m = await import('./lib/palette.mjs');
+    return m.cmdPalette(a, print, (target) => withPage(target, a, async (ctx) => {
+      await ctx.settle({ wait: Number(a.wait || 1000) });
+      const { data } = await ctx.page.send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });
+      return Buffer.from(data, 'base64');
+    }));
+  },
   async pops(a) { const m = await import('./lib/framepops.mjs'); return m.cmdPops(a, print); },
   async 'glb-inspect'(a) { const m = await import('./lib/glbinspect.mjs'); return m.cmdGlbInspect(a, print); },
   async glb(a) { const m = await import('./lib/glb.mjs'); return m.cmdGlb(a, print); },
