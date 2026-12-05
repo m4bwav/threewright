@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>fixture: explain held-out</title>
+<style>body{margin:0;font:14px sans-serif} .c{position:absolute;padding:2px 6px;background:#efe;border:1px solid #9c9;white-space:nowrap}</style></head>
+<body>
+  <!-- harvestwright: viz-sim-single-source https://github.com/Aaryan1524/Visualize tier - 2026-12-05 -->
+  <!-- Held-out case for tw explain: projectile range with earth and moon variants. Faults:
+       the moon variant's readout uses a stale g; long moon shots put the landing callout past the right edge. -->
+  <canvas id="cv" width="960" height="540"></canvas>
+  <p style="position:absolute;left:10px;bottom:4px">Range <span data-readout="range"></span>, flight <span data-readout="flight"></span></p>
+  <div id="l" class="c" data-callout="launch">launch</div>
+  <div id="d" class="c" data-callout="landing">lands here</div>
+  <script>
+    const G = { earth: 9.81, moon: 1.62 };
+    function simModel(p, variant) {
+      const g = G[variant], th = p.angle * Math.PI / 180;
+      return { range: p.v * p.v * Math.sin(2 * th) / g, flight: 2 * p.v * Math.sin(th) / g };
+    }
+    const STEPS = [{ v: 10, angle: 30 }, { v: 10, angle: 45 }, { v: 14, angle: 45 }];
+    let step = 0, variant = 'earth';
+    function render() {
+      const p = STEPS[step], sim = simModel(p, variant);
+      const shown = simModel(p, 'earth'); // bug: readout ignores the variant
+      document.querySelector('[data-readout="range"]').textContent = shown.range.toFixed(1) + ' m';
+      document.querySelector('[data-readout="flight"]').textContent = sim.flight.toFixed(2) + ' s';
+      const x = 40 + Math.min(sim.range, 60) * 15;
+      Object.assign(document.getElementById('l').style, { left: '30px', top: '480px' });
+      Object.assign(document.getElementById('d').style, { left: x + 'px', top: '480px' });
+    }
+    render();
+    window.__explain = { steps: STEPS.length, variants: ['earth', 'moon'], setVariant(v) { variant = v; render(); },
+      seek(k) { step = k; render(); }, model: () => simModel(STEPS[step], variant) };
+  </script>
+</body>
+</html>

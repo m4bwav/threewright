@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>fixture: explain clean</title>
+<style>body{margin:0;font:14px sans-serif;background:#fff} .c{position:absolute;padding:2px 6px;background:#eef;border:1px solid #99c} #r{position:absolute;left:10px;bottom:10px}</style></head>
+<body>
+  <!-- harvestwright: viz-sim-single-source https://github.com/Aaryan1524/Visualize tier - 2026-12-05 -->
+  <!-- Pendulum explainer: one model feeds the drawing, the readout and the callouts. -->
+  <canvas id="cv" width="960" height="540"></canvas>
+  <div id="r">Period: <span data-readout="period"></span></div>
+  <div id="a" class="c" data-callout="pivot">pivot</div>
+  <div id="b" class="c" data-callout="bob">bob</div>
+  <script>
+    function simModel(p) { return { period: 2 * Math.PI * Math.sqrt(p.length / p.g), length: p.length }; }
+    const STEPS = [{ length: 0.5 }, { length: 1 }, { length: 2 }];
+    let step = 0;
+    function render() {
+      const sim = simModel({ length: STEPS[step].length, g: 9.81 });
+      document.querySelector('[data-readout="period"]').textContent = sim.period.toFixed(2) + ' s';
+      const g = document.getElementById('cv').getContext('2d');
+      g.clearRect(0, 0, 960, 540); g.beginPath(); g.moveTo(480, 40); g.lineTo(480, 40 + sim.length * 180); g.stroke();
+      Object.assign(document.getElementById('a').style, { left: '500px', top: '30px' });
+      Object.assign(document.getElementById('b').style, { left: '500px', top: (40 + sim.length * 180) + 'px' });
+    }
+    render();
+    window.__explain = { steps: STEPS.length, seek(k) { step = k; render(); }, model: () => simModel({ length: STEPS[step].length, g: 9.81 }) };
+  </script>
+</body>
+</html>

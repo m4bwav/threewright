@@ -2,6 +2,10 @@
 
 Plugin versions. Skill-level changes are in each `skills/*/CHANGELOG.md`; the session record is `ai-docs/log.md`.
 
+## 1.40.0 · 2026-12-05
+
+- New `tw explain <page>`: seeks every step and variant of an explainer's `window.__explain`, fails when a `[data-readout]` number differs from `model()` beyond its shown rounding, or `[data-callout]` chips go over budget (2), overlap or leave the viewport. threewright-docs gains `references/explainers.md` (one pure model feeds animation, readouts and challenge answers). `tests/explain.test.mjs`: tuning pendulum fixture, 3 of 3 faults found; held-out projectile fixture with variants, 5 of 5 found (3 moon-variant drifts, 2 off-screen chips), `tw check` found none of them. Idea from Aaryan1524/Visualize (MIT), written fresh.
+
 ## 1.39.0 · 2026-12-04
 
 - Recipe `subframe-motion-blur` gains "Stable sampling patterns": `stableJitter(k, n)` gives each sub-frame a sun disc offset (golden angle), an AA offset and a permuted shutter moment from the sample index only, so still parts of an accumulated frame keep the same samples and their noise does not crawl. `tests/subframe-stable.test.mjs` on a 1D soft shadow edge, flicker as mean absolute second temporal difference (0-255): 8 samples still 0 against 5.15 seeded by frame, moving 0.5 px per frame 1.28 against 5.03; held out 4 samples 1.12 against 6.55, 16 samples 1.17 against 3.22. threewright-video points to it. Idea from Leonxlnx/golden-temple (MIT), method only, written fresh.
