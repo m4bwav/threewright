@@ -84,7 +84,7 @@ node scripts/tw.mjs versions --check         # npm versions vs the knowledge bas
 node scripts/tw.mjs doctor
 ```
 
-Needs Node 22+ and Chrome or Chromium (Playwright and Puppeteer browsers are found automatically). `video` also needs ffmpeg (set `TW_FFMPEG`). CDN import maps still work offline: pinned jsDelivr and unpkg files are served from `node_modules` or the npm cache. Image costs use Claude's formula, ceil(w/28) * ceil(h/28).
+New to this? Start with [Getting started](https://github.com/m4bwav/threewright/wiki/Getting-Started). Needs [Node 22+](https://github.com/m4bwav/threewright/wiki/Install-Node) and [Chrome or Chromium](https://github.com/m4bwav/threewright/wiki/Install-Chrome) (Playwright and Puppeteer browsers are found automatically). `video` also needs [ffmpeg](https://github.com/m4bwav/threewright/wiki/Install-Ffmpeg) (set `TW_FFMPEG`). CDN import maps still work offline: pinned jsDelivr and unpkg files are served from `node_modules` or the npm cache. Image costs use Claude's formula, ceil(w/28) * ceil(h/28).
 
 ## Works with
 
