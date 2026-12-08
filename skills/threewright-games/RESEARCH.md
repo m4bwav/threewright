@@ -47,6 +47,13 @@ Best sources: dimforge Rapier docs and changelog, the three.js games and physics
 
 Newest first.
 
+### R-20261208-1 · 2026-12-08 · Harvest: mobile shell for a live match (no pause, iPhone full screen, reload button)
+- Summary: a live co-op browser game on three.js ships the same turn-sideways card and landscape, full-screen manifest as references/mobile-shell.md. Three things it adds, taken from its public page and release notes (read, not played; scripts and styles not read): the card covers menus too and the shared match carries on under it; iPhone Safari has no page full screen, so a dismissible hint points to Add to Home Screen; a home-screen app has no browser bar, so the menus carry a Reload button, and a new build loads only between matches. The iPhone limit was checked against caniuse (`fullscreen`: iOS Safari iPad only, through 27.2). Not run on a phone.
+- Track: subject
+- Sources: https://fivekeeps.com/ and https://fivekeeps.com/versions (read 2026-12-08), https://caniuse.com/fullscreen (data file read 2026-12-08); harvest notes five-keeps
+- Magnitude: minor (one section in a reference)
+- Applied: C-20261208-1
+
 ### R-20261128-1 · 2026-11-28 · Harvest: visual scorecard, VFX beats, legged locomotion, lip sync, netcode
 - Summary: from majidmanzarpour's MIT three.js game skills, read and written fresh. Built: a ten-category visual scorecard with premium and showcase tiers (references/visual-scorecard.md, `tw score`) and a legged-locomotion recipe (references/legged-locomotion.md, not built in a page). Knowledge only, nothing built: (1) lip sync, if a talking character is ever needed: drive each articulator (jaw, lips, tongue) by its own damped spring toward the viseme target, force a hard closure on bilabials (p, b, m) whatever the springs say, blend neighbouring visemes by a dominance union rather than an average, and check the mouth rig with an oral-rig validator; voicewright supplies the clips. No target does lip sync, so nothing was measured. (2) Netcode gap: the source's server reconciliation used a dead band, weaker than input replay; when a threewright game goes online, use client prediction with input-sequence replay on each server snapshot (Gambetta's method), not a dead band. Worth keeping: an N-bot load test that drives many headless clients against the server and reads tick time and bandwidth. (3) Physics ladder, first rung: lane, pickup and bullet games need only plain overlap tests (sphere or box against sphere or box in the fixed tick); reach for Rapier when bodies must stack, roll or collide with meshes.
 - Track: subject

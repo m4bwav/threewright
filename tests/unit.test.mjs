@@ -661,6 +661,17 @@ test('mobile-shell blocks match the fixture page and manifest', () => {
   assert.equal(readFileSync(join(dir, 'manifest.webmanifest'), 'utf8'), get('json')[0]);
 });
 
+// harvestwright: five-keeps https://fivekeeps.com/ tier A 2026-12-08
+test('mobile-shell covers a live match, iPhone full screen and the home-screen app', () => {
+  const md = readFileSync(join(ROOT, 'skills/threewright-games/references/mobile-shell.md'), 'utf8');
+  const sec = md.split('## Live matches, iPhone full screen and the home-screen app')[1].split('## Markup and style')[0];
+  assert.match(sec, /harvestwright: five-keeps/);
+  for (const s of ['does not pause', 'document.fullscreenEnabled', '(display-mode: fullscreen), (display-mode: standalone)', 'navigator.standalone', 'Reload button', 'never during one']) {
+    assert.ok(sec.includes(s), `missing: ${s}`);
+  }
+  assert.ok(!sec.includes('```'), 'no fenced block here: fenced blocks in this file must match the fixture page');
+});
+
 // harvestwright: mrdoob-starter-kit-racing https://github.com/mrdoob/Starter-Kit-Racing tier - 2026-11-28
 test('tw audio renders a DSP class offline and reports rms and zero crossings within 1%', () => {
   const tw = join(dirname(fileURLToPath(import.meta.url)), '..', 'scripts', 'tw.mjs');
