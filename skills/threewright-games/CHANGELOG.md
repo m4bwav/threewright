@@ -4,6 +4,11 @@ Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261213-1 · 2026-12-13 · steered foot placement
+- because: technique harvest patch-wandering-house (patch.gg, blendi, Patch licence, method only)
+- files: references/legged-locomotion.md (pointer paragraph); kb recipe steered-foot-placement
+- Player-steered walkers now aim each step at the predicted mid-stance home point; measured against landing on the current home point.
+
 ### C-20261204-2 · 2026-12-04 · many agents on one world
 - because: technique harvest athenaion (Leonxlnx, MIT, method only)
 - files: references/render-critic.md (Many agents on one world)

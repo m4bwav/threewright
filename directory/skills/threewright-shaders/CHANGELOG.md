@@ -4,6 +4,27 @@ Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261204-2 · 2026-12-04 · research seed: cone pre-pass and split shading passes
+- because: R-20261204-2 (technique harvest Leonxlnx/procedural-alpine-lake, unlicensed, method only)
+- files: RESEARCH.md (R-20261204-2)
+Records the cone pre-pass, per-hit-kind shading passes and per-pass shader stripping as a seed for a ray-marching performance section.
+
+### C-20261204-1 · 2026-12-04 · FFT ocean cascades and sea-state spectrum
+- because: technique harvest Leonxlnx/open-water (MIT, method only)
+- files: kb/recipes/fft-ocean.md (Notes, sources)
+The recipe now says how to split four N 256 cascades into wave bands and how to drive the spectrum from a sea state instead of Phillips.
+
+### C-20261203-1 · 2026-12-03 · procedural terrain erosion note
+- because: technique harvest Leonxlnx/napali (method only)
+- files: SKILL.md (references list)
+Adds a line: erode fBm terrain (stream power, MFD drainage, talus) before shading and pin sea cells at height <= 0 with a coast SDF.
+
+### C-20261202-1 · 2026-12-02 · pencil hatching measured in three.js
+- because: technique harvest leftover lo-hatch-test (kevintngo/procedural-rpg, MIT)
+- files: references/pencil-hatching.md (status, In three.js, Test before trusting it), SKILL.md (reference list)
+
+Held paper axes rebuilt on r186 (fixture tests/fixtures/pages/hatching): reprojection swim 0.060 against 0.438 for screen space. The old shot-and-diff test was replaced, since raw diffs favour the wrong method.
+
 ### C-20261128-2 · 2026-11-28 · GPU compute particles recipe
 - because: technique harvest item three-vfx (Three-VFX by mustache-dev, MIT)
 - files: kb/recipes/gpu-compute-particles.md (new), references/particles.md (pointer)

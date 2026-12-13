@@ -4,6 +4,46 @@ Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261204-8 · 2026-12-04 · stable sub-frame sampling patterns
+- because: technique harvest golden-temple (Leonxlnx, MIT, index-only sampling idea, written fresh)
+- files: SKILL.md Step 2 motion blur line; kb/recipes/subframe-motion-blur.md Stable sampling patterns (new), tests/subframe-stable.test.mjs (new)
+- The motion blur line now says to seed per-sample jitter by sample index only. Triggers unchanged, so evals were not re-run.
+
+### C-20261204-7 · 2026-12-04 · tw pops single-frame pop check
+- because: technique harvest shanshui (Leonxlnx, MIT, frame-forensics idea, check written fresh)
+- files: SKILL.md Step 4; scripts/lib/framepops.mjs (new), tests/framepops.test.mjs (new)
+- Step 4 adds `tw pops` on the frames dir, so a one-frame fault with normal brightness is caught. Triggers unchanged, so evals were not re-run.
+
+### C-20261204-6 · 2026-12-04 · tw loopseam loop-closure check
+- because: technique harvest lumenshaders (Leonxlnx, MIT, perfect-loop idea, check written fresh)
+- files: SKILL.md Step 4; scripts/lib/loopseam.mjs (new), tests/loopseam.test.mjs (new)
+- Step 4 replaces the by-eye first-and-last frame comparison with `tw loopseam`. Triggers unchanged, so evals were not re-run.
+
+### C-20261204-5 · 2026-12-04 · score-synced piano keys recipe
+- because: technique harvest afterglow (Leonxlnx, MIT, method only, written fresh)
+- files: SKILL.md Step 2; kb/recipes/score-synced-piano-keys.md (new), tests/piano-keys-recipe.test.mjs (new)
+- Step 2 points instruments played to a score at the new recipe. Triggers unchanged, so evals were not re-run.
+
+### C-20261204-4 · 2026-12-04 · anisotropic Kuwahara paint recipe
+- because: technique harvest first-bloom (Leonxlnx, no licence, idea only, written fresh)
+- files: SKILL.md Step 2; kb/recipes/anisotropic-kuwahara-paint.md (new), tests/kuwahara-recipe.test.mjs (new)
+- Step 2 points a painterly film look to the new recipe. Triggers unchanged, so evals were not re-run.
+
+### C-20261204-3 · 2026-12-04 · tw video --hdr10 and HDR10 film recipe
+- because: technique harvest room-at-dawn (Leonxlnx, MIT, method only, written fresh)
+- files: SKILL.md Step 2; kb/recipes/hdr10-film-output.md (new), scripts/lib/hdr.mjs (new), tests/hdr10.test.mjs (new)
+- Step 2 points HDR output to the new `--hdr10` path: PQ grade with SDR white at 203 nits, BT.2020, 10-bit HEVC with mastering display and max-cll. Triggers unchanged, so evals were not re-run.
+
+### C-20261204-2 · 2026-12-04 · sub-frame motion blur recipe
+- because: technique harvest issen (Leonxlnx, MIT, method only, written fresh)
+- files: SKILL.md Step 2; kb/recipes/subframe-motion-blur.md (new), tests/subframe-recipe.test.mjs (new)
+- Step 2 points stepped renders that want motion blur to the new recipe, whose sample scheduling is measured in Node. Triggers unchanged, so evals were not re-run.
+
+### C-20261204-1 · 2026-12-04 · multiplane paper diorama recipe
+- because: technique harvest paper-fox (Leonxlnx, MIT, method only, written fresh)
+- files: SKILL.md Step 2; kb/recipes/multiplane-paper-diorama.md (new), tests/diorama-recipe.test.mjs (new)
+- Step 2 points layered paper-cut films to the new recipe, whose layout math is measured in Node. Triggers unchanged, so evals were not re-run.
+
 ### C-20261129-1 · 2026-11-29 · film-timeline-director recipe
 - because: technique harvest of MengTo/a-long-expected-party (MIT): timeline-driven film in one page
 - files: SKILL.md Step 2; kb/recipes/film-timeline-director.md

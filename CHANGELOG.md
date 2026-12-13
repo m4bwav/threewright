@@ -2,6 +2,10 @@
 
 Plugin versions. Skill-level changes are in each `skills/*/CHANGELOG.md`; the session record is `ai-docs/log.md`.
 
+## 1.43.0 · 2026-12-13
+
+- New kb recipe `steered-foot-placement`: a player-driven legged walk that lands each foot where its home point will be mid-stance, from speed and turn rate. Measured in `tests/steered-gait-recipe.test.mjs`: worst planted-leg stretch 3.30 to 1.05 units on a straight walk, 7.94 to 3.15 on a held-out turning walk over bumps; a diagonal pair always stands, also while re-planting after a stop. Technique studied in "The Wandering House" by blendi on patch.gg, written fresh.
+
 ## 1.42.2 · 2026-12-13
 
 - threewright-web: a 3D piece only on software, tech or gaming pages, and a product viewer is one section, not every section (notes from a harvest of taste-skill 2.5.1, MIT).

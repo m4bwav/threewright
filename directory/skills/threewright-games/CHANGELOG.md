@@ -4,6 +4,34 @@ Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261213-1 · 2026-12-13 · steered foot placement
+- because: technique harvest patch-wandering-house (patch.gg, blendi, Patch licence, method only)
+- files: references/legged-locomotion.md (pointer paragraph); kb recipe steered-foot-placement
+- Player-steered walkers now aim each step at the predicted mid-stance home point; measured against landing on the current home point.
+
+### C-20261204-2 · 2026-12-04 · many agents on one world
+- because: technique harvest athenaion (Leonxlnx, MIT, method only)
+- files: references/render-critic.md (Many agents on one world)
+A per-module build/test contract, only/skip lists and one render slot per agent, so parallel agents building one world do not break each other's renders.
+
+### C-20261204-1 · 2026-12-04 · stateless gait cycle recipe
+- because: technique harvest walking-block (MIT, method only, written fresh)
+- files: kb/recipes/stateless-gait-cycle.md (new), tests/gait-recipe.test.mjs (new), references/legged-locomotion.md (pointer)
+
+A time-parametric walk for film shots and known paths, measured in Node (no stance slide, support never drops, order-free). The rig snippet is not yet checked in a page. Triggers unchanged, so evals were not re-run.
+
+### C-20261203-1 · 2026-12-03 · procedural tree skeleton recipe
+- because: technique harvest sakura-realm (MIT, method only, written fresh)
+- files: kb/recipes/procedural-tree-skeleton.md (new), tests/tree-recipe.test.mjs (new)
+
+Vegetation without model files: a seeded tree skeleton obeying the pipe model and an allometric length law, shaped by tropisms and a crown envelope, with skylight-weighted blossoms. The render snippet is not yet checked in a page. Triggers unchanged, so evals were not re-run.
+
+### C-20261202-1 · 2026-12-02 · scatter rules and role-layered impacts
+- because: technique harvest leftovers (RimWorld local studies, ideas only; deferred as not edited in the first run)
+- files: SKILL.md (Step 2 items 11 and 12)
+
+Props scatter by declared per-feature rules rather than one density; impacts split into flash, sparks and residue layers with ranged values. Triggers unchanged, so evals were not re-run.
+
 ### C-20261201-1 · 2026-12-01 · generated-character recipe and tw glb-inspect
 - because: technique harvest tripo-game-asset (ideas only, written fresh)
 - files: references/generated-characters.md (new), SKILL.md (Step 2 item 10)
