@@ -2,6 +2,10 @@
 
 Plugin versions. Skill-level changes are in each `skills/*/CHANGELOG.md`; the session record is `ai-docs/log.md`.
 
+## 1.42.2 · 2026-12-13
+
+- threewright-web: a 3D piece only on software, tech or gaming pages, and a product viewer is one section, not every section (notes from a harvest of taste-skill 2.5.1, MIT).
+
 ## 1.42.1 · 2026-12-05
 
 - `tw review check` validates verdict shapes: each blocker must be a non-empty string or an object with a string `issue` (and string `where`/`fix` when given), each nit a string, every concept fact a non-empty string (non-strings were silently dropped), `facts` a list, and `round` 1 to 2 (round 3+ was accepted). Malformed verdicts are INVALID. New test in `tests/review.test.mjs`.

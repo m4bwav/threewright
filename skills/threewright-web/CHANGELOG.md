@@ -4,6 +4,11 @@ Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261213-1 · 2026-12-13 · 3D only on tech pages; a product viewer is one section
+- because: user request (technique harvest, taste-skill 2.5.1 motion routing and product views notes)
+- files: SKILL.md (budget list, item 1)
+- A non-tech page gets photos and type, not a 3D piece; a turntable is one section of a product page.
+
 ### C-20260926-4 · 2026-09-26 · product-viewer vendors on `tw new`; rule 5 names decoders
 - because: ai-docs/HANDOFF.md (Not done, item 2)
 - files: SKILL.md (rule 5); templates/product-viewer; scripts/lib/vendor.mjs
