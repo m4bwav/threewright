@@ -26,7 +26,7 @@ Read the scenario's `Stack`, `Build` and `Pitfalls` sections before writing. Web
 
 ## Step 2: rules for the web
 
-1. One canvas per page, fixed behind the content when it spans sections; one animation loop (GSAP's ticker drives Lenis when both are present).
+1. One canvas per page, fixed behind the content when it spans sections; one animation loop (GSAP's ticker drives Lenis when both are present). A 3D piece belongs on software, tech or gaming pages; a cafe, a trade or a service leads with photos and type instead. A product turntable or viewer is one section, not every section: the other sections show the product in use, its parts or a close-up (taste-skill 2.5.1 motion and product notes, MIT, 2026-12-13).
 2. Load a poster image first so the largest contentful paint is an image; start WebGL after first paint or on interaction; hide the poster when `window.__tw.ready` resolves.
 3. Budgets for phones: DPR at most 2, about 100 draw calls, under 100k triangles in view, a hero model under about 5 MB with meshopt or Draco and KTX2; pause rendering when off screen or idle.
 4. `prefers-reduced-motion`: no scroll scrubbing, no camera flights, no auto-rotation; show the final state. Keep keyboard scrolling and focus working; never hijack the scroll wheel.
