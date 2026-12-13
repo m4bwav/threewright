@@ -47,6 +47,27 @@ Best sources: threejs.org/tsl and docs pages, the three.js webgpu examples sourc
 
 Newest first.
 
+### R-20261204-3 · 2026-12-04 · Harvest: stochastic tiling that fades before the offset jumps
+- Summary: to stop one tileable texture reading as wallpaper on a 20 m facade, sample it on a triangle lattice in UV space: each lattice cell gets its own random UV offset, and each pixel blends the three cells around it by barycentric weight. The weight of a cell must reach zero on the edge opposite its vertex, so a sample is gone before its offset changes; a lattice that does not fade that way shows hard rectangular patches, which is worse than plain repeats. Then sharpen the weights (raise to a power and renormalise) so most pixels stay dominated by one tile; a flat three-way blend averages away the contrast the texture was authored with. Use the gradients of the unoffset UV for the mip level, or the cell seams sparkle. Add world-space macro variation, dust on up-facing normals and edge wear on top. Same idea for normal and ORM layers, with the same offsets.
+- Track: subject
+- Sources: https://github.com/Leonxlnx/claude-of-duty (MIT; README method, world shader read to confirm the fade and sharpening)
+- Magnitude: minor (note, no code yet)
+- Applied: none (seed)
+
+### R-20261204-2 · 2026-12-04 · Harvest: big ray-marched scenes, cone pre-pass and one program per hit kind
+- Summary: for a height-field or SDF world too heavy for one shader. (1) Cone pre-pass: march one cone per 4x4 pixel block at quarter resolution, stopping when the distance bound drops under the cone radius; store that distance, and start every primary ray of the block there, so full-resolution rays skip the empty sky and air. (2) Split shading: the primary trace writes a small G-buffer (hit distance, hit kind, cell id) to float targets, then one full-screen pass per hit kind (terrain, trees, rocks, water) shades only its own pixels (discard the rest, additive blend). (3) Each pass compiles the same source with `#if` switches resolved and unreachable functions dropped, so no program holds every material. The source reports the single program committed 45 to 50 GB of driver memory on an AMD iGPU, split passes about 6 GB (its README; not reproduced here). threewright-shaders has no recipe for this: a backlog seed for a ray-marching performance section in references/ray-tracing-in-shaders.md, tested on the fixture by timing a terrain march with and without the pre-pass.
+- Track: subject
+- Sources: https://github.com/Leonxlnx/procedural-alpine-lake (no licence: method from the README only, no code read for this note)
+- Magnitude: minor (note, no code yet)
+- Applied: none (seed)
+
+### R-20261204-1 · 2026-12-04 · Harvest: blackbody fire colour as a lookup texture
+- Summary: fire, embers and hot metal coloured from temperature, not a hand gradient. Integrate Planck radiance against the CIE 1931 2-degree curves at 10 nm, convert XYZ to linear sRGB, store chromaticity normalised to luminance 1 in RGB and log2 luminance relative to 1500 K in A, 256 texels over 500-4000 K; the shader reads colour x exp2(contrast x A). Contrast 1 is physical, 0.4-0.7 the production look; optional Bradford white balance to a chosen blackbody white. threewright has no fire, smoke, volume or blackbody recipe: a backlog seed for kb/recipes/blackbody-fire-colour.md with a numeric test (1000 K, 1500 K, 3000 K texels against a reference Planck table).
+- Track: subject
+- Sources: https://github.com/Leonxlnx/procedural-fire (MIT, Leonxlnx; research/rendering.md and its WGSL blackbody note), CIE 1931 colour matching functions
+- Magnitude: minor (note, no code yet)
+- Applied: none (seed)
+
 ### R-20261128-1 · 2026-11-28 · Harvest: VFX beats and the HDR bloom target
 - Summary: five-beat VFX timing (anticipation, telegraph, impact with a 50-110 ms dip, payload, aftermath), shape families per effect and a depth pre-pass for soft layers, from https://github.com/majidmanzarpour/threejs-game-skills (MIT, majidmanzarpour), written fresh into references/vfx-beats.md. The source says the default EffectComposer clamps HDR at 8 bits; three 0.186.1 `EffectComposer.js` line 69 makes a HalfFloatType target by default, so only a hand-passed target without a type clamps. `tw lint` rule `bloom-8bit` targets that case.
 - Track: subject

@@ -24,6 +24,11 @@ Settle before rendering: destination (README, social, editor, web embed), aspect
 - Motion must come from time, never from a per-frame constant; tw replaces the page clock, so `THREE.Timer` and `setAnimationLoop` are captured exactly.
 - For exact control (turntables, camera paths, loops), define `window.__tw.renderFrame(i, fps)`, `__tw.duration` and `__tw.fps` (a game that already has `window.advanceTime(ms)` is stepped through it instead); a loop ends one step short of 360 degrees. Start from `TW new video-turntable <dir>` when it fits.
 - A film or cutscene with several shots: one shot table drives camera, cuts, look and stems from the film time (`TW kb show film-timeline-director --section Code`). Handheld shake and wind read that time too, never `performance.now()`.
+- A layered paper-cut or storybook look: flat layers at several depths, each sized by its distance so the rest frame matches the layout (`TW kb show multiplane-paper-diorama --section Code`).
+- Camera motion blur in a stepped render: average several sub-frame renders centred on the frame time, clamped inside the shot so no blur crosses a cut, with the count set from on-screen speed (`TW kb show subframe-motion-blur --section Code`). Seed every per-sample jitter (AA, sun, shutter, SSAO) by the sample index only, never the frame, or soft shadows and AO shimmer (`--section "Stable sampling patterns"`).
+- A painterly look for a film: an anisotropic Kuwahara pass on linear HDR before bloom and tone mapping flattens grain into brush masses and keeps edges and thin strokes (`TW kb show anisotropic-kuwahara-paint --section Code`).
+- Instruments played to a score (piano keys, dampers, pedal): the key starts moving a velocity-dependent time before note-on so it bottoms when the note sounds, and dampers stay up under the sustain pedal (`TW kb show score-synced-piano-keys --section Code`).
+- HDR10 output (highlights brighter than white): render scene-linear into a float target, 1.0 = 203 nits, return it from `window.__tw.renderFrameHDR(i, fps)` and run `tw video --hdr10` (`TW kb show hdr10-film-output --section Code`).
 - Expose `window.__tw.ready` when assets load asynchronously. Avoid temporal effects that ghost in stepped capture (TAA) unless the page steps them itself.
 - Sound the page makes itself (Web Audio): define `window.__tw.renderAudio(seconds, sampleRate)`. It rebuilds the audio graph in an `OfflineAudioContext(channels, seconds * sampleRate, sampleRate)`, renders it, and returns a WAV file as base64 (a `data:` prefix is fine). Never record live audio; offline rendering is exact and cannot drift from the frames.
 - Drive the music from the same time function as `renderFrame` (chord changes, hits, swells scheduled at scene times), and pick motion and music periods that all repeat within the clip, so a loop loops in sound too.
@@ -35,7 +40,7 @@ Settle before rendering: destination (README, social, editor, web embed), aspect
 
 ## Step 4: verify without watching
 
-Run the three checks in `capture-stills-and-video` `## Verify`: ffprobe (codec, pix_fmt, frame count, fps, colour transfer), a four-frame strip image looked at once, and blackdetect plus freezedetect with no hits. Check the file size against the destination limit. A loop: compare the first frame with the frame after the last (they should differ by one step).
+Run the three checks in `capture-stills-and-video` `## Verify`: ffprobe (codec, pix_fmt, frame count, fps, colour transfer), a four-frame strip image looked at once, and blackdetect plus freezedetect with no hits. Check the file size against the destination limit. A loop: render with `--frames-dir d` and run `TW loopseam d`; it compares the wrap step (last frame back to the first) with the median step and fails JUMP (the loop does not return to its start) or DUPLICATE (the last frame repeats the first, so playback holds a frame). Any clip rendered with `--frames-dir d`: run `TW pops d`; it fails POP on a frame unlike both neighbours (a texture not ready, a frame from the wrong time) that blackdetect, freezedetect and a brightness check miss; `--skip a-b` for planned flashes.
 
 ## Step 5: report
 

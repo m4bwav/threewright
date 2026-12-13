@@ -106,7 +106,7 @@
     "Verify",
     "Notes"
    ],
-   "bytes": 6581
+   "bytes": 7186
   },
   {
    "slug": "cameras-and-controls",
@@ -2035,6 +2035,37 @@
    "bytes": 6144
   },
   {
+   "slug": "anisotropic-kuwahara-paint",
+   "kind": "recipe",
+   "path": "recipes/anisotropic-kuwahara-paint.md",
+   "title": "Anisotropic Kuwahara paint filter",
+   "summary": "A painterly post pass that flattens noise into bold brush masses while keeping edges and thin strokes, by averaging the calmest of eight sectors of an ellipse aligned with the local structure tensor.",
+   "tags": [
+    "painterly",
+    "kuwahara",
+    "anisotropic",
+    "structure tensor",
+    "brush",
+    "oil paint",
+    "watercolor",
+    "stylized",
+    "post-processing",
+    "npr",
+    "film"
+   ],
+   "applies_to": ">=r152",
+   "status": "current",
+   "renderer": "webgl",
+   "last_verified": "2026-12-04",
+   "sections": [
+    "Goal",
+    "Code",
+    "Verify",
+    "Notes"
+   ],
+   "bytes": 10764
+  },
+  {
    "slug": "bloom-webgl",
    "kind": "recipe",
    "path": "recipes/bloom-webgl.md",
@@ -2250,7 +2281,7 @@
     "Verify",
     "Notes"
    ],
-   "bytes": 15514
+   "bytes": 16837
   },
   {
    "slug": "film-timeline-director",
@@ -2366,6 +2397,71 @@
    "bytes": 10323
   },
   {
+   "slug": "hdr10-film-output",
+   "kind": "recipe",
+   "path": "recipes/hdr10-film-output.md",
+   "title": "HDR10 film output from a float render",
+   "summary": "Render scene-linear floats with SDR white at 1.0 (203 nits) and let tw video --hdr10 grade them to PQ BT.2020 and encode 10-bit HEVC with HDR10 metadata.",
+   "tags": [
+    "hdr",
+    "hdr10",
+    "pq",
+    "smpte 2084",
+    "bt.2020",
+    "10-bit",
+    "hevc",
+    "x265",
+    "video",
+    "film",
+    "capture",
+    "float",
+    "halffloat",
+    "tone mapping"
+   ],
+   "applies_to": ">=r152",
+   "status": "current",
+   "renderer": "webgl",
+   "last_verified": "2026-12-04",
+   "sections": [
+    "Goal",
+    "Code",
+    "Verify",
+    "Notes"
+   ],
+   "bytes": 4283
+  },
+  {
+   "slug": "hdri-sun-light-match",
+   "kind": "recipe",
+   "path": "recipes/hdri-sun-light-match.md",
+   "title": "HDRI sun light match",
+   "summary": "Find the sun in an equirect HDR (blur, argmax, seam-wrapping weighted centroid) and set a DirectionalLight or SunLight direction, colour and intensity from it; restore a clipped sun on LDR backdrops.",
+   "tags": [
+    "hdri",
+    "environment",
+    "sun",
+    "directional light",
+    "sunlight",
+    "webgpu",
+    "equirect",
+    "irradiance",
+    "golden hour",
+    "shadows",
+    "backdrop"
+   ],
+   "applies_to": ">=r163",
+   "status": "current",
+   "renderer": "both",
+   "last_verified": "2026-12-04",
+   "sections": [
+    "Goal",
+    "Code",
+    "Verify",
+    "Notes"
+   ],
+   "bytes": 5371
+  },
+  {
    "slug": "instanced-scatter",
    "kind": "recipe",
    "path": "recipes/instanced-scatter.md",
@@ -2443,6 +2539,36 @@
     "Notes"
    ],
    "bytes": 6335
+  },
+  {
+   "slug": "multiplane-paper-diorama",
+   "kind": "recipe",
+   "path": "recipes/multiplane-paper-diorama.md",
+   "title": "Multiplane paper diorama",
+   "summary": "Flat paper cut-out layers at several depths before one perspective camera, each sized by its distance so the rest frame matches the layout, with drop shadows of one on-screen length.",
+   "tags": [
+    "paper cut-out",
+    "multiplane",
+    "diorama",
+    "parallax",
+    "2.5d",
+    "layers",
+    "drop shadow",
+    "film",
+    "storybook",
+    "camera"
+   ],
+   "applies_to": ">=r152",
+   "status": "current",
+   "renderer": "both",
+   "last_verified": "2026-12-04",
+   "sections": [
+    "Goal",
+    "Code",
+    "Verify",
+    "Notes"
+   ],
+   "bytes": 8287
   },
   {
    "slug": "optimize-gltf",
@@ -2562,6 +2688,33 @@
    "bytes": 5163
   },
   {
+   "slug": "procedural-tree-skeleton",
+   "kind": "recipe",
+   "path": "recipes/procedural-tree-skeleton.md",
+   "title": "Procedural tree skeleton",
+   "summary": "Grow a tree in plain JavaScript with no model file: pipe-model radii at every fork, branch length from radius by one allometric law, tropisms and a crown envelope, blossoms weighted by skylight.",
+   "tags": [
+    "procedural",
+    "tree",
+    "vegetation",
+    "pipe model",
+    "allometry",
+    "instancedmesh",
+    "seeded randomness"
+   ],
+   "applies_to": ">=r162",
+   "status": "current",
+   "renderer": "both",
+   "last_verified": "2026-12-03",
+   "sections": [
+    "Goal",
+    "Code",
+    "Verify",
+    "Notes"
+   ],
+   "bytes": 7901
+  },
+  {
    "slug": "raycast-hover-and-click",
    "kind": "recipe",
    "path": "recipes/raycast-hover-and-click.md",
@@ -2641,6 +2794,37 @@
    "bytes": 4946
   },
   {
+   "slug": "score-synced-piano-keys",
+   "kind": "recipe",
+   "path": "recipes/score-synced-piano-keys.md",
+   "title": "Score-synced piano keys",
+   "summary": "Animate piano keys and dampers from a note list so each key bottoms when its note sounds: travel starts a velocity-dependent time before note-on, and dampers stay up under the pedal.",
+   "tags": [
+    "music sync",
+    "midi",
+    "piano",
+    "keys",
+    "dampers",
+    "sustain pedal",
+    "note-on",
+    "film",
+    "animation",
+    "deterministic",
+    "score"
+   ],
+   "applies_to": ">=r152",
+   "status": "current",
+   "renderer": "both",
+   "last_verified": "2026-12-04",
+   "sections": [
+    "Goal",
+    "Code",
+    "Verify",
+    "Notes"
+   ],
+   "bytes": 5743
+  },
+  {
    "slug": "seeded-randomness",
    "kind": "recipe",
    "path": "recipes/seeded-randomness.md",
@@ -2693,6 +2877,100 @@
     "Notes"
    ],
    "bytes": 4175
+  },
+  {
+   "slug": "stateless-gait-cycle",
+   "kind": "recipe",
+   "path": "recipes/stateless-gait-cycle.md",
+   "title": "Stateless gait cycle",
+   "summary": "Walk a many-legged rig as a pure function of time: a duty-factor cycle whose stance speed equals the body speed, so planted feet never slide, any frame renders in any order, and footfalls drive dust and camera shake.",
+   "tags": [
+    "procedural animation",
+    "walk cycle",
+    "gait",
+    "duty factor",
+    "legs",
+    "two-bone ik",
+    "mech",
+    "deterministic",
+    "film",
+    "footfall"
+   ],
+   "applies_to": ">=r152",
+   "status": "current",
+   "renderer": "both",
+   "last_verified": "2026-12-04",
+   "sections": [
+    "Goal",
+    "Code",
+    "Verify",
+    "Notes"
+   ],
+   "bytes": 7424
+  },
+  {
+   "slug": "steered-foot-placement",
+   "kind": "recipe",
+   "path": "recipes/steered-foot-placement.md",
+   "title": "Steered foot placement",
+   "summary": "Player-driven legged walk where each foot lands where its home point will be mid-stance, from speed and turn; diagonal pairs, idle re-planting, rate-limited joint damping.",
+   "tags": [
+    "procedural animation",
+    "gait",
+    "legs",
+    "quadruped",
+    "walker",
+    "mech",
+    "foot placement",
+    "steering",
+    "two-bone ik",
+    "damping"
+   ],
+   "applies_to": ">=r152",
+   "status": "current",
+   "renderer": "both",
+   "last_verified": "2026-12-13",
+   "sections": [
+    "Goal",
+    "Code",
+    "Verify",
+    "Notes"
+   ],
+   "bytes": 7321
+  },
+  {
+   "slug": "subframe-motion-blur",
+   "kind": "recipe",
+   "path": "recipes/subframe-motion-blur.md",
+   "title": "Sub-frame motion blur for offline renders",
+   "summary": "Offline motion blur by averaging several sub-frame renders centred on each frame, clamped inside the shot so blur never crosses a cut, with the sample count set from on-screen speed.",
+   "tags": [
+    "motion blur",
+    "temporal stability",
+    "soft shadows",
+    "jitter",
+    "shutter",
+    "sub-frame",
+    "accumulation",
+    "offline render",
+    "video",
+    "film",
+    "capture",
+    "whip pan",
+    "cut"
+   ],
+   "applies_to": ">=r152",
+   "status": "current",
+   "renderer": "both",
+   "last_verified": "2026-12-04",
+   "sections": [
+    "Goal",
+    "Code",
+    "Stable sampling patterns",
+    "Verify",
+    "Notes"
+   ],
+   "bytes": 9914
   },
   {
    "slug": "tsl-custom-material",

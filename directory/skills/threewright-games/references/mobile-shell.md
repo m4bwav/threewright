@@ -9,6 +9,15 @@ The page around the game: what a phone player sees before and around the canvas.
 
 Pause on the prompt the same way as on a hidden tab: the game's pause flag, read by the fixed-step loop. Do not stop `setAnimationLoop`, or the prompt cannot resume.
 
+## Live matches, iPhone full screen and the home-screen app
+<!-- harvestwright: five-keeps https://fivekeeps.com/ tier A 2026-12-08 -->
+
+Three additions for an online game with other players. Source: one live co-op browser game's public page and release notes (read 2026-12-08; not played, its scripts and styles not read) and caniuse. None of this was run on a phone here.
+
+- **A shared match does not pause.** The turn-sideways card still covers everything, menus included, but the match carries on underneath. In a networked game do not feed `shell.paused()` into the simulation; pause only what is local (sound, the player's own input).
+- **No page full screen on iPhone.** In iOS Safari the Fullscreen API works on iPad only, with an overlay button that cannot be removed (caniuse `fullscreen`, every version through iOS 27.2, read 2026-12-08). The source game reports that iPad full screen broke taps and sends both devices to the home screen instead (its claim, unverified). Show a Full screen control only when `document.fullscreenEnabled` is true. On iOS show a small dismissible hint instead: Share, then Add to Home Screen. Hide the hint when the page already runs from the home screen: `matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches`, or `navigator.standalone` on iOS. The manifest below does the rest.
+- **A home-screen app has no browser bar.** Give the main menu and the pause menu a Reload button, and after a reload put the player back in the match they left. Pick up a new build when the player comes back to the page between matches, never during one.
+
 ## Markup and style
 
 ```html
@@ -93,7 +102,7 @@ In `game.js`: `const done = __shell.startLoading(THREE.DefaultLoadingManager, LI
 ## Verify
 
 - `TW check dist --size 480x270` passes with the loading card gone (`--eval "!document.getElementById('loading')"` is true).
-- Portrait: Chrome DevTools device mode (a phone preset, portrait) shows the rotate card. `TW shot` has no touch emulation (2026-11-19), so at `--size 390x844` the card stays hidden, which is the desktop case and also worth checking.
+- Portrait: `TW check dist --size 390x844 --touch --eval "getComputedStyle(document.getElementById('rotate')).display"` prints `"grid"` (the rotate card shows), and with `--actions "rotate 844x390"` it prints `"none"`. Without `--touch` the pointer is fine and the card stays hidden, which is the desktop case and also worth checking. `--safe-area 47,0,34,0` sets `env(safe-area-inset-*)` for notch padding.
 - Fallback: open the page with WebGL disabled (Chrome `--disable-webgl`) and see the links.
 - Lighthouse or Chrome DevTools Application tab reads the manifest without errors.
 - Fixture: `tests/fixtures/pages/mobile-shell` holds these blocks verbatim (unit test) and passes `tw check` (browser test), checked 2026-11-19 on three 0.186.1. Idea seen in a commercial web game demo; written fresh.
