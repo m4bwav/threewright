@@ -2631,6 +2631,36 @@
    "bytes": 8123
   },
   {
+   "slug": "popup-hinge-spring",
+   "kind": "recipe",
+   "path": "recipes/popup-hinge-spring.md",
+   "title": "Pop-up hinge spring",
+   "summary": "A card that folds up from the page like a pop-up book, rising with about 12 % overshoot and a short quiver, then folding down with one small slap; frame-rate independent.",
+   "tags": [
+    "pop-up",
+    "hinge",
+    "spring",
+    "overshoot",
+    "paper",
+    "card",
+    "fold",
+    "storybook",
+    "animation",
+    "film"
+   ],
+   "applies_to": ">=r152",
+   "status": "current",
+   "renderer": "both",
+   "last_verified": "2026-12-15",
+   "sections": [
+    "Goal",
+    "Code",
+    "Verify",
+    "Notes"
+   ],
+   "bytes": 10665
+  },
+  {
    "slug": "procedural-build-up-and-pointer-ground",
    "kind": "recipe",
    "path": "recipes/procedural-build-up-and-pointer-ground.md",
