@@ -106,7 +106,7 @@
     "Verify",
     "Notes"
    ],
-   "bytes": 7186
+   "bytes": 7124
   },
   {
    "slug": "cameras-and-controls",
@@ -438,7 +438,7 @@
    "applies_to": ">=r183",
    "status": "current",
    "renderer": "both",
-   "last_verified": "2026-11-28",
+   "last_verified": "2026-12-14",
    "template": "html-importmap",
    "sections": [
     "Essentials",
@@ -446,7 +446,7 @@
     "Verify",
     "Notes"
    ],
-   "bytes": 11428
+   "bytes": 13261
   },
   {
    "slug": "post-processing",
