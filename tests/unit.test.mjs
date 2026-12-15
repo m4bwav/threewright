@@ -691,6 +691,18 @@ test('mobile-shell blocks match the fixture page and manifest', () => {
   assert.equal(readFileSync(join(dir, 'manifest.webmanifest'), 'utf8'), get('json')[0]);
 });
 
+// harvestwright: bellroot https://www.bellroot.fun/ tier A 2026-12-15
+test('mobile-shell covers a landing page for a solo playtest', () => {
+  const md = readFileSync(join(ROOT, 'skills/threewright-games/references/mobile-shell.md'), 'utf8');
+  const sec = md.split('## Landing page for a solo playtest')[1].split('## Markup and style')[0];
+  assert.match(sec, /harvestwright: bellroot/);
+  for (const s of ['hidden', 'click handler', 'git rev-parse --short HEAD', 'release notes', 'aria-live="polite"', 'storage key per channel', 'Welcome back', 'never as a gate', 'src/quality.ts', '`locked`']) {
+    assert.ok(sec.includes(s), `missing: ${s}`);
+  }
+  assert.ok(!sec.includes('```'), 'no fenced block here: fenced blocks in this file must match the fixture page');
+  assert.ok(readFileSync(join(ROOT, 'templates/game-starter/src/quality.ts'), 'utf8').includes('locked: boolean'), 'the section relies on the quality state having a locked flag');
+});
+
 // harvestwright: five-keeps https://fivekeeps.com/ tier A 2026-12-08
 test('mobile-shell covers a live match, iPhone full screen and the home-screen app', () => {
   const md = readFileSync(join(ROOT, 'skills/threewright-games/references/mobile-shell.md'), 'utf8');

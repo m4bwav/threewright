@@ -47,6 +47,13 @@ Best sources: dimforge Rapier docs and changelog, the three.js games and physics
 
 Newest first.
 
+### R-20261214-1 · 2026-12-14 · Harvest: landing page for a solo playtest build
+- Summary: a storybook RPG's browser playtest (another engine, not three.js) shows on its landing page what a playtest build needs before the game starts. Read from its markup and release notes (not played; scripts and styles not read). Recorded in references/mobile-shell.md: start the download on the enter button with the canvas hidden until then; the release and short commit on the landing page and the loading card, linked to that build's release notes; a name field with its rule in a polite live line and a suggestion button; progress kept on the browser, said in words, a separate storage key for the playtest channel, a Welcome back card with a separate New character button, an account only as an optional way to keep the hero; an Automatic or Performance graphics choice (mapped here to the starter's adaptive controller, Performance locked at level 0); controls listed on the page; a picture and place name on the loading card. What happens after each click is inferred from the markup. Not run in a page.
+- Track: subject
+- Sources: https://www.bellroot.fun/ and https://www.bellroot.fun/release-notes.html (read 2026-12-15; v2026.12.13-rc.1); harvest notes bellroot
+- Magnitude: minor (one section in a reference)
+- Applied: proposed C-20261214-1 (changelog entry in the pull request; set at merge)
+
 ### R-20261208-1 · 2026-12-08 · Harvest: mobile shell for a live match (no pause, iPhone full screen, reload button)
 - Summary: a live co-op browser game on three.js ships the same turn-sideways card and landscape, full-screen manifest as references/mobile-shell.md. Three things it adds, taken from its public page and release notes (read, not played; scripts and styles not read): the card covers menus too and the shared match carries on under it; iPhone Safari has no page full screen, so a dismissible hint points to Add to Home Screen; a home-screen app has no browser bar, so the menus carry a Reload button, and a new build loads only between matches. The iPhone limit was checked against caniuse (`fullscreen`: iOS Safari iPad only, through 27.2). Not run on a phone.
 - Track: subject

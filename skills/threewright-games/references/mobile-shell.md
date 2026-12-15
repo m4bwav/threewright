@@ -18,6 +18,19 @@ Three additions for an online game with other players. Source: one live co-op br
 - **No page full screen on iPhone.** In iOS Safari the Fullscreen API works on iPad only, with an overlay button that cannot be removed (caniuse `fullscreen`, every version through iOS 27.2, read 2026-12-08). The source game reports that iPad full screen broke taps and sends both devices to the home screen instead (its claim, unverified). Show a Full screen control only when `document.fullscreenEnabled` is true. On iOS show a small dismissible hint instead: Share, then Add to Home Screen. Hide the hint when the page already runs from the home screen: `matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches`, or `navigator.standalone` on iOS. The manifest below does the rest.
 - **A home-screen app has no browser bar.** Give the main menu and the pause menu a Reload button, and after a reload put the player back in the match they left. Pick up a new build when the player comes back to the page between matches, never during one.
 
+## Landing page for a solo playtest
+<!-- harvestwright: bellroot https://www.bellroot.fun/ tier A 2026-12-15 -->
+
+What a single-player playtest build puts on the page before the game starts. Source: one browser RPG's public landing page and release notes (read 2026-12-15; not played, its scripts and styles not read). The game runs in another engine, so none of this was checked in three.js. Its markup shows the parts; what they do once clicked is inferred, and the advice for this starter is ours.
+
+- **Start the game on a button, not on page load.** The landing page (title, a line of story, the entry form, the controls) is plain HTML. The canvas and the loading card stay `hidden` until the player presses the enter button, and the loading card's progress bar is labelled as the game download, so the download starts on that press. The page answers at once on a slow phone, and the bar measures something. In this starter: import `game.js` from the button's click handler instead of at the end of the shell script.
+- **Build identity in two places.** The landing page and the loading card both show the release (a dated release-candidate version) and a short commit hash, with a link to the release notes of that build. A tester's screenshot then names its build. Put the values in at build time, for example with Vite `define` from the `package.json` version and `git rev-parse --short HEAD`, so they cannot drift from the code.
+- **A name field that explains itself.** `maxlength` and `pattern` on the input, the rule in a `role="status"` `aria-live="polite"` line under it that answers as the player types, and a suggestion button for a player with no name in mind.
+- **Saves on this browser, said in words.** One line on the landing page says that progress stays on this browser and, for a playtest build, is kept apart from the live game: use a different storage key per channel (playtest, live). A returning player sees a Welcome back card with the saved character's name and a separate New character button; ask before that button drops a save. An account is optional and offered as a way to keep the hero (an emailed sign-in link), never as a gate before play.
+- **A graphics choice before loading.** A select with two options, Automatic and Performance. Automatic runs the starter's adaptive controller (`src/quality.ts`); Performance starts it at level 0 with `locked` set, so it never steps up. Keep the choice with the save.
+- **Controls on the landing page.** The keys for move, interact and skills, and for phones a touch note and "play in landscape" (the turn-sideways card above still enforces it).
+- **A place card while loading.** The loading card has slots for a picture and a place name beside the progress bar and the flavour line: show a place from the game, not only a line of text.
+
 ## Markup and style
 
 ```html
