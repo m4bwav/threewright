@@ -7,14 +7,15 @@ tags: [adaptive quality, dynamic resolution, pixel ratio, frame time, hysteresis
 applies_to: any
 status: current
 renderer: both
-last_verified: 2026-11-28
-sources: [https://github.com/kevintngo/voidlight, https://github.com/kevintngo/lumenwake, https://github.com/kevintngo/cinderwatch, templates/game-starter/src/quality.ts]
+last_verified: 2026-12-15
+sources: [https://github.com/kevintngo/voidlight, https://github.com/kevintngo/lumenwake, https://github.com/kevintngo/cinderwatch, https://github.com/Sambhav101/lingey_ping, templates/game-starter/src/quality.ts]
 related: [performance, resize-and-pixel-ratio, lighting-and-shadows]
 template: game-starter
 ---
 <!-- harvestwright: kevintngo-voidlight https://github.com/kevintngo/voidlight tier - 2026-11-28 -->
 <!-- harvestwright: kevintngo-lumenwake https://github.com/kevintngo/lumenwake tier - 2026-11-28 -->
 <!-- harvestwright: 1y66rh1-render https://github.com/kevintngo/cinderwatch tier - 2026-11-28 -->
+<!-- harvestwright: lingey-ping https://github.com/Sambhav101/lingey_ping tier - 2026-12-15 -->
 
 # Adaptive quality
 
@@ -24,7 +25,8 @@ Hold the frame rate on slow devices by lowering quality in steps, raise it again
 
 Rules it follows, each from a shipped browser game (parameters read from their code, not measured on a phone here):
 
-- Decide from a moving average of frame time (each frame counts 6%, start at 16.7 ms), never from one frame. Ignore frames over 100 ms and skip hidden tabs.
+- Decide from a moving average of frame time (each frame counts 6%, start at 16.7 ms), never from one frame. Keep frames over 100 ms out of the average and skip hidden tabs.
+- A run of long frames is the device, not a hitch. One or two frames over 100 ms are a tab switch or a stall; three in a row mean this level cannot be drawn at all. Step down at once on their mean, with no cool-down. Without this rule a device at 3 to 7 fps never steps down, because every one of its frames is left out of the average.
 - Asymmetric timing. Step down after 1.1 s over 19.5 ms, then wait 2.5 s. Step up only after 6 s under 17.4 ms, then wait 3 s. Slow time drains at double speed when the average recovers; fast time must be unbroken.
 - Anti-flap bar. A step down within 8 s of a step up means the upper level cannot hold: bar it for 90 s.
 - Futility guard. If two steps down in a row each gained under 1 ms, the frame is not limited by what the levels control (it is CPU work, not pixels). Go back to the level before the run and hold 21 s, doubling each time up to 480 s. `state.futile` counts these, so the game can cut simulation work instead.
@@ -70,11 +72,14 @@ A resolution-only governor is the same idea with a continuous scale instead of l
 
 ## Verify
 
-- `npm test` in a `game-starter` project (or `node --test templates/game-starter/tests/quality.test.ts` here) runs six trace tests: steady 25 ms steps down once within 3 s and not again inside the wait; steady 12 ms climbs one level per 9 s; a level that is slow only at the top is barred after the first bounce and stays put for 90 s; frames over 100 ms change nothing; a trace slow at every level trips the futility guard; the level table never raises cost going down.
+- `npm test` in a `game-starter` project (or `node --test templates/game-starter/tests/quality.test.ts` here) runs six trace tests: steady 25 ms steps down once within 3 s and not again inside the wait; steady 12 ms climbs one level per 9 s; a level that is slow only at the top is barred after the first bounce and stays put for 90 s; one or two frames over 100 ms change nothing; a trace slow at every level trips the futility guard; a fill-bound trace at about 3 fps reaches the lowest level within 4 s; a 300 ms trace that no level shortens trips the futility guard and returns; the level table never raises cost going down.
 - Measured 2026-11-28: a real 660-frame trace (11 s at 60 fps, p50 16.7 ms, max 17.2 ms, headless Chrome on an RTX 5060 Ti) replayed through `stepQuality`: no change from the top level, one step up after 6.0 s from level 3. The same trace with every frame 1.5x longer (25 ms at every level): down at 1.3 s and 5.0 s, then back to the start level at 8.7 s by the futility guard.
 - Is the page fill-bound at all? Run `tw perf <page> --dpr 1` and `tw perf <page> --dpr 0.5` on a real GPU. If p50 does not fall by about 15% at the lower ratio, lowering resolution will not help: cut draw calls or script work instead.
 - The wiring snippet above was not run in a page (2026-11-28); the template does not call the controller yet.
+- Measured 2026-12-15 (synthetic traces, cost = 2 ms + 300 ms x pixel ratio scale squared, + 10 ms at the 2048 shadow): before the crawl rule the controller stayed at the top level for 60 s at 312 ms a frame; with it, it stepped 4, 3, 2, 1, 0 by 2.8 s and ended at 77 ms. Held out (a jittery phone, 6 ms + 140 ms fill, each frame 0.7 to 1.3 times, another seed): 147.4 ms at the top level for 60 s before, level 0 by 4.1 s and 40.3 ms after.
 
 ## Notes
 
+- 2026-12-15: Added the crawl rule (three frames over `ignoreMs` in a row step down on their mean, no cool-down). Seen in a three.js r187 WebGPU scene's resolution scaler (MIT; there 250 ms frames, three in a row, cut the pixels to 0.7); written fresh. The same scaler sizes each drop from the time ratio: pixels go with the square of the scale, so the scale that fits is `scale * sqrt(target / mean)`, clamped to steps of 0.04 to 0.15. A continuous governor can use that in place of fixed steps (not built here).
+- 2026-12-15: A browser power-saving cap (every frame 33.3 ms whatever the level) trips the futility guard, which puts the level back. Measured over 120 s: 9 changes and 22 s below the top level, falling as the hold doubles. A cap check (a mean within 1.5 ms of 33.3 ms that two or three drops do not move: give the level back and stop dropping while it holds) would remove most of that; not built.
 - 2026-11-28: written fresh as a technique harvest from three browser games by one author: the level controller, its timings and the anti-flap bar from a no-engine fighter (no licence, ideas and numbers only), the resolution governor and futility guard from a raymarched action RPG (MIT), and the doubling hold from a tower-defence game (MIT). Their measured gain on a desktop GPU was small (under 0.5 ms a frame for the shadow and blur cuts); the case for the controller is phones, which were not measured.
