@@ -2978,6 +2978,36 @@
    "bytes": 9914
   },
   {
+   "slug": "talking-jaw-from-loudness",
+   "kind": "recipe",
+   "path": "recipes/talking-jaw-from-loudness.md",
+   "title": "Talking jaw from voice loudness",
+   "summary": "Open a character's jaw from a loudness curve baked per voice clip: normalized per clip, read 20 ms ahead of the clip's clock, opened fast and closed slower, with a syllable mime when there is no clip.",
+   "tags": [
+    "lip sync",
+    "jaw",
+    "talking character",
+    "voice",
+    "loudness",
+    "envelope",
+    "procedural animation",
+    "audio",
+    "npc",
+    "dialogue"
+   ],
+   "applies_to": ">=r152",
+   "status": "current",
+   "renderer": "both",
+   "last_verified": "2026-12-14",
+   "sections": [
+    "Goal",
+    "Code",
+    "Verify",
+    "Notes"
+   ],
+   "bytes": 10958
+  },
+  {
    "slug": "tsl-custom-material",
    "kind": "recipe",
    "path": "recipes/tsl-custom-material.md",
