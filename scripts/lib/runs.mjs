@@ -1,6 +1,7 @@
 // Saved runs and frame statistics: `check --save run.json` / `--against run.json`
 // print what changed between two runs as text, and `perf` summarises frame times.
 // Pure functions, so they are unit tested without a browser.
+// harvestwright: 1yg4ovc https://www.reddit.com/r/aigamedev/comments/1yg4ovc/i_built_a_coastal_sandbox_game_with_claude_code/ tier - 2026-12-14 (abOrder, abCompare)
 
 const GRID = { cols: 48, rows: 27 };
 
@@ -77,6 +78,42 @@ export function frameStats(ms) {
     p50: r1(pick(50)), p95: r1(pick(95)), p99: r1(pick(99)), max: r1(s[s.length - 1] || 0),
     over33: ms.filter((v) => v > 33.4).length,
   };
+}
+
+// A/B frame times (`perf <a> --ab <b> --rounds n`). Runs go A B, B A, A B, ... so a drift
+// that grows with time (a GPU heating up, a background job) lands on both pages alike;
+// one run of A then one of B puts all of it on B. The noise floor is the widest spread
+// between runs of the same page: a gap between the medians inside it is no difference.
+export function abOrder(rounds) {
+  const out = [];
+  for (let i = 0; i < rounds; i++) out.push(...(i % 2 ? ['B', 'A'] : ['A', 'B']));
+  return out;
+}
+
+// order: 'A' or 'B' per run, as run; runs: frameStats of each run in the same order.
+// drift: mean of the second half of the runs minus the first half (both halves hold as
+// many A as B runs when the round count is even), so heat or load shows as a number.
+export function abCompare(order, runs, key = 'p95') {
+  const r2 = (v) => Math.round(v * 100) / 100;
+  const mean = (xs) => xs.reduce((s, x) => s + x, 0) / xs.length;
+  const median = (xs) => {
+    const s = [...xs].sort((x, y) => x - y), m = s.length >> 1;
+    return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+  };
+  const side = (p) => {
+    const values = runs.filter((_, i) => order[i] === p).map((r) => r[key]);
+    return { values, median: values.length ? r2(median(values)) : null, spread: values.length > 1 ? r2(Math.max(...values) - Math.min(...values)) : null };
+  };
+  const a = side('A'), b = side('B');
+  if (!a.values.length || !b.values.length) throw new Error('abCompare needs at least one run of each page');
+  const delta = r2(b.median - a.median);
+  const noise = a.spread == null || b.spread == null ? null : Math.max(a.spread, b.spread);
+  const all = runs.map((r) => r[key]), half = all.length >> 1;
+  const drift = half ? r2(mean(all.slice(all.length - half)) - mean(all.slice(0, half))) : null;
+  const verdict = noise == null ? 'no noise floor (one run a page): use --rounds 2 or more'
+    : Math.abs(delta) <= noise ? 'within noise'
+      : delta < 0 ? 'B faster' : 'B slower';
+  return { key, a, b, delta, noise, drift, verdict };
 }
 
 // Leak cycles: samples[0] is before the first cycle, samples[i] after cycle i.

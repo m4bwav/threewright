@@ -216,6 +216,17 @@ test('perf --fly moves the camera and --target-ms gates p95', { skip, timeout: 3
   assert.equal(f.json.targetOk, false);
 });
 
+test('perf --ab runs two pages in A B, B A order and gives a verdict', { skip, timeout: 300000 }, () => {
+  const page = join(ROOT, 'templates/html-importmap');
+  const p = tw('perf', page, '--ab', page, '--rounds', '2', '--seconds', '1', '--json', '--size', '480x270');
+  assert.equal(p.code, 0, p.err || p.out);
+  assert.equal(p.json.order, 'ABBA');
+  assert.equal(p.json.a.values.length, 2);
+  assert.equal(p.json.b.values.length, 2);
+  assert.ok(['within noise', 'B faster', 'B slower'].includes(p.json.verdict), p.out);
+  assert.equal(tw('perf', page, '--ab', page, '--target-ms', '16').code, 1);
+});
+
 test('--save then --against reports no changes on a static page', { skip, timeout: 300000 }, () => {
   const dir = mkdtempSync(join(tmpdir(), 'tw-run-'));
   try {

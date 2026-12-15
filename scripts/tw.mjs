@@ -41,6 +41,9 @@ Verify a page (file, folder with index.html, or URL); text first, images on requ
                         draw calls and triangles per frame, geometry, texture and heap growth
                         --fly "<js using u>" moves the camera each frame (u runs 0 to 1 over the run);
                         bare --fly calls the page's window.flyThrough(u); --target-ms 16.7 fails when p95 is over
+  perf <pageA> --ab <pageB> [--rounds 4] [--key p95]   A/B frame time: runs A B, B A, ... in fresh
+                        browsers; per-run p95, medians, noise floor (widest same-page spread),
+                        drift, and a verdict: B faster, B slower or within noise
   perf <page> --cull-report [--strict]   instanced and batched meshes whose bounds span the scene
                         or the far plane, so frustum culling never drops them (chunk them into cells)
   audio <module.js> --export <Class> --set k=v,... [--set ...] [--seconds 1] [--rate 48000] [--wav f.wav]
@@ -272,6 +275,35 @@ async function leakCycles(ctx, a) {
   return cycleGrowth(samples);
 }
 
+// perf --ab: two pages in interleaved runs (A B, B A, ...), each run in a fresh browser.
+async function perfAb(a, measure) {
+  const pages = { A: a._[1], B: a.ab };
+  if (!pages.A || pages.B === true) throw new Error('perf --ab needs two pages: tw perf <pageA> --ab <pageB> [--rounds 4]');
+  if (a.cullReport || a.targetMs) throw new Error('--cull-report and --target-ms work on one page; drop them with --ab');
+  const rounds = Number(a.rounds || 4), key = String(a.key || 'p95');
+  if (!Number.isInteger(rounds) || rounds < 1) throw new Error('--rounds must be a whole number, 1 or more');
+  if (!['p50', 'p95', 'p99', 'max'].includes(key)) throw new Error('--key is one of p50, p95, p99, max');
+  const { abOrder, abCompare } = await import('./lib/runs.mjs');
+  const order = abOrder(rounds), runs = [];
+  for (const p of order) {
+    runs.push(await withPage(pages[p], a, async (ctx) => {
+      await ctx.settle({ wait: Number(a.wait || 1000) });
+      return measure(ctx);
+    }));
+  }
+  const r = { pages, rounds, order: order.join(''), note: runs[0].note, warning: softwareWarning(runs[0].gl), ...abCompare(order, runs, key), problems: runs.reduce((n, x) => n + x.problems, 0) };
+  print(r, a.json, (x) => [
+    ...(x.warning ? [x.warning] : []),
+    `perf A/B ${x.rounds} round(s), runs ${x.order} (${x.note}), frame ms ${x.key} per run:`,
+    `  A ${x.pages.A}: ${x.a.values.join(' ')} · median ${x.a.median} · spread ${x.a.spread ?? 'n/a'}`,
+    `  B ${x.pages.B}: ${x.b.values.join(' ')} · median ${x.b.median} · spread ${x.b.spread ?? 'n/a'}`,
+    `B - A: ${x.delta > 0 ? '+' : ''}${x.delta} ms · noise floor ${x.noise ?? 'n/a'} ms · drift ${x.drift > 0 ? '+' : ''}${x.drift ?? 'n/a'} ms (second half minus first)`,
+    `verdict: ${x.verdict}`,
+    ...(x.verdict === 'within noise' && x.noise != null && x.drift != null && Math.abs(x.drift) > x.noise / 2 ? ['the runs drifted: let the machine settle (heat, other jobs) and rerun before calling it a tie'] : []),
+    ...(x.problems ? [`${x.problems} error(s) during the runs: tw check shows them`] : []),
+  ].join('\n'));
+}
+
 async function withPage(target, a, fn, extra = {}) {
   const { openPage } = await import('./lib/page.mjs');
   if (!target) throw new Error('give a page: a .html file, a folder with index.html, or a URL');
@@ -408,15 +440,7 @@ const commands = {
       : a.fly === true ? '(u) => { if (typeof window.flyThrough === "function") window.flyThrough(u); }'
       : `new Function('u', 't', ${JSON.stringify('const camera = t.camera, scene = t.scene; ' + a.fly)})`;
     const targetMs = a.targetMs ? Number(a.targetMs) : null;
-    return withPage(a._[1], a, async (ctx) => {
-      await ctx.settle({ wait: Number(a.wait || 1000) });
-      if (a.cullReport) {
-        const { CULL_REPORT_JS, formatCull } = await import('./lib/cull.mjs');
-        const rep = await ctx.page.eval(CULL_REPORT_JS);
-        print(rep, a.json, formatCull);
-        if (a.strict && rep.flagged > 0) process.exitCode = 1;
-        return;
-      }
+    const measure = async (ctx) => {
       if (throttle > 1) await ctx.page.send('Emulation.setCPUThrottlingRate', { rate: throttle });
       // Frame times from requestAnimationFrame, with renderer counters per frame.
       const raw = await ctx.page.eval(`new Promise((done) => {
@@ -440,7 +464,7 @@ const commands = {
       const { digestLogs } = await import('./lib/page.mjs');
       const col = (i) => raw.counts.map((c) => c[i]);
       const range = (xs) => (xs.length ? [Math.min(...xs), Math.max(...xs)] : null);
-      const r = {
+      return {
         url: ctx.url, seconds, cpuThrottle: throttle, note: 'headless, uncalibrated', gl: await glString(ctx.page).catch(() => null),
         ...frameStats(raw.frames),
         drawCalls: range(col(0)), triangles: range(col(1)),
@@ -451,6 +475,18 @@ const commands = {
         fly: a.fly === undefined ? null : a.fly === true ? 'window.flyThrough' : 'inline',
         targetMs,
       };
+    };
+    if (a.ab) return perfAb(a, measure);
+    return withPage(a._[1], a, async (ctx) => {
+      await ctx.settle({ wait: Number(a.wait || 1000) });
+      if (a.cullReport) {
+        const { CULL_REPORT_JS, formatCull } = await import('./lib/cull.mjs');
+        const rep = await ctx.page.eval(CULL_REPORT_JS);
+        print(rep, a.json, formatCull);
+        if (a.strict && rep.flagged > 0) process.exitCode = 1;
+        return;
+      }
+      const r = await measure(ctx);
       if (targetMs != null) { r.targetOk = r.p95 <= targetMs; if (!r.targetOk) process.exitCode = 1; }
       const span = (v) => (v ? (v[0] === v[1] ? String(v[0]) : `${v[0]}-${v[1]}`) : '?');
       const grow = (v, unit = '') => (v ? `${v[0]}${unit} -> ${v[1]}${unit}` : 'n/a');

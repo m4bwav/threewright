@@ -51,6 +51,7 @@ node scripts/tw.mjs check page/              # errors, failed requests, renderer
 node scripts/tw.mjs check page/ --eval "renderer.info.render.calls"   # renderer, scene, camera, find(name) in scope
 node scripts/tw.mjs check page/ --save before.json   # later: --against before.json lists what changed
 node scripts/tw.mjs perf page/ --seconds 5   # frame time p50/p95/p99/max, draw calls, memory growth
+node scripts/tw.mjs perf old/ --ab new/ --rounds 4   # A B, B A runs: per-run p95, noise floor, drift, B faster/slower/within noise
 node scripts/tw.mjs check page/ --actions "key KeyW 500; click 480,270" --cycles 5   # input first, then a leak check
 node scripts/tw.mjs check page/ --shot a.png --sheet b.png --tree --labels   # several outputs, one launch
 node scripts/tw.mjs play dist/ --monkey --seconds 60 --seed 1 --stuck 5   # random input soak: crash/stuck/timeout, trace.jsonl, result.json

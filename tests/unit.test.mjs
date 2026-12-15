@@ -19,7 +19,7 @@ import { compileRule, lintText, loadRules, stripComments, markdownCode, releaseI
 import { imageSize, parseGlb, loadModel, report } from '../scripts/lib/glb.mjs';
 import { parseFrontmatter, parseRange, sections, tokens, emDashLine } from '../scripts/lib/kb.mjs';
 import { compareVersions } from '../scripts/lib/versions.mjs';
-import { cycleGrowth } from '../scripts/lib/runs.mjs';
+import { cycleGrowth, abOrder, abCompare } from '../scripts/lib/runs.mjs';
 import { errorContext, formatShaders } from '../scripts/lib/shaders.mjs';
 import { glFlags, sandboxFlags } from '../scripts/lib/cdp.mjs';
 import { pixelWarnings, encodePng } from '../scripts/lib/png.mjs';
@@ -347,6 +347,33 @@ test('runs: leak cycles flag steady growth, not warm-up or flat counters', () =>
   assert.deepEqual(cycleGrowth([s(1, 1), s(4, 3), s(4, 3), s(4, 3), s(4, 3)]).leaks, [], 'first-cycle warm-up is not a leak');
   assert.deepEqual(cycleGrowth([s(1, 1), s(2, 1), s(3, 1), s(2, 1), s(3, 1)]).leaks, [], 'falling back is not a steady leak');
   assert.equal(cycleGrowth([{ geometries: null }, { geometries: null }]).counters.geometries, undefined);
+});
+
+test('runs: perf --ab order alternates A B, B A so a straight drift lands on both pages', () => {
+  assert.deepEqual(abOrder(1), ['A', 'B']);
+  assert.deepEqual(abOrder(4).join(''), 'ABBAABBA');
+  // Same page, frame time rising 0.3 ms a run: one A then one B reads as "B slower".
+  const order = abOrder(4), drift = order.map((_, i) => ({ p95: 12 + 0.3 * i }));
+  const same = abCompare(order, drift);
+  assert.equal(same.delta, 0);
+  assert.equal(same.verdict, 'within noise');
+  assert.equal(same.drift, 1.2);
+  assert.deepEqual(same.a.values, [12, 12.9, 13.2, 14.1]);
+});
+
+test('runs: abCompare calls a gap only past the noise floor, and needs two runs a page for one', () => {
+  const order = abOrder(2); // A B B A
+  const runs = (a1, b1, b2, a2) => [a1, b1, b2, a2].map((p95) => ({ p95, p50: p95 / 2 }));
+  const slower = abCompare(order, runs(10, 13, 13.4, 10.2));
+  assert.deepEqual([slower.a.median, slower.b.median, slower.delta, slower.noise, slower.verdict], [10.1, 13.2, 3.1, 0.4, 'B slower']);
+  assert.equal(abCompare(order, runs(10, 8, 8.2, 10.1)).verdict, 'B faster');
+  assert.equal(abCompare(order, runs(10, 10.5, 9.4, 11)).verdict, 'within noise', 'a 0.55 ms gap inside a 1.1 ms spread');
+  assert.equal(abCompare(order, runs(10, 13, 13.4, 10.2), 'p50').key, 'p50');
+  assert.equal(abCompare(order, runs(10, 13, 13.4, 10.2), 'p50').delta, 1.55);
+  const one = abCompare(abOrder(1), [{ p95: 10 }, { p95: 12 }]);
+  assert.equal(one.noise, null);
+  assert.ok(one.verdict.startsWith('no noise floor'), one.verdict);
+  assert.throws(() => abCompare(['A', 'A'], [{ p95: 1 }, { p95: 2 }]), /at least one run of each page/);
 });
 
 test('shaders: error lines get their source context, grouped by line', () => {
