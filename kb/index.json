@@ -2029,7 +2029,7 @@
    "applies_to": "any",
    "status": "current",
    "renderer": "both",
-   "last_verified": "2026-11-28",
+   "last_verified": "2026-12-15",
    "template": "game-starter",
    "sections": [
     "Goal",
@@ -2037,7 +2037,7 @@
     "Verify",
     "Notes"
    ],
-   "bytes": 6144
+   "bytes": 8149
   },
   {
    "slug": "anisotropic-kuwahara-paint",

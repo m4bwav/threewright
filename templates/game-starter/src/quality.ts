@@ -7,6 +7,9 @@
 // harvestwright: 1y66rh1-render https://github.com/kevintngo/cinderwatch tier - 2026-11-28
 // Thresholds, dwell times and the anti-flap bar are the first game's parameters; the futility
 // guard is the second's and its doubling hold the third's. Written fresh from notes.
+// harvestwright: lingey-ping https://github.com/Sambhav101/lingey_ping tier - 2026-12-15
+// The crawl rule (a run of long frames is the device, not a hitch) is from that scene's
+// resolution scaler (MIT); written fresh from the harvest notes.
 
 export interface QualityOptions {
   /** Number of levels; level 0 is the cheapest. */
@@ -28,8 +31,13 @@ export interface QualityOptions {
   /** A step down this soon after a step up bars the upper level for barSeconds. */
   readonly bounceWindow: number;
   readonly barSeconds: number;
-  /** Frames longer than this are ignored (a tab switch, a loading hitch), ms. */
+  /** Frames longer than this stay out of the average (a tab switch, a loading hitch), ms. */
   readonly ignoreMs: number;
+  /**
+   * This many frames over ignoreMs in a row are the device, not a hitch: step down at once,
+   * judged on their mean, with no cool-down (the next run of long frames is the new level's).
+   */
+  readonly crawlFrames: number;
   /** Two steps down in a row that each gained less than this are futile, ms. */
   readonly futileGainMs: number;
   /** Hold after a futile verdict, seconds; doubles each time up to futileHoldMax. */
@@ -50,6 +58,7 @@ export const QUALITY_DEFAULTS: QualityOptions = Object.freeze({
   bounceWindow: 8,
   barSeconds: 90,
   ignoreMs: 100,
+  crawlFrames: 3,
   futileGainMs: 1,
   futileHold: 21,
   futileHoldMax: 480,
@@ -78,12 +87,16 @@ export interface QualityState {
   locked: boolean;
   /** Level changes so far. */
   changes: number;
+  /** Frames over ignoreMs in a row, and their total, ms. */
+  crawl: number;
+  crawlMs: number;
 }
 
 export function createQuality(level = QUALITY_DEFAULTS.levels - 1, o: QualityOptions = QUALITY_DEFAULTS): QualityState {
   return {
     level: Math.max(0, Math.min(o.levels - 1, level)), avgMs: o.startMs, slow: 0, fast: 0, holdUntil: 0, lastUpAt: -1,
     barredUntil: new Array<number>(o.levels).fill(0), lastDownAvg: -1, runFrom: level, futileRun: 0, futile: 0, locked: false, changes: 0,
+    crawl: 0, crawlMs: 0,
   };
 }
 
@@ -93,8 +106,23 @@ export function createQuality(level = QUALITY_DEFAULTS.levels - 1, o: QualityOpt
  */
 export function stepQuality(prev: QualityState, dtSeconds: number, nowSeconds: number, o: QualityOptions = QUALITY_DEFAULTS): QualityState {
   const ms = dtSeconds * 1000;
-  if (prev.locked || !(ms > 0) || ms > o.ignoreMs || nowSeconds < prev.holdUntil) return prev;
+  if (prev.locked || !(ms > 0)) return prev;
+  const long = ms > o.ignoreMs;
+  if (!long && prev.crawl === 0 && nowSeconds < prev.holdUntil) return prev;
   const s: QualityState = { ...prev, barredUntil: prev.barredUntil.slice() };
+  if (long) {
+    // One or two long frames are a hitch and say nothing. A run of them is a device that cannot
+    // draw this level at all; the average would never see it, since every frame is left out.
+    s.crawl++;
+    s.crawlMs += ms;
+    if (s.crawl < o.crawlFrames || s.level === 0 || nowSeconds < s.holdUntil) return s;
+    s.avgMs = s.crawlMs / s.crawl;
+    stepDown(s, nowSeconds, 0, o);
+    return s;
+  }
+  s.crawl = 0;
+  s.crawlMs = 0;
+  if (nowSeconds < s.holdUntil) return s;
   s.avgMs += (ms - s.avgMs) * o.blend;
   // Slow fills while over the threshold and drains at double speed otherwise, so one good
   // moment does not erase a bad stretch. Fast must be unbroken.
@@ -102,24 +130,7 @@ export function stepQuality(prev: QualityState, dtSeconds: number, nowSeconds: n
   s.fast = s.avgMs < o.fastMs ? s.fast + dtSeconds : 0;
 
   if (s.slow >= o.downAfter && s.level > 0) {
-    const from = s.level;
-    // Anti-flap: this level was just entered and could not hold, so keep out of it for a while.
-    if (s.lastUpAt >= 0 && nowSeconds - s.lastUpAt <= o.bounceWindow) s.barredUntil[from] = nowSeconds + o.barSeconds;
-    if (s.lastDownAvg < 0) { s.runFrom = from; s.futileRun = 0; }
-    else s.futileRun = s.lastDownAvg - s.avgMs < o.futileGainMs ? s.futileRun + 1 : 0;
-    s.lastDownAvg = s.avgMs;
-    s.level = from - 1;
-    s.holdUntil = nowSeconds + o.downWait;
-    if (s.futileRun >= 2) {
-      // Futility guard: two steps down bought under a millisecond each, so the frame is not
-      // limited by what the levels control. Go back and hold, longer each time.
-      s.level = s.runFrom;
-      s.holdUntil = nowSeconds + Math.min(o.futileHoldMax, o.futileHold * 2 ** s.futile);
-      s.futile++;
-      s.futileRun = 0;
-      s.lastDownAvg = -1;
-    }
-    s.avgMs = o.startMs; s.slow = 0; s.fast = 0; s.changes++;
+    stepDown(s, nowSeconds, o.downWait, o);
   } else if (s.fast >= o.upAfter && s.level < o.levels - 1 && nowSeconds >= s.barredUntil[s.level + 1]) {
     s.level++;
     s.lastUpAt = nowSeconds;
@@ -128,6 +139,28 @@ export function stepQuality(prev: QualityState, dtSeconds: number, nowSeconds: n
     s.avgMs = o.startMs; s.slow = 0; s.fast = 0; s.changes++;
   }
   return s;
+}
+
+/** One step down from the current average (mutates s), then wait `wait` seconds. */
+function stepDown(s: QualityState, nowSeconds: number, wait: number, o: QualityOptions): void {
+  const from = s.level;
+  // Anti-flap: this level was just entered and could not hold, so keep out of it for a while.
+  if (s.lastUpAt >= 0 && nowSeconds - s.lastUpAt <= o.bounceWindow) s.barredUntil[from] = nowSeconds + o.barSeconds;
+  if (s.lastDownAvg < 0) { s.runFrom = from; s.futileRun = 0; }
+  else s.futileRun = s.lastDownAvg - s.avgMs < o.futileGainMs ? s.futileRun + 1 : 0;
+  s.lastDownAvg = s.avgMs;
+  s.level = from - 1;
+  s.holdUntil = nowSeconds + wait;
+  if (s.futileRun >= 2) {
+    // Futility guard: two steps down bought under a millisecond each, so the frame is not
+    // limited by what the levels control. Go back and hold, longer each time.
+    s.level = s.runFrom;
+    s.holdUntil = nowSeconds + Math.min(o.futileHoldMax, o.futileHold * 2 ** s.futile);
+    s.futile++;
+    s.futileRun = 0;
+    s.lastDownAvg = -1;
+  }
+  s.avgMs = o.startMs; s.slow = 0; s.fast = 0; s.crawl = 0; s.crawlMs = 0; s.changes++;
 }
 
 /** What each level sets. Pixel ratio goes first because it is the cheapest change to apply. */

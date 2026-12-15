@@ -46,8 +46,10 @@ test('a level that cannot hold is barred for 90 s after the first bounce', () =>
   assert.ok(after[3].at - after[2].at >= QUALITY_DEFAULTS.barSeconds);
 });
 
-test('frames over 100 ms change nothing, and a locked state stays put', () => {
-  assert.equal(run(30, () => 150).changes.length, 0);
+test('one or two frames over 100 ms change nothing, and a locked state stays put', () => {
+  // 16 ms frames with a pair of 400 ms hitches every 5 s.
+  let n = 0;
+  assert.equal(run(60, () => (++n % 300 < 2 ? 400 : 16)).changes.length, 0);
   let s = createQuality(4);
   s.locked = true;
   for (let now = 0; now < 10; now += 0.03) s = stepQuality(s, 0.03, now);
@@ -62,6 +64,25 @@ test('futility guard: slow at every level returns to the start level and holds l
   assert.equal(state.level, 4);
   assert.equal(changes.length, 6, 'two rounds of down, down, back');
   assert.ok(run(300, () => 25).changes.length <= 12, 'the hold doubles, so the rounds thin out');
+});
+
+test('a run of frames over 100 ms steps down at once, with no cool-down', () => {
+  // harvestwright: lingey-ping https://github.com/Sambhav101/lingey_ping tier - 2026-12-15
+  // Fill-bound and far too heavy (about 3 fps at the top): every frame is over ignoreMs, so the
+  // average never sees one. Three in a row are the device, not a hitch.
+  const cost = (level: number) => 2 + 300 * QUALITY_LEVELS[level].pixelRatioScale ** 2 + (QUALITY_LEVELS[level].shadowMapSize >= 2048 ? 10 : 0);
+  const { changes, state } = run(30, cost);
+  assert.deepEqual(changes.map((c) => c.to), [3, 2, 1, 0]);
+  assert.ok(changes[3].at < 4, `reached the lowest level at ${changes[3].at}`);
+  assert.equal(state.futile, 0);
+});
+
+test('a run of long frames that no level shortens trips the futility guard', () => {
+  // 300 ms whatever the level: script, not pixels.
+  const { changes, state } = run(30, () => 300);
+  assert.deepEqual(changes.slice(0, 3).map((c) => c.to), [3, 2, 4]);
+  assert.equal(state.level, 4);
+  assert.ok(changes.length <= 6, 'the guard holds between rounds');
 });
 
 test('the level table has one row per level and never raises cost going down', () => {
