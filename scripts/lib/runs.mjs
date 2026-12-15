@@ -82,8 +82,7 @@ export function frameStats(ms) {
 
 // A/B frame times (`perf <a> --ab <b> --rounds n`). Runs go A B, B A, A B, ... so a drift
 // that grows with time (a GPU heating up, a background job) lands on both pages alike;
-// one run of A then one of B puts all of it on B. The noise floor is the widest spread
-// between runs of the same page: a gap between the medians inside it is no difference.
+// one run of A then one of B puts all of it on B.
 export function abOrder(rounds) {
   const out = [];
   for (let i = 0; i < rounds; i++) out.push(...(i % 2 ? ['B', 'A'] : ['A', 'B']));
@@ -91,25 +90,38 @@ export function abOrder(rounds) {
 }
 
 // order: 'A' or 'B' per run, as run; runs: frameStats of each run in the same order.
-// drift: mean of the second half of the runs minus the first half (both halves hold as
-// many A as B runs when the round count is even), so heat or load shows as a number.
+// Fits value = c + drift * run + gap * isB by least squares, so a steady drift across the
+// session does not bias the gap. The noise floor is the widest spread of one page's runs
+// once the fitted drift and gap are taken out: a gap inside it is no difference.
 export function abCompare(order, runs, key = 'p95') {
   const r2 = (v) => Math.round(v * 100) / 100;
-  const mean = (xs) => xs.reduce((s, x) => s + x, 0) / xs.length;
   const median = (xs) => {
     const s = [...xs].sort((x, y) => x - y), m = s.length >> 1;
     return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
   };
+  const y = runs.map((r) => r[key]), isB = order.map((p) => (p === 'B' ? 1 : 0));
   const side = (p) => {
-    const values = runs.filter((_, i) => order[i] === p).map((r) => r[key]);
-    return { values, median: values.length ? r2(median(values)) : null, spread: values.length > 1 ? r2(Math.max(...values) - Math.min(...values)) : null };
+    const values = y.filter((_, i) => order[i] === p);
+    return { values, median: values.length ? r2(median(values)) : null };
   };
   const a = side('A'), b = side('B');
   if (!a.values.length || !b.values.length) throw new Error('abCompare needs at least one run of each page');
-  const delta = r2(b.median - a.median);
-  const noise = a.spread == null || b.spread == null ? null : Math.max(a.spread, b.spread);
-  const all = runs.map((r) => r[key]), half = all.length >> 1;
-  const drift = half ? r2(mean(all.slice(all.length - half)) - mean(all.slice(0, half))) : null;
+  let gap = b.median - a.median, drift = null, noise = null;
+  if (a.values.length > 1 && b.values.length > 1) {
+    // Normal equations for [c, drift, gap], solved by Cramer's rule (3 x 3).
+    const X = y.map((_, i) => [1, i, isB[i]]);
+    const M = [0, 1, 2].map((p) => [0, 1, 2].map((q) => X.reduce((s, x) => s + x[p] * x[q], 0)));
+    const v = [0, 1, 2].map((p) => X.reduce((s, x, i) => s + x[p] * y[i], 0));
+    const det = (m) => m[0][0] * (m[1][1] * m[2][2] - m[1][2] * m[2][1]) - m[0][1] * (m[1][0] * m[2][2] - m[1][2] * m[2][0]) + m[0][2] * (m[1][0] * m[2][1] - m[1][1] * m[2][0]);
+    const D = det(M);
+    if (Math.abs(D) > 1e-9) {
+      const [c, d, g] = [0, 1, 2].map((j) => det(M.map((row, r) => row.map((x, k) => (k === j ? v[r] : x)))) / D);
+      const res = y.map((yi, i) => yi - (c + d * i + g * isB[i]));
+      const spread = (p) => { const rs = res.filter((_, i) => isB[i] === p); return Math.max(...rs) - Math.min(...rs); };
+      gap = g; drift = r2(d); noise = r2(Math.max(spread(0), spread(1)));
+    }
+  }
+  const delta = r2(gap);
   const verdict = noise == null ? 'no noise floor (one run a page): use --rounds 2 or more'
     : Math.abs(delta) <= noise ? 'within noise'
       : delta < 0 ? 'B faster' : 'B slower';

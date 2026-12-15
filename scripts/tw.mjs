@@ -42,8 +42,8 @@ Verify a page (file, folder with index.html, or URL); text first, images on requ
                         --fly "<js using u>" moves the camera each frame (u runs 0 to 1 over the run);
                         bare --fly calls the page's window.flyThrough(u); --target-ms 16.7 fails when p95 is over
   perf <pageA> --ab <pageB> [--rounds 4] [--key p95]   A/B frame time: runs A B, B A, ... in fresh
-                        browsers; per-run p95, medians, noise floor (widest same-page spread),
-                        drift, and a verdict: B faster, B slower or within noise
+                        browsers; per-run p95, the gap with a steady drift fitted out, a noise floor
+                        (same-page spread left after the fit), and B faster, B slower or within noise
   perf <page> --cull-report [--strict]   instanced and batched meshes whose bounds span the scene
                         or the far plane, so frustum culling never drops them (chunk them into cells)
   audio <module.js> --export <Class> --set k=v,... [--set ...] [--seconds 1] [--rate 48000] [--wav f.wav]
@@ -295,11 +295,11 @@ async function perfAb(a, measure) {
   print(r, a.json, (x) => [
     ...(x.warning ? [x.warning] : []),
     `perf A/B ${x.rounds} round(s), runs ${x.order} (${x.note}), frame ms ${x.key} per run:`,
-    `  A ${x.pages.A}: ${x.a.values.join(' ')} · median ${x.a.median} · spread ${x.a.spread ?? 'n/a'}`,
-    `  B ${x.pages.B}: ${x.b.values.join(' ')} · median ${x.b.median} · spread ${x.b.spread ?? 'n/a'}`,
-    `B - A: ${x.delta > 0 ? '+' : ''}${x.delta} ms · noise floor ${x.noise ?? 'n/a'} ms · drift ${x.drift > 0 ? '+' : ''}${x.drift ?? 'n/a'} ms (second half minus first)`,
+    `  A ${x.pages.A}: ${x.a.values.join(' ')} · median ${x.a.median}`,
+    `  B ${x.pages.B}: ${x.b.values.join(' ')} · median ${x.b.median}`,
+    `B - A: ${x.delta > 0 ? '+' : ''}${x.delta} ms (drift taken out) · noise floor ${x.noise ?? 'n/a'} ms · drift ${x.drift > 0 ? '+' : ''}${x.drift ?? 'n/a'} ms a run`,
     `verdict: ${x.verdict}`,
-    ...(x.verdict === 'within noise' && x.noise != null && x.drift != null && Math.abs(x.drift) > x.noise / 2 ? ['the runs drifted: let the machine settle (heat, other jobs) and rerun before calling it a tie'] : []),
+    ...(x.verdict === 'within noise' && x.noise != null ? ['a tie needs a gap you care about to be larger than the noise floor; if it is not, add rounds or let the machine settle'] : []),
     ...(x.problems ? [`${x.problems} error(s) during the runs: tw check shows them`] : []),
   ].join('\n'));
 }
