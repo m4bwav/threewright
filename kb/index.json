@@ -106,7 +106,7 @@
     "Verify",
     "Notes"
    ],
-   "bytes": 7124
+   "bytes": 7186
   },
   {
    "slug": "cameras-and-controls",
@@ -900,6 +900,11 @@
    "title": "Maps and geospatial in 3D",
    "summary": "3D Tiles for real-world photogrammetry and terrain, globe.gl for data globes, MapLibre custom layers for maps; rebase coordinates to avoid float jitter at planet scale.",
    "tags": [
+    "planet sky",
+    "atmosphere",
+    "rayleigh",
+    "mie",
+    "scale height",
     "spherical polygon",
     "gnomonic",
     "great circle",
@@ -927,7 +932,7 @@
     "Verify",
     "Notes"
    ],
-   "bytes": 7511
+   "bytes": 10096
   },
   {
    "slug": "product-viewer",
