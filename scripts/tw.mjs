@@ -68,6 +68,11 @@ Verify a page (file, folder with index.html, or URL); text first, images on requ
                         decay times with curve shape, update periods, camera-hides-player share with
                         --player (FAIL over 2% or a run over 1 s), --probe "<css>" class spans;
                         --subject-depth D for px, --out dir writes feel.json with every frame
+  clearance <page> --body frog --body duck="<js>" [--seconds 5] [--fps 30] [--gap 0.1] [--allow frog+ground,water]
+                        do moving things pass through each other? every pair of bodies and every body against
+                        every other mesh, frame by frame: closest gap and when, overlap depth, largest step;
+                        FAIL on an overlap deeper than --depth (2% of the body), a gap under --gap or a step
+                        over --max-step; --allow a pair that may touch, or a mesh name to leave out
   shot <page> --out f.png [--canvas] [--alpha]   one screenshot; prints its token cost (.jpg or .webp
                         write that format, --quality 82, e.g. for a poster image); --metrics adds
                         advisory look numbers: colour entropy, dominant colour share, edge density, contrast
@@ -638,6 +643,7 @@ const commands = {
 
   async play(a) { const m = await import('./lib/play.mjs'); return m.cmdPlay(a, print, pageOpts, list); },
   async feel(a) { const m = await import('./lib/feel.mjs'); return m.cmdFeel(a, print, pageOpts); },
+  async clearance(a) { const m = await import('./lib/clearance.mjs'); return m.cmdClearance(a, print, pageOpts); },
   async audio(a) { const m = await import('./lib/audio.mjs'); return m.cmdAudio(a, print); },
   async score(a) { const m = await import('./lib/score.mjs'); return m.cmdScore(a, print); },
   async size(a) { const m = await import('./lib/size.mjs'); return m.cmdSize(a, print); },

@@ -340,7 +340,7 @@ export function timeline(actions) {
   return ev.sort((x, y) => x.t - y.t);
 }
 
-async function sendEvent(page, e) {
+export async function sendEvent(page, e) {
   if (e.kind === 'down' || e.kind === 'up') {
     const k = keyInfo(e.a.key);
     if (e.kind === 'down') await page.send('Input.dispatchKeyEvent', { type: k.text ? 'keyDown' : 'rawKeyDown', ...k });
