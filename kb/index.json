@@ -2712,13 +2712,14 @@
     "impacts",
     "reverb",
     "convolver",
+    "echo",
     "procedural",
     "sfx"
    ],
    "applies_to": ">=r152",
    "status": "current",
    "renderer": "both",
-   "last_verified": "2026-11-28",
+   "last_verified": "2026-12-22",
    "template": "html-importmap",
    "sections": [
     "Goal",
@@ -2726,7 +2727,7 @@
     "Verify",
     "Notes"
    ],
-   "bytes": 5163
+   "bytes": 8045
   },
   {
    "slug": "procedural-tree-skeleton",
