@@ -1041,7 +1041,7 @@
       "fix": "for data you update later, write into the attribute's own array (const a = attr.array) or use new BufferAttribute(typedArray, itemSize), which keeps it",
       "sample": "const positions = new Float32Array(300)\nconst attr = new Float32BufferAttribute(positions, 3)\npositions.set(points)\nattr.needsUpdate = true",
       "ok": "function grid() {\n  const kinds = [0, 1]\n  return new Float32BufferAttribute(kinds, 1)\n}\nfunction road() {\n  const attr = new Float32BufferAttribute(new Float32Array(300), 1)\n  const kinds = attr.array\n  kinds[0] = 1\n}",
-      "source": "three.js src/core/BufferAttribute.js: Float32BufferAttribute's constructor calls super(new Float32Array(array), ...); markdavidrogers-web PR #37 lost a whole road this way (LEARNINGS L-20261004-1)"
+      "source": "three.js src/core/BufferAttribute.js: Float32BufferAttribute's constructor calls super(new Float32Array(array), ...); a site project's PR #37 lost a whole road this way (LEARNINGS L-20261004-1)"
     },
     {
       "id": "glsl-float-int-literal",

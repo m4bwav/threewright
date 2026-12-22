@@ -12,10 +12,10 @@
   "protocol": "plugin",
   "source": null,
   "topic": "current three.js APIs and releases, WebGPU and TSL status, the verification tooling and how agents build and check three.js work",
-  "tier": "fast",
-  "interval_days": 6.22,
+  "tier": "moderate",
+  "interval_days": 20.0,
   "last_checked": "2026-12-21",
-  "next_due": "2026-12-28",
+  "next_due": "2027-01-10",
   "verify_at_use": false,
   "volatile_claims": [],
   "contradiction": null,
@@ -44,11 +44,17 @@
       "m": 0.55,
       "interval_after": 6.22,
       "note": "refresh 2026-12-21: r188 is current (r187 between); two small tools lint user code; WebGPU in WebXR on Quest; no template or recipe broke; cost for all ten units: searches 60 · fetches 570 · tool calls 650"
+    },
+    {
+      "date": "2026-12-22",
+      "m": null,
+      "interval_after": 20.0,
+      "note": "tier fast to moderate by hand: three.js ships a release every five to eight weeks, and nothing in the templates or recipes broke over the ten weeks before this check. The interval is that of the other seven skills after the same check."
     }
   ],
   "counts": {
     "learnings": 5,
-    "changes": 1,
+    "changes": 2,
     "research": 3,
     "tests": 4
   },

@@ -4,6 +4,12 @@ Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261222-1 · 2026-12-22 · Checked every three weeks or so, not weekly
+- because: C-20261221-1 (three.js ships a release every five to eight weeks, and nothing in the templates or recipes broke over the ten weeks before this check)
+- files: evergreen.json (tier, interval_days, next_due)
+
+The tier is `moderate` now, like that of the other seven skills. `fast` would have asked for a check every six to nine days.
+
 ### C-20261221-1 · 2026-12-21 · r188: no ambient occlusion or reflection passes on WebGL
 - because: R-20261221-1
 - files: SKILL.md (description, Step 1 table, Step 3), references/ray-tracing-in-shaders.md, references/sampling.md (path regularization), RESEARCH.md; kb/topics/post-processing.md, kb/topics/tsl.md, kb/topics/materials.md, kb/libraries/postprocessing.md, kb/rules/lint-rules.json
