@@ -21,10 +21,7 @@ export function nearestOnSimplex(W) {
     const S = W.filter((_, i) => mask >> i & 1), n = S.length - 1, o = S[0];
     const E = S.slice(1).map((s) => [s[0] - o[0], s[1] - o[1], s[2] - o[2]]);
     const M = E.map((e) => [...E.map((f) => dot(e, f)), -dot(e, o)]);
-    for (let c = 0; c < n; c++) { // Gauss-Jordan with pivoting on the Gram matrix; a flat simplex gives NaN weights
-      let r = c;
-      for (let k = c + 1; k < n; k++) if (Math.abs(M[k][c]) > Math.abs(M[r][c])) r = k;
-      [M[c], M[r]] = [M[r], M[c]];
+    for (let c = 0; c < n; c++) { // Gauss-Jordan on the Gram matrix (positive definite, so no pivoting); a flat simplex gives NaN weights
       for (let k = 0; k < n; k++) if (k !== c) { const f = M[k][c] / M[c][c]; for (let j = c; j <= n; j++) M[k][j] -= f * M[c][j]; }
     }
     const l = E.map((_, i) => M[i][n] / M[i][i]);
@@ -65,7 +62,18 @@ export function segmentCrosses(P, p, q, T, a, b, c, sx, sy, sz) {
   return s >= 0 && r >= 0 && s + r <= 1;
 }
 
-/** Surfaces of part A, moved by s, against part B: 'cross', 'inside' (one wholly in the other) or null. */
+/** Closed surface: with corners welded by position, every edge is shared an even number of times. */
+export function isClosed({ v, tri, box }) {
+  const grid = 1e5 / Math.hypot(box[3] - box[0], box[4] - box[1], box[5] - box[2]), edges = new Map();
+  const corner = (i) => [0, 1, 2].map((k) => Math.round((v[i + k] - box[k]) * grid)).join();
+  for (let i = 0; i < tri.length; i += 3) [0, 1, 2].map((k) => corner(tri[i + k])).forEach((p, k, c) => {
+    const e = [p, c[(k + 1) % 3]].sort().join('|');
+    if (p !== c[(k + 1) % 3]) edges.set(e, (edges.get(e) || 0) + 1);
+  });
+  return [...edges.values()].every((n) => n % 2 === 0);
+}
+
+/** Surfaces of part A, moved by s, against part B: 'cross', 'inside' (one wholly in the other, itself closed) or null. */
 export function surfaces(A, B, s = [0, 0, 0]) {
   const near = (P, sh, Q, qs) => { // triangles of P that reach Q's box
     const out = [], hit = (k, x, y, z) => Math.max(x, y, z) >= Q.box[k] + qs[k] - sh[k] && Math.min(x, y, z) <= Q.box[k + 3] + qs[k] - sh[k];
@@ -81,7 +89,8 @@ export function surfaces(A, B, s = [0, 0, 0]) {
     return false;
   };
   if (edges(A.v, a, B.v, b, ...s) || edges(B.v, b, A.v, a, ...back)) return 'cross';
-  const within = (P, T, x, y, z) => { // odd crossings on a skewed ray to outside T's box
+  const within = (P, T, x, y, z) => { // odd crossings on a skewed ray to outside T's box; an open tube or cup holds nothing
+    if (!(T.tri.closed ??= isClosed(T))) return false;
     const o = [P.v[0], P.v[1], P.v[2], T.box[3] + 1.137 - x, T.box[4] + 2.311 - y, T.box[5] + 0.773 - z];
     let n = 0;
     for (let i = 0; i < T.tri.length; i += 3) if (segmentCrosses(o, 0, 3, T.v, T.tri[i], T.tri[i + 1], T.tri[i + 2], x, y, z)) n++;
@@ -97,12 +106,10 @@ function makeTracker(names, objects, scene, opts) {
   const label = (m) => { const n = []; for (let o = m; o && o !== scene; o = o.parent) if (o.name) n.unshift(o.name); return n.slice(-2).join('/') || m.geometry.type; };
   const cache = new Map(), worst = new Map();
   const parts = (m) => { // world-space parts of a mesh, one per instance, rebuilt only when something moved
-    const pos = m.geometry.attributes.position, live = m.isSkinnedMesh || (m.morphTargetInfluences || []).some(Boolean);
-    const key = [...m.matrixWorld.elements, pos.version, m.isInstancedMesh ? m.instanceMatrix.version + ':' + m.count : 0].join();
-    const old = cache.get(m), M = m.isInstancedMesh ? new m.matrixWorld.constructor() : null, list = [];
-    if (old && !live && old.key === key) return old.list;
-    const tri = old ? old.tri : Array.from({ length: m.geometry.index ? m.geometry.index.count : pos.count }, (_, i) => 3 * (m.geometry.index ? m.geometry.index.getX(i) : i));
-    if (!old) tri.length -= tri.length % 3;
+    const { id, index, attributes: { position: pos } } = m.geometry, M = m.isInstancedMesh ? new m.matrixWorld.constructor() : null, list = [];
+    const key = [...m.matrixWorld.elements, id, pos.version, ...(m.morphTargetInfluences || []), M && m.instanceMatrix.version, M && m.count].join();
+    if (!m.isSkinnedMesh && cache.get(m)?.key === key) return cache.get(m).list;
+    const n3 = index ? index.count : pos.count, tri = cache.get(m.geometry) || Array.from({ length: n3 - n3 % 3 }, (_, i) => 3 * (index ? index.getX(i) : i));
     for (let n = 0; n < (M ? m.count : 1); n++) {
       if (M) { m.getMatrixAt(n, M); M.premultiply(m.matrixWorld); }
       const v = new Float64Array(pos.count * 3), box = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity];
@@ -113,7 +120,7 @@ function makeTracker(names, objects, scene, opts) {
       }
       if (box[0] <= box[3]) list.push({ v, tri, box, label: label(m) });
     }
-    cache.set(m, { key, tri, list });
+    cache.set(m.geometry, tri).set(m, { key, list });
     return list;
   };
   const boxGap = (a, b) => Math.hypot(...[0, 1, 2].map((k) => Math.max(0, a[k] - b[k + 3], b[k] - a[k + 3])));
@@ -145,9 +152,10 @@ function makeTracker(names, objects, scene, opts) {
     const mine = names.map(() => []), rest = new Map();
     scene.traverseVisible((o) => {
       if (!o.isMesh || !o.geometry || !o.geometry.attributes.position) return;
-      const i = owner(o), list = parts(o);
-      if (i >= 0) { mine[i].push(...list); return; }
-      for (const p of list) if (!opts.allow.some((x) => p.label.split('/').includes(x))) { if (!rest.has(p.label)) rest.set(p.label, []); rest.get(p.label).push(p); }
+      const i = owner(o), name = label(o);
+      if (i < 0 && opts.allow.some((x) => name.split('/').includes(x))) return;
+      if (o.isBatchedMesh) throw new Error(`${name} is a BatchedMesh, whose instances cannot be read here: use separate meshes${i < 0 ? `, or leave it out with --allow ${name.split('/').pop()}` : ''}`);
+      if (i >= 0) mine[i].push(...parts(o)); else rest.set(name, [...(rest.get(name) || []), ...parts(o)]);
     });
     const boxes = mine.map((ps) => ps.reduce((b, p) => b.map((x, k) => (k < 3 ? Math.min : Math.max)(x, p.box[k])), [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity]));
     const size = boxes.map((b) => Math.hypot(b[3] - b[0], b[4] - b[1], b[5] - b[2]));
@@ -227,7 +235,7 @@ export async function cmdClearance(a, print, pageOpts) {
   try {
     await ctx.settle({ wait: 0 });
     const setup = await ctx.page.eval(`(() => {
-      ${[nearestOnSimplex, hullDistance, segmentCrosses, surfaces, makeTracker].map(String).join('\n')}
+      ${[nearestOnSimplex, hullDistance, segmentCrosses, isClosed, surfaces, makeTracker].map(String).join('\n')}
       const { scene } = window.__tw.target();
       if (!scene) return { error: 'no three.js scene was rendered' };
       const objects = [${bodies.map((b) => evalWithTarget(b.js)).join(', ')}], names = ${JSON.stringify(names)};

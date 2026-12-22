@@ -1,4 +1,4 @@
-// tw clearance: boxes with known answers, the verdict rules, then a page with three planted faults and its mended twin.
+// tw clearance: boxes with known answers, the verdict rules, then a page with planted faults and its mended twin.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -40,6 +40,7 @@ test('surfaces: touching is free, crossing and swallowed are told apart, a shift
   assert.equal(surfaces(a, box([1.5, 0.3, 0.2], [1, 1, 1])), 'cross');
   assert.equal(surfaces(box([1.5, 0.3, 0.2], [1, 1, 1]), a, [0.6, 0, 0]), null);
   assert.equal(surfaces(a, box([0.1, 0, 0], [0.2, 0.2, 0.2])), 'inside');
+  assert.equal(surfaces({ ...a, tri: FACES.slice(0, 24) }, box([0.1, 0, 0], [0.2, 0.2, 0.2])), null); // an open tube holds nothing
 });
 
 test('summarise: gap and step limits, allowed pairs, rooms, a step too long for the sampling', () => {
@@ -52,23 +53,28 @@ test('summarise: gap and step limits, allowed pairs, rooms, a step too long for 
 });
 
 const run = (page, ...args) => spawnSync(process.execPath, [join(ROOT, 'scripts/tw.mjs'), 'clearance', page, '--size', '320x180', ...args], { encoding: 'utf8', timeout: 120000 });
+const pair = (r, a, b) => JSON.parse(r.stdout).pairs.find((p) => p.a === a && p.b === b);
 const BODIES = ['--body', 'frog', '--body', 'a=find("duck-a")', '--body', 'b=find("duck-b")', '--body', 'c=find("duck-c")', '--seconds', '4'];
 
-test('tw clearance finds the three planted faults, one in a pair nobody listed', { skip, timeout: 130000 }, () => {
+test('tw clearance finds the planted faults, two in pairs nobody listed', { skip, timeout: 130000 }, () => {
   const r = run(PAGE, ...BODIES, '--max-step', '1', '--json'), j = JSON.parse(r.stdout);
-  const pair = (a, b) => j.pairs.find((p) => p.a === a && p.b === b);
   assert.equal(r.status, 1);
-  assert.equal(j.fail.length, 3, j.fail.join('\n'));
-  assert.ok(Math.abs(pair('frog', 'hinge').depth - 0.15) < 0.005 && !pair('frog', 'hinge').listed);
-  assert.equal(pair('frog', 'hinge').frames, 5); // also while the hoop's filled hull is hit first
-  assert.ok(Math.abs(pair('a', 'b').depthAt - 2.5) < 0.05 && pair('a', 'b').depth > 0.33);
-  assert.ok(Math.abs(pair('a', 'c').gap - 0.3) < 1e-4);
+  assert.equal(j.fail.length, 4, j.fail.join('\n'));
+  assert.ok(Math.abs(pair(r, 'frog', 'hinge').depth - 0.15) < 0.005 && !pair(r, 'frog', 'hinge').listed);
+  assert.equal(pair(r, 'frog', 'hinge').frames, 5); // also while the hoop's filled hull is hit first
+  assert.ok(Math.abs(pair(r, 'c', 'gate').depth - 0.1) < 0.002); // a geometry swapped in mid-run
+  assert.ok(Math.abs(pair(r, 'a', 'b').depthAt - 2.5) < 0.05 && pair(r, 'a', 'b').depth > 0.33);
+  assert.ok(Math.abs(pair(r, 'a', 'c').gap - 0.3) < 1e-4);
   assert.ok(Math.abs(j.steps.frog.step - 2) < 0.01 && Math.abs(j.steps.frog.at - 3) < 0.05);
-  assert.equal(pair('frog', 'ground').depth, 0);
+  assert.equal(pair(r, 'frog', 'ground').depth, 0);
 });
 
 test('tw clearance passes the mended page, fails it on a wider --gap, and refuses bad flags', { skip, timeout: 130000 }, () => {
-  assert.equal(run(PAGE + '?clean', ...BODIES).status, 0);
+  const ok = run(PAGE + '?clean', ...BODIES, '--json');
+  assert.equal(ok.status, 0);
+  assert.ok(Math.abs(pair(ok, 'c', 'gate').gap - 0.3) < 1e-4); // read again once its morph is back at 0
+  assert.match(run(PAGE + '?batched', ...BODIES).stderr, /crowd is a BatchedMesh.*--allow crowd/);
+  assert.equal(run(PAGE + '?batched&clean', ...BODIES, '--allow', 'crowd').status, 0);
   assert.match(run(PAGE + '?clean', ...BODIES, '--gap', '0.35').stdout, /FAIL a and c come within 0\.300/);
   for (const [args, want] of [[['--body', 'nobody'], /no object for nobody; named objects: room, ground/], [['--body', 'frog', '--fps', '0'], /--fps takes/], [['--body', 'frog', '--gap', 'x'], /--gap takes/], [[], /usage/], [['--body', 'frog', '--body', 'frog'], /share a name/]]) {
     assert.match(run(PAGE, ...args).stderr, want);
