@@ -3,17 +3,18 @@ title: Procedural game audio (engine synth, impacts, shared reverb) testable in 
 slug: procedural-game-audio
 kind: recipe
 summary: Synthesise a car engine from rpm and load, pre-render seeded impact one-shots, send everything to one convolver, and keep the DSP in a plain class so tw audio can render and measure it in Node.
-tags: [audio, web-audio, audioworklet, engine, synth, impacts, reverb, convolver, procedural, sfx]
+tags: [audio, web-audio, audioworklet, engine, synth, impacts, reverb, convolver, echo, procedural, sfx]
 applies_to: ">=r152"
 status: current
 renderer: both
-last_verified: 2026-11-28
-sources: [https://github.com/mrdoob/Starter-Kit-Racing, https://developer.mozilla.org/en-US/docs/Web/API/AudioWorkletProcessor, https://developer.mozilla.org/en-US/docs/Web/API/ConvolverNode]
+last_verified: 2026-12-22
+sources: [https://github.com/mrdoob/Starter-Kit-Racing, https://developer.mozilla.org/en-US/docs/Web/API/AudioWorkletProcessor, https://developer.mozilla.org/en-US/docs/Web/API/ConvolverNode, https://www.theluckystrike.co.uk/writing/dj-trainer]
 related: [capture-stills-and-video, agent-tooling]
 template: html-importmap
 ---
 
 <!-- harvestwright: mrdoob-starter-kit-racing https://github.com/mrdoob/Starter-Kit-Racing tier - 2026-11-28 -->
+<!-- harvestwright: luckystrike-dj-trainer https://www.theluckystrike.co.uk/writing/dj-trainer tier - 2026-12-22 (Echo on the beat) -->
 
 # Procedural game audio (engine synth, impacts, shared reverb) testable in Node
 
@@ -70,12 +71,47 @@ node scripts/tw.mjs audio js/engine-core.js --export EngineCore --set rpm=1000,l
 node scripts/tw.mjs audio js/engine-core.js --export EngineCore --set rpm=3000,load=1 --wav listen.wav
 ```
 
+### Echo on the beat
+
+An echo is a delay fed back into itself, and Chrome and Edge add 128 samples (2.7 ms at 48 kHz) to every trip round such a loop. The first repeat is on time and each later one is 2.7 ms later than the last. Firefox adds nothing, so a fixed correction moves the fault to Firefox. Measure it once at start:
+
+```js
+// echo.js: repeats land every `seconds`, in any browser.
+// Extra samples this browser adds per trip round a feedback loop: 128 in Chrome and Edge, 0 in Firefox.
+export async function loopExtra(sampleRate) {
+  const ctx = new OfflineAudioContext(1, 4096, sampleRate);
+  const one = ctx.createBuffer(1, 1, sampleRate);
+  one.getChannelData(0)[0] = 1; // fill it before a node takes it: Firefox plays the contents from that moment
+  const click = new AudioBufferSourceNode(ctx, { buffer: one });
+  const delay = new DelayNode(ctx, { delayTime: 1024 / sampleRate }), back = new GainNode(ctx, { gain: 0.9 });
+  click.connect(delay).connect(back).connect(delay).connect(ctx.destination);
+  click.start();
+  const out = (await ctx.startRendering()).getChannelData(0), hits = [];
+  out.forEach((v, i) => { if (v > 0.45) hits.push(i); });
+  return hits[1] - hits[0] - 1024;
+}
+
+// Shorten the loop by `extra` samples and hold the input back by the same amount, or the first repeat is early.
+export function createEcho(ctx, { seconds, feedback = 0.5, extra }) {
+  const lag = extra / ctx.sampleRate;
+  if (seconds <= lag) throw new RangeError(`echo of ${seconds} s is shorter than the loop's own ${lag} s`);
+  const input = new DelayNode(ctx, { delayTime: lag });
+  const delay = new DelayNode(ctx, { delayTime: seconds - lag, maxDelayTime: Math.max(1, seconds) });
+  input.connect(delay).connect(new GainNode(ctx, { gain: feedback })).connect(delay);
+  return { input, output: delay }; // wet only: connect the dry source to the destination yourself
+}
+```
+
+`const extra = await loopExtra(ctx.sampleRate)`, then `createEcho(ctx, { seconds: 60 / bpm / 2, extra })` for eighth notes.
+
 ## Verify
 
 - `tw audio` prints rms, peak, zero crossings per second and CPU ms per second of audio for each `--set` (the second half of the render, so smoothing does not skew it; `--from 0` measures all). Expect rms to rise with load, zero crossings to rise with rpm, the fuel-cut row near half the full-load rms, and CPU well under real time (the kit's engine: 0.6 to 1.1% of real time in Node 24, 2026-11-28).
 - Exceptions in `process` or NaN samples (rms prints NaN) mean a filter state blew up; clamp feedback below 1.
+- Timing is a number too: play one click through the graph in an `OfflineAudioContext` and compare the sample index of each repeat with the beat you asked for. Make the test sound yourself (a click, a tone, a drum pattern at a known tempo), so the right answer is exact. `node --test tests/echo-recipe.test.mjs` does this for the echo; "sounds on the beat" passes at 2.7 ms late, the number does not.
 - In the page, `tw check` reports no errors after the worklet loads (`audioWorklet.addModule` needs a served page, which tw provides).
 
 ## Notes
 
 - 2026-11-28: method from mrdoob/Starter-Kit-Racing (MIT) EngineWorklet, ImpactSound and Audio, written fresh; the code above is a skeleton, not the kit's synth. `tw audio` on the kit's own EngineCore reproduced the evaluator's numbers exactly (1000 rpm load 0.2: rms 0.089, 1542 zc/s; 6000 rpm load 0: rms 0.176).
+- 2026-12-22: Echo on the beat added. The late repeats come from a write-up of a browser DJ trainer; the 128 samples were measured here in Chrome and Edge at 44.1 and 48 kHz, and Firefox measured 0. Safari was not tried. A loop shorter than the 128 samples cannot be corrected.
