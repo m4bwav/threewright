@@ -76,7 +76,7 @@ node scripts/tw.mjs audio js/engine-core.js --export EngineCore --set rpm=3000,l
 An echo is a delay fed back into itself, and Chrome and Edge add 128 samples (2.7 ms at 48 kHz) to every trip round such a loop. The first repeat is on time and each later one is 2.7 ms later than the last. Firefox adds nothing, so a fixed correction moves the fault to Firefox. Measure it once at start:
 
 ```js
-// echo.js: repeats land every `seconds`, in any browser.
+// echo.js: repeats land every `seconds` in Chrome, Edge and Firefox, for echoes of 128 samples or more.
 // Extra samples this browser adds per trip round a feedback loop: 128 in Chrome and Edge, 0 in Firefox.
 export async function loopExtra(sampleRate) {
   const ctx = new OfflineAudioContext(1, 4096, sampleRate);
@@ -93,10 +93,11 @@ export async function loopExtra(sampleRate) {
 
 // Shorten the loop by `extra` samples and hold the input back by the same amount, or the first repeat is early.
 export function createEcho(ctx, { seconds, feedback = 0.5, extra }) {
+  // A loop cannot be shorter than one render quantum (128 samples): Firefox stretches it to 128 without an error.
+  if (!(seconds * ctx.sampleRate > 128 - 1e-3)) throw new RangeError(`echo of ${seconds} s is under 128 samples at ${ctx.sampleRate} Hz`);
   const lag = extra / ctx.sampleRate;
-  if (seconds <= lag) throw new RangeError(`echo of ${seconds} s is shorter than the loop's own ${lag} s`);
   const input = new DelayNode(ctx, { delayTime: lag });
-  const delay = new DelayNode(ctx, { delayTime: seconds - lag, maxDelayTime: Math.max(1, seconds) });
+  const delay = new DelayNode(ctx, { delayTime: Math.max(0, seconds - lag), maxDelayTime: Math.max(1, seconds) });
   input.connect(delay).connect(new GainNode(ctx, { gain: feedback })).connect(delay);
   return { input, output: delay }; // wet only: connect the dry source to the destination yourself
 }
@@ -114,4 +115,4 @@ export function createEcho(ctx, { seconds, feedback = 0.5, extra }) {
 ## Notes
 
 - 2026-11-28: method from mrdoob/Starter-Kit-Racing (MIT) EngineWorklet, ImpactSound and Audio, written fresh; the code above is a skeleton, not the kit's synth. `tw audio` on the kit's own EngineCore reproduced the evaluator's numbers exactly (1000 rpm load 0.2: rms 0.089, 1542 zc/s; 6000 rpm load 0: rms 0.176).
-- 2026-12-22: Echo on the beat added. The late repeats come from a write-up of a browser DJ trainer; the 128 samples were measured here in Chrome and Edge at 44.1 and 48 kHz, and Firefox measured 0. Safari was not tried. A loop shorter than the 128 samples cannot be corrected.
+- 2026-12-22: Echo on the beat added. The late repeats come from a write-up of a browser DJ trainer; the 128 samples were measured here in Chrome and Edge at 44.1 and 48 kHz, and Firefox measured 0. Safari was not tried. A loop shorter than 128 samples cannot be corrected in any of them: Firefox measures 0 extra and still holds such a loop at 128, so the guard counts samples and does not use `extra`.

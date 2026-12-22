@@ -17,7 +17,7 @@ const skip = process.env.TW_SKIP_BROWSER ? 'TW_SKIP_BROWSER is set' : !findChrom
 const page = `<!doctype html><meta charset="utf-8"><title>echo</title><script type="module">
 import { loopExtra, createEcho } from './echo.js';
 async function repeats(sampleRate, samples, extra) {
-  const ctx = new OfflineAudioContext(1, samples * 6 + 256, sampleRate);
+  const ctx = new OfflineAudioContext(1, samples * 6 + 1024, sampleRate);
   const one = ctx.createBuffer(1, 1, sampleRate);
   one.getChannelData(0)[0] = 1;
   const click = new AudioBufferSourceNode(ctx, { buffer: one });
@@ -31,12 +31,15 @@ window.result = (async () => {
   const out = { extra: {}, fixed: {}, naive: {} };
   for (const rate of [44100, 48000]) {
     const extra = out.extra[rate] = await loopExtra(rate);
-    for (const samples of [600, 11025, 22500]) {
+    for (const samples of [128, 129, 600, 11025, 22500]) {
       out.fixed[rate + '/' + samples] = await repeats(rate, samples, extra);
       out.naive[rate + '/' + samples] = await repeats(rate, samples, 0);
     }
   }
-  try { createEcho(new OfflineAudioContext(1, 1, 48000), { seconds: 64 / 48000, extra: 128 }); } catch (e) { out.short = e.name; }
+  // Too short for any browser, whatever extra was measured (0 is what Firefox measures).
+  out.short = [[100, 0], [127, 0], [127, 128], [0, 0], [-1, 0], [NaN, 0]].map(([samples, extra]) => {
+    try { createEcho(new OfflineAudioContext(1, 1, 48000), { seconds: samples / 48000, extra }); return samples + ' accepted'; } catch (e) { return e.name; }
+  });
   return JSON.stringify(out);
 })();
 </script>`;
@@ -50,6 +53,6 @@ test('echo recipe: every repeat lands on its sample; without the measured correc
     const json = JSON.parse(r.stdout), m = JSON.parse(json.eval.value ?? json.eval);
     for (const [name, late] of Object.entries(m.fixed)) assert.deepEqual(late, [0, 0, 0, 0, 0], name);
     for (const [name, late] of Object.entries(m.naive)) assert.deepEqual(late, [0, 1, 2, 3, 4].map((k) => k * m.extra[name.split('/')[0]]), name);
-    assert.equal(m.short, 'RangeError');
+    assert.deepEqual(m.short, Array(6).fill('RangeError'));
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
