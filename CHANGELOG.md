@@ -2,6 +2,11 @@
 
 Plugin versions. Skill-level changes are in each `skills/*/CHANGELOG.md`; the session record is `ai-docs/log/`.
 
+## 1.46.0 · 2026-12-22
+
+- Recipe `procedural-game-audio` gains "Echo on the beat". Chrome and Edge add 128 samples to every trip round a Web Audio feedback loop, so each echo repeat after the first comes a little later than the one before; Firefox adds none. `loopExtra` measures what the browser adds, once at start, and `createEcho` corrects for it, so every repeat lands on time. An echo shorter than 128 samples throws a `RangeError`, because Chrome, Edge and Firefox all hold a shorter loop at 128. Not tried in Safari. New `tests/echo-recipe.test.mjs`. The drifting echo was described by Mark Jenkins in https://www.theluckystrike.co.uk/writing/dj-trainer.
+- Missing from the notes of 1.45.1, where it shipped: the new recipe `tap-ripple-image-transition`, which dissolves one image into another behind a noisy, glowing ripple from the point the user taps. The first and last frames are exactly the two images, the ripple reaches the farthest corner from any tap, and reduced motion gets a plain crossfade. It is for `WebGLRenderer`; `WebGPURenderer` needs a TSL port. threewright-shaders points to it. New `tests/tap-ripple-recipe.test.mjs`. Idea and starting values from https://github.com/m1ckc3s/ripple by m1ckc3s (MIT), written fresh.
+
 ## 1.45.1 · 2026-12-22
 
 - Fixed: `tw` could print its error and then never end. The browser stayed open when a page did not finish loading, when an option was wrong (`--color-scheme blue`), or when Chrome did not start. Now every way out closes it.
