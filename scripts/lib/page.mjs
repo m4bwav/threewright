@@ -80,12 +80,20 @@ export async function openPage(target, opts = {}) {
   const dpr = Number(opts.dpr || 1);
   const { url, server, base } = await resolveTarget(target, opts.root);
   let browser;
+  const close = async () => {
+    if (browser) await browser.close();
+    if (server) await server.close();
+  };
   try {
     browser = await launch({ width, height, gl: opts.gl || 'auto', webgpu: !!opts.webgpu, headless: !opts.headed });
+    return await loadPage({ browser, close, url, server, base, width, height, dpr }, opts);
   } catch (e) {
-    if (server) await server.close();
+    await close(); // an open browser or server would keep tw from ending after its error
     throw e;
   }
+}
+
+async function loadPage({ browser, close, url, server, base, width, height, dpr }, opts) {
   const page = await browser.newPage();
   const cdn = createCdnResolver({ mode: opts.cdn || process.env.TW_CDN || 'auto', roots: [base] });
   const logs = { console: [], exceptions: [], network: [], counts: {} };
@@ -172,10 +180,7 @@ export async function openPage(target, opts = {}) {
       else await page.eval('window.__tw.advance(16.667), true');
       await ctx.networkIdle(300, 5000);
     },
-    async close() {
-      await browser.close();
-      if (server) await server.close();
-    },
+    close,
   };
   return ctx;
 }

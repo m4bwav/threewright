@@ -2,6 +2,13 @@
 
 Plugin versions. Skill-level changes are in each `skills/*/CHANGELOG.md`; the session record is `ai-docs/log/`.
 
+## 1.45.1 · 2026-12-22
+
+- Fixed: `tw` could print its error and then never end. The browser stayed open when a page did not finish loading, when an option was wrong (`--color-scheme blue`), or when Chrome did not start. Now every way out closes it.
+- Fixed: no browser command had a time limit, so a Chrome that stopped answering held `tw` for good. Each command now ends with an error that names it: 120 s, or for an evaluation its own limit plus 120 s.
+- Every `tw` command that opens a page ends up to 3 s sooner. An old timer kept it waiting after the browser was gone.
+- Chrome gets 60 s to start instead of 20, because a busy computer needs longer.
+
 ## 1.45.0 · 2026-12-21
 
 three.js r188 (0.188.0, 2026-12-21) is the current release here; r187 is covered on the way.

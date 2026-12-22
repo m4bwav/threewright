@@ -110,7 +110,7 @@ export async function pageHasAudioHook(ctx) {
 }
 
 export async function renderPageAudio(ctx, { seconds, sampleRate = 48000 }) {
-  const b64 = await ctx.page.eval(`Promise.resolve(window.__tw.renderAudio(${seconds}, ${sampleRate}))`);
+  const b64 = await ctx.page.eval(`Promise.resolve(window.__tw.renderAudio(${seconds}, ${sampleRate}))`, { timeoutMs: 60000 + seconds * 5000 });
   if (typeof b64 !== 'string' || !b64.length) throw new Error('window.__tw.renderAudio must return a WAV file as a base64 string');
   const wav = Buffer.from(b64.slice(b64.indexOf(',') + 1), 'base64');
   if (wav.toString('ascii', 0, 4) !== 'RIFF' || wav.toString('ascii', 8, 12) !== 'WAVE') throw new Error('window.__tw.renderAudio did not return WAV bytes (no RIFF/WAVE header)');

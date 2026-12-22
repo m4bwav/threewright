@@ -6,8 +6,9 @@
 // or with TW_SKIP_BROWSER=1. Pinned CDN files are served from node_modules or npm.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
+import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -26,7 +27,7 @@ function tw(...args) {
   const r = spawnSync(process.execPath, [TW, ...args], { encoding: 'utf8', timeout: 240000 });
   let json = null;
   try { json = JSON.parse(r.stdout); } catch { /* text mode */ }
-  return { code: r.status, out: r.stdout, err: r.stderr, json };
+  return { code: r.status, out: r.stdout, err: r.error ? `tw ${args[0]} was cut off (${r.error.message}); it had said: ${r.stderr}` : r.stderr, json };
 }
 
 // Templates with a build step (package.json) are checked by their own tests.
@@ -63,6 +64,24 @@ for (const t of buildTemplates) {
     assert.ok(r.json.summary.scene && r.json.summary.scene.meshes > 0, 'a scene with meshes was observed');
   });
 }
+
+test('tw ends after its error: a page that never loads, an option that Chrome never sees', { skip, timeout: 120000 }, async () => {
+  const server = createServer((q, r) => { if (q.url === '/') r.setHeader('content-type', 'text/html').end('<!doctype html><img src="/never.png">'); });
+  await new Promise((r) => { server.listen(0, '127.0.0.1', r); });
+  const run = (...args) => new Promise((done) => {
+    const p = spawn(process.execPath, [TW, 'check', `http://127.0.0.1:${server.address().port}/`, ...args], { stdio: ['ignore', 'ignore', 'pipe'] });
+    let err = '';
+    p.stderr.on('data', (d) => { err += d; });
+    const cut = setTimeout(() => p.kill(), 50000);
+    p.on('exit', (code) => { clearTimeout(cut); done({ code, err }); });
+  });
+  try {
+    const [late, wrong] = await Promise.all([run('--timeout', '1000'), run('--color-scheme', 'blue')]);
+    assert.match(late.err, /timed out waiting for Page\.loadEventFired/);
+    assert.match(wrong.err, /--color-scheme takes light or dark/);
+    assert.deepEqual([late.code, wrong.code], [1, 1], 'both ended by themselves');
+  } finally { server.close(); server.closeAllConnections(); }
+});
 
 test('the black-mesh fixture is reported as rendering black', { skip, timeout: 300000 }, () => {
   const r = tw('check', join(ROOT, 'tests/fixtures/pages/black-mesh'), '--json', '--size', '480x270');
