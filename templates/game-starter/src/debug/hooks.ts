@@ -7,11 +7,14 @@
 //   g.pause(true); g.input.hold('right', 60); g.step(60);
 //   g.state().player.x;   g.hash();   g.events(0);
 //   ?manual&seed=7 then g.advance(2): no animation loop, so frames depend only on calls.
+//
+// A call that cannot be carried out (an unknown action, a missing or wrong number) throws and says what
+// is allowed. Keep it so when you add a hook: never return quietly for a name you do not know.
 
 import type * as THREE from 'three';
 import { STEP, type ActionFrame, type Game, type GameEvent } from '../sim/game.ts';
 import type { Vec3 } from '../sim/level.ts';
-import type { Action, Input } from '../input/actions.ts';
+import { toNumber, type Action, type Input } from '../input/actions.ts';
 
 export interface InputLog { version: 1; seed: number; frames: ActionFrame[] }
 
@@ -68,15 +71,16 @@ export function installHooks(app: App) {
     // Run n fixed ticks now, synchronously, then render once. Use it paused.
     step(n = 1) {
       need();
-      for (let i = 0; i < n; i++) app.tick();
-      app.render(1, n * STEP);
+      const ticks = toNumber(n, '__game.step');
+      for (let i = 0; i < ticks; i++) app.tick();
+      app.render(1, ticks * STEP);
       return app.game()!.tick;
     },
 
     // Advance simulated time by whole ticks (seconds / STEP, rounded), then render once.
     // With ?manual this is the only clock, so `advance(2)` then a screenshot is repeatable.
     advance(seconds: number) {
-      return hooks.step(Math.max(0, Math.round(seconds / STEP)));
+      return hooks.step(Math.max(0, Math.round(toNumber(seconds, '__game.advance') / STEP)));
     },
     get manual() { return app.manual; },
 
@@ -96,8 +100,9 @@ export function installHooks(app: App) {
       return log;
     },
     replay(log: InputLog) {
+      const seed = toNumber(log.seed, '__game.replay: log.seed');
       app.record(null);
-      app.restart(log.seed);
+      app.restart(seed);
       app.setPaused(true);
       for (const f of log.frames) app.tick(f);
       app.render(1, STEP, true);
@@ -105,15 +110,16 @@ export function installHooks(app: App) {
     },
 
     hash() { return need().hash(); },
-    events(sinceTick = 0): GameEvent[] { return need().eventsSince(sinceTick); },
-    restart(seed?: number) { app.restart(seed); return need().seed; },
+    events(sinceTick = 0): GameEvent[] { return need().eventsSince(toNumber(sinceTick, '__game.events')); },
+    restart(seed?: number) { app.restart(seed === undefined ? seed : toNumber(seed, '__game.restart: seed')); return need().seed; },
 
     // Move the player: 'spawn', a pickup index, or a point. Handy to reach a spot fast.
     goto(target: 'spawn' | number | Vec3) {
       const g = need();
       const p = target === 'spawn' ? g.level.spawn : typeof target === 'number' ? g.level.pickups[target] : target;
-      if (!p) throw new Error(`__game.goto: no target ${JSON.stringify(target)}`);
-      g.teleport({ x: p.x, y: p.y, z: p.z });
+      if (!p || typeof p !== 'object') throw new Error(`__game.goto: no target ${JSON.stringify(target)}; use 'spawn', a pickup index or { x, y, z }`);
+      const at = (axis: 'x' | 'y' | 'z') => toNumber(p[axis], `__game.goto: ${axis}`);
+      g.teleport({ x: at('x'), y: at('y'), z: at('z') });
       app.render(1, 0, true);
       return g.state().player;
     },
