@@ -54,8 +54,10 @@ test('a call that cannot be carried out throws and names what is allowed', () =>
     ["g.input.hold(['right'], 10)", /no action/],
     ["g.input.hold('right')", /ticks needs a number, got undefined/],
     ["g.input.hold('right', NaN)", /ticks needs a number, got NaN/],
-    ['g.input.set({ right: true })', /no field right; use moveX, moveY, jump/],
-    ["g.input.set('right')", /no field "right"/],
+    ['g.input.set({ right: true })', /no field "right"; use moveX, moveY, jump/],
+    ["g.input.set('right')", /needs an object with moveX, moveY, jump, got "right"/],
+    ["g.input.set({ jump: 'false' })", /jump needs true or false, got "false"/],
+    ["g.pause('off')", /__game.pause needs true or false/],
     ["g.input.set({ moveX: 'right' })", /moveX needs a number/],
     ["g.step('ten')", /__game.step needs a number/],
     ['g.step(Infinity)', /__game.step needs a number/],
@@ -64,6 +66,7 @@ test('a call that cannot be carried out throws and names what is allowed', () =>
     ["g.goto('pickup')", /no target "pickup"/],
     ["g.restart('abc')", /restart: seed needs a number/],
     ['g.replay({ frames: [] })', /log.seed needs a number/],
+    ['g.replay({ seed: 9, frames: [{ moveX: 1 }, { right: true }] })', /replay: frame 1: no field "right"/],
     ["g.events('all')", /__game.events needs a number/],
   ] as const) assert.throws(() => call(code), message, code);
 });

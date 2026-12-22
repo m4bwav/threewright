@@ -28,6 +28,22 @@ export function toNumber(value: unknown, what: string, allowInfinity = false): n
   if (Number.isNaN(n) || (!allowInfinity && !Number.isFinite(n))) throw new Error(`${what} needs a number, got ${show(value)}`);
   return n;
 }
+export function toFlag(value: unknown, what: string): boolean {
+  if (typeof value !== 'boolean' && value !== 0 && value !== 1) throw new Error(`${what} needs true or false, got ${show(value)}`);
+  return !!value;
+}
+// A whole frame from a partial one: missing fields are neutral, unknown fields are refused.
+export function toFrame(frame: Partial<ActionFrame>, what: string): ActionFrame {
+  const fields = Object.keys(NO_INPUT);
+  if (typeof frame !== 'object' || !frame || Array.isArray(frame)) throw new Error(`${what} needs an object with ${fields.join(', ')}, got ${show(frame)}`);
+  const wrong = Object.keys(frame).find((k) => !fields.includes(k));
+  if (wrong !== undefined) throw new Error(`${what}: no field "${wrong}"; use ${fields.join(', ')} (hold() takes action names)`);
+  return {
+    moveX: toNumber(frame.moveX ?? 0, `${what}: moveX`, true),
+    moveY: toNumber(frame.moveY ?? 0, `${what}: moveY`, true),
+    jump: toFlag(frame.jump ?? false, `${what}: jump`),
+  };
+}
 const show = (v: unknown) => (typeof v === 'number' ? String(v) : JSON.stringify(v) ?? String(v));
 
 export class Input {
@@ -56,14 +72,7 @@ export class Input {
 
   // Test hooks: a fixed frame used instead of the devices until clear().
   set(frame: Partial<ActionFrame>): void {
-    const fields = Object.keys(NO_INPUT);
-    const wrong = typeof frame === 'object' ? Object.keys(frame).find((k) => !fields.includes(k)) : show(frame);
-    if (wrong !== undefined) throw new Error(`input.set: no field ${wrong}; use ${fields.join(', ')} (hold() takes action names)`);
-    this.override = {
-      moveX: toNumber(frame.moveX ?? 0, 'input.set: moveX', true),
-      moveY: toNumber(frame.moveY ?? 0, 'input.set: moveY', true),
-      jump: frame.jump ?? false,
-    };
+    this.override = toFrame(frame, 'input.set');
   }
 
   // Test hooks: press an action for the next n ticks, on top of any other input.

@@ -8,13 +8,13 @@
 //   g.state().player.x;   g.hash();   g.events(0);
 //   ?manual&seed=7 then g.advance(2): no animation loop, so frames depend only on calls.
 //
-// A call that cannot be carried out (an unknown action, a missing or wrong number) throws and says what
+// A call that cannot be carried out (an unknown action, a missing or wrong value) throws and says what
 // is allowed. Keep it so when you add a hook: never return quietly for a name you do not know.
 
 import type * as THREE from 'three';
 import { STEP, type ActionFrame, type Game, type GameEvent } from '../sim/game.ts';
 import type { Vec3 } from '../sim/level.ts';
-import { toNumber, type Action, type Input } from '../input/actions.ts';
+import { toFlag, toFrame, toNumber, type Action, type Input } from '../input/actions.ts';
 
 export interface InputLog { version: 1; seed: number; frames: ActionFrame[] }
 
@@ -66,7 +66,7 @@ export function installHooks(app: App) {
       };
     },
 
-    pause(on = true) { app.setPaused(on); return app.paused(); },
+    pause(on = true) { app.setPaused(toFlag(on, '__game.pause')); return app.paused(); },
 
     // Run n fixed ticks now, synchronously, then render once. Use it paused.
     step(n = 1) {
@@ -101,10 +101,11 @@ export function installHooks(app: App) {
     },
     replay(log: InputLog) {
       const seed = toNumber(log.seed, '__game.replay: log.seed');
+      const frames = log.frames.map((f, i) => toFrame(f, `__game.replay: frame ${i}`));
       app.record(null);
       app.restart(seed);
       app.setPaused(true);
-      for (const f of log.frames) app.tick(f);
+      for (const f of frames) app.tick(f);
       app.render(1, STEP, true);
       return need().hash();
     },
