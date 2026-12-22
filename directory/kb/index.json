@@ -3044,6 +3044,37 @@
    "bytes": 10958
   },
   {
+   "slug": "tap-ripple-image-transition",
+   "kind": "recipe",
+   "path": "recipes/tap-ripple-image-transition.md",
+   "title": "Tap ripple image transition",
+   "summary": "Dissolve one image into another behind a noisy, glowing ripple that starts where the user taps; both end frames are exact, and reduced motion gets a plain crossfade.",
+   "tags": [
+    "transition",
+    "image",
+    "ripple",
+    "dissolve",
+    "noise",
+    "chromatic",
+    "glow",
+    "fullscreen",
+    "shader",
+    "gallery"
+   ],
+   "applies_to": ">=r152",
+   "status": "current",
+   "renderer": "webgl",
+   "last_verified": "2026-12-22",
+   "template": "html-importmap",
+   "sections": [
+    "Goal",
+    "Code",
+    "Verify",
+    "Notes"
+   ],
+   "bytes": 10520
+  },
+  {
    "slug": "tsl-custom-material",
    "kind": "recipe",
    "path": "recipes/tsl-custom-material.md",

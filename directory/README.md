@@ -132,4 +132,4 @@ tests/        node --test suites
 ai-docs/      handoff, log, research notes, authoring brief
 ```
 
-Agent rules: [AGENTS.md](AGENTS.md). History: [CHANGELOG.md](CHANGELOG.md). License: MIT.
+Agent rules: [AGENTS.md](https://github.com/m4bwav/threewright/blob/main/AGENTS.md). History: [CHANGELOG.md](https://github.com/m4bwav/threewright/blob/main/CHANGELOG.md). License: MIT.

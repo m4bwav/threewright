@@ -67,4 +67,4 @@ Optional sections may sit between them: `## Legacy` (what older releases did, wi
 
 ## Adding an entry
 
-Copy an entry of the same kind as the starting point, keep the section order, fill every section (no TODO), cite sources, then run `node scripts/tw.mjs kb validate` and `node scripts/tw.mjs kb index`. The authoring standard is [../ai-docs/notes/kb-authoring-brief.md](../ai-docs/notes/kb-authoring-brief.md).
+Copy an entry of the same kind as the starting point, keep the section order, fill every section (no TODO), cite sources, then run `node scripts/tw.mjs kb validate` and `node scripts/tw.mjs kb index`. The authoring standard is [../ai-docs/notes/kb-authoring-brief.md](https://github.com/m4bwav/threewright/blob/main/ai-docs/notes/kb-authoring-brief.md).
