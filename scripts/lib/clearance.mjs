@@ -2,9 +2,8 @@
 // harvestwright: luckystrike-duck-down https://www.theluckystrike.co.uk/writing/duck-down blog - 2026-12-22
 // Idea from Mark Jenkins's write-up: clearance minima over a whole loop, and the fault its checks missed (a frog
 // sinking into the block under a springboard, a pair nobody had measured). Written fresh; no code was published.
-// Per frame and pair: bounding boxes, then the distance between the convex hulls of the parts (GJK: a hollow shape
-// reads as filled, so the gap is a lower bound), then, only where hulls overlap, the triangles. Depth of an
-// overlap = the shortest move along a world axis that frees the body. Measured at the sampled frames only.
+// Gap = between the convex hulls of the parts (GJK; a hollow shape reads as filled, so it is a lower bound). Where
+// hulls overlap, the triangles decide; depth = the shortest move along a world axis that frees the body.
 
 import { evalWithTarget, digestLogs, openPage } from './page.mjs';
 import { parseActions } from './actions.mjs';
@@ -38,12 +37,11 @@ export function hullDistance(A, B) {
   let v = [A[0] - B[0], A[1] - B[1], A[2] - B[2]], W = [];
   for (let n = 0; n < 40; n++) {
     const vv = v[0] * v[0] + v[1] * v[1] + v[2] * v[2];
-    if (vv < 1e-14) return 0;
     const i = far(A, -v[0], -v[1], -v[2]), j = far(B, v[0], v[1], v[2]);
     const w = [A[i] - B[j], A[i + 1] - B[j + 1], A[i + 2] - B[j + 2]];
     if (vv - (v[0] * w[0] + v[1] * w[1] + v[2] * w[2]) <= 1e-7 * vv || W.some((q) => q[0] === w[0] && q[1] === w[1] && q[2] === w[2])) return Math.sqrt(vv);
     const s = nearestOnSimplex([...W, w]);
-    if (!s || s.keep.length === 4) return 0;
+    if (!s || s.keep.length === 4 || s.d < 1e-14) return 0;
     v = s.p; W = s.keep;
   }
   return Math.hypot(...v);
@@ -99,7 +97,7 @@ export function surfaces(A, B, s = [0, 0, 0]) {
   return within(A, B, ...s) || within(B, A, ...back) ? 'inside' : null;
 }
 
-/** In the page: reads the scene once per call and returns { bodies, pairs, rest } for this frame. */
+/** In the page: reads the scene once per call and returns { bodies, pairs, others } for this frame. */
 function makeTracker(names, objects, scene, opts) {
   const tmp = new scene.position.constructor(), DIRS = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
   const owner = (o) => { for (; o; o = o.parent) { const i = objects.indexOf(o); if (i >= 0) return i; } return -1; };
@@ -123,7 +121,6 @@ function makeTracker(names, objects, scene, opts) {
     cache.set(m.geometry, tri).set(m, { key, list });
     return list;
   };
-  const boxGap = (a, b) => Math.hypot(...[0, 1, 2].map((k) => Math.max(0, a[k] - b[k + 3], b[k] - a[k + 3])));
   // Depth of an overlap, looked for only when it can beat the worst so far (every shift by that much still overlaps).
   const depthOf = (id, A, B, tol) => {
     const free = (r) => DIRS.some((d) => !surfaces(A, B, d.map((x) => x * r)));
@@ -138,7 +135,7 @@ function makeTracker(names, objects, scene, opts) {
   const compare = (id, As, Bs, tol, cap) => {
     const r = { gap: Infinity, depth: 0, inside: false };
     for (const A of As) for (const B of Bs) {
-      const far = boxGap(A.box, B.box);
+      const far = Math.hypot(...[0, 1, 2].map((k) => Math.max(0, A.box[k] - B.box[k + 3], B.box[k] - A.box[k + 3])));
       if (far > r.gap || far >= cap) continue; // a gap of 0 skips nothing: the next part may cross for real
       const g = hullDistance(A.v, B.v);
       r.gap = Math.min(r.gap, g);
@@ -160,10 +157,10 @@ function makeTracker(names, objects, scene, opts) {
     const boxes = mine.map((ps) => ps.reduce((b, p) => b.map((x, k) => (k < 3 ? Math.min : Math.max)(x, p.box[k])), [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity]));
     const size = boxes.map((b) => Math.hypot(b[3] - b[0], b[4] - b[1], b[5] - b[2]));
     const tol = (...i) => opts.depth ?? 0.02 * Math.min(...i.map((k) => size[k]));
-    const out = { bodies: Object.fromEntries(boxes.map((b, i) => [names[i], mine[i].length ? { c: [0, 1, 2].map((k) => (b[k] + b[k + 3]) / 2), size: size[i] } : null])), pairs: [], rest: [], others: [...rest.values()].reduce((n, l) => n + l.length, 0) };
+    const out = { bodies: Object.fromEntries(boxes.map((b, i) => [names[i], mine[i].length ? { c: [0, 1, 2].map((k) => (b[k] + b[k + 3]) / 2), size: size[i] } : null])), pairs: [], others: [...rest.values()].reduce((n, l) => n + l.length, 0) };
     for (let i = 0; i < names.length; i++) {
-      for (let j = i + 1; j < names.length; j++) if (mine[i].length && mine[j].length) out.pairs.push({ a: names[i], b: names[j], ...compare(`${i}+${j}`, mine[i], mine[j], tol(i, j), Infinity) });
-      for (const [name, ps] of rest) { const c = compare(`${i}:`, mine[i], ps, tol(i), size[i]); if (c.gap < Infinity) out.rest.push({ a: names[i], b: name, ...c }); }
+      for (let j = i + 1; j < names.length; j++) if (mine[i].length && mine[j].length) out.pairs.push({ a: names[i], b: names[j], listed: true, ...compare(`${i}+${j}`, mine[i], mine[j], tol(i, j), Infinity) });
+      for (const [name, ps] of rest) { const c = compare(`${i}:`, mine[i], ps, tol(i), size[i]); if (c.gap < Infinity) out.pairs.push({ a: names[i], b: name, listed: false, ...c }); }
     }
     return out;
   };
@@ -171,21 +168,14 @@ function makeTracker(names, objects, scene, opts) {
 
 /** Per-frame readings to minima, overlaps, steps and a verdict. */
 export function summarise(frames, { fps, gap = 0, maxStep = Infinity, allow = [] }) {
-  const at = (i) => Math.round(((i + 1) / fps) * 100) / 100, pairs = new Map(), steps = new Map(), fail = [], notes = [], held = [];
+  const at = (i) => Math.round(((i + 1) / fps) * 100) / 100, pairs = new Map(), steps = {}, fail = [], notes = [], held = [];
   frames.forEach((f, i) => {
-    for (const [list, listed] of [[f.pairs, true], [f.rest, false]]) for (const p of list) {
-      const id = `${p.a}+${p.b}`, r = pairs.get(id) || { a: p.a, b: p.b, listed, gap: Infinity, gapAt: 0, depth: 0, depthAt: 0, where: null, frames: 0, from: null, inside: 0 };
+    for (const p of f.pairs) {
+      const id = `${p.a}+${p.b}`, r = pairs.get(id) || { ...p, gap: Infinity, gapAt: 0, depth: 0, depthAt: 0, frames: 0, inside: 0 };
       pairs.set(id, r);
       if (p.gap < r.gap) { r.gap = p.gap; r.gapAt = at(i); }
       if (p.depth > 0) { r.frames++; r.from ??= at(i); if (p.inside) r.inside++; }
       if (p.depth > r.depth) { r.depth = p.depth; r.depthAt = at(i); r.where = f.bodies[p.a].c.map((x) => Math.round(x * 100) / 100); }
-    }
-    for (const [k, b] of Object.entries(f.bodies)) {
-      const was = i && frames[i - 1].bodies[k], s = steps.get(k) || { step: 0, at: 0, size: Infinity };
-      if (b) s.size = Math.min(s.size, b.size);
-      const d = b && was ? Math.hypot(...b.c.map((x, j) => x - was.c[j])) : 0;
-      if (d > s.step) { s.step = d; s.at = at(i); }
-      steps.set(k, s);
     }
   });
   const rows = [...pairs.values()].map((r) => {
@@ -196,11 +186,13 @@ export function summarise(frames, { fps, gap = 0, maxStep = Infinity, allow = []
     return { ...r, allowed, holds };
   });
   if (held.length) notes.push(`one inside the other in every frame, read as a room and not judged: ${held.join(', ')}`);
-  for (const [k, s] of steps) {
+  for (const k of Object.keys(frames[0].bodies)) {
+    const track = frames.map((f) => f.bodies[k]), moved = track.map((b, i) => (b && track[i - 1] ? Math.hypot(...b.c.map((x, j) => x - track[i - 1].c[j])) : 0));
+    const step = Math.max(...moved), s = steps[k] = { step, at: step && at(moved.indexOf(step)), size: Math.min(...track.map((b) => b?.size ?? Infinity)) };
     if (s.step > maxStep) fail.push(`${k} jumps ${s.step.toPrecision(3)} in one frame at ${s.at} s (--max-step ${maxStep})`);
     else if (s.step > s.size / 2) notes.push(`${k} moves ${s.step.toPrecision(3)} in one frame at ${s.at} s, over half its size: raise --fps, a pass between samples would not show`);
   }
-  return { pairs: rows, steps: Object.fromEntries(steps), notes, fail, ok: !fail.length };
+  return { pairs: rows, steps, notes, fail, ok: !fail.length };
 }
 
 export function formatClearance(r) {
@@ -216,21 +208,18 @@ export function formatClearance(r) {
   ].join('\n');
 }
 
-const number = (a, key, flag, fallback, min) => {
-  const v = a[key] === undefined ? fallback : a[key] === true ? NaN : Number(a[key]);
-  if (v !== undefined && !(v >= min && v < Infinity)) throw new Error(`${flag} takes a number of at least ${min}`);
-  return v;
-};
-
 export async function cmdClearance(a, print, pageOpts) {
   if (!a._[1] || !a.body) throw new Error('usage: tw clearance <page> --body frog [--body duck="<js>"] [--seconds 5] [--fps 30] [--gap 0] [--depth D] [--max-step S] [--allow frog+ground,water] [--actions "..."] [--json]');
   const bodies = [].concat(a.body).map((s) => { const m = String(s).match(/^([\w-]+)=(.+)$/s); return m ? { name: m[1], js: m[2] } : { name: String(s), js: `find(${JSON.stringify(String(s))})` }; });
   const names = bodies.map((b) => b.name);
   if (new Set(names).size < names.length) throw new Error('two --body flags share a name');
   const allow = [].concat(a.allow || []).flatMap((s) => String(s).split(',')).map((s) => s.trim()).filter(Boolean);
-  const fps = number(a, 'fps', '--fps', 30, 1), seconds = number(a, 'seconds', '--seconds', 5, 0.1);
-  const opts = { gap: number(a, 'gap', '--gap', 0, 0), maxStep: number(a, 'maxStep', '--max-step', undefined, 0), depth: number(a, 'depth', '--depth', undefined, 1e-9) };
-  const total = Math.max(2, Math.round(seconds * fps)), events = timeline(parseActions(a.actions || ''));
+  const opts = { fps: 30, seconds: 5, gap: 0 };
+  for (const [key, flag, min] of [['fps', '--fps', 1], ['seconds', '--seconds', 0.1], ['gap', '--gap', 0], ['maxStep', '--max-step', 0], ['depth', '--depth', 1e-9]]) if (a[key] !== undefined) {
+    opts[key] = a[key] === true ? NaN : Number(a[key]);
+    if (!(opts[key] >= min && opts[key] < Infinity)) throw new Error(`${flag} takes a number of at least ${min}`);
+  }
+  const { fps, seconds } = opts, total = Math.max(2, Math.round(seconds * fps)), events = timeline(parseActions(a.actions || ''));
   const ctx = await openPage(a._[1], { ...pageOpts(a), clock: true });
   try {
     await ctx.settle({ wait: 0 });
@@ -252,7 +241,7 @@ export async function cmdClearance(a, print, pageOpts) {
     }
     const empty = names.filter((n) => frames.every((f) => !f.bodies[n]));
     if (empty.length) throw new Error(`no visible mesh in ${empty.join(', ')} in any frame`);
-    const logs = digestLogs(ctx.logs), r = { url: ctx.url, names, frames: total, fps, driver, others: Math.max(...frames.map((f) => f.others)), problems: [...logs.exceptions, ...logs.errors].map((s) => s.split('\n')[0]), ...summarise(frames, { fps, allow, ...opts }) };
+    const logs = digestLogs(ctx.logs), r = { url: ctx.url, names, frames: total, fps, driver, others: Math.max(...frames.map((f) => f.others)), problems: [...logs.exceptions, ...logs.errors].map((s) => s.split('\n')[0]), ...summarise(frames, { allow, ...opts }) };
     print(r, a.json, formatClearance);
     if (!r.ok) process.exitCode = 1;
   } finally {

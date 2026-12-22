@@ -44,7 +44,7 @@ test('surfaces: touching is free, crossing and swallowed are told apart, a shift
 });
 
 test('summarise: gap and step limits, allowed pairs, rooms, a step too long for the sampling', () => {
-  const body = (x) => ({ c: [x, 0, 0], size: 1 }), frames = [0, 1, 2].map((i) => ({ bodies: { a: body(i * 0.6), b: body(9) }, pairs: [{ a: 'a', b: 'b', gap: 3 - i, depth: 0 }], rest: [{ a: 'a', b: 'room', gap: 0, depth: 5, inside: true }, { a: 'a', b: 'block', gap: 0, depth: i === 1 ? 0.2 : 0 }] }));
+  const body = (x) => ({ c: [x, 0, 0], size: 1 }), frames = [0, 1, 2].map((i) => ({ bodies: { a: body(i * 0.6), b: body(9) }, pairs: [{ a: 'a', b: 'b', listed: true, gap: 3 - i, depth: 0 }, { a: 'a', b: 'room', gap: 0, depth: 5, inside: true }, { a: 'a', b: 'block', gap: 0, depth: i === 1 ? 0.2 : 0 }] }));
   const r = summarise(frames, { fps: 10, gap: 1.5, maxStep: 0.5 });
   assert.equal(r.fail.length, 3);
   assert.match(r.fail.join(), /a and b come within 1.*a overlaps block by 0.200 at 0.2 s \(not a listed pair\).*a jumps 0.600/);
@@ -76,7 +76,5 @@ test('tw clearance passes the mended page, fails it on a wider --gap, and refuse
   assert.match(run(PAGE + '?batched', ...BODIES).stderr, /crowd is a BatchedMesh.*--allow crowd/);
   assert.equal(run(PAGE + '?batched&clean', ...BODIES, '--allow', 'crowd').status, 0);
   assert.match(run(PAGE + '?clean', ...BODIES, '--gap', '0.35').stdout, /FAIL a and c come within 0\.300/);
-  for (const [args, want] of [[['--body', 'nobody'], /no object for nobody; named objects: room, ground/], [['--body', 'frog', '--fps', '0'], /--fps takes/], [['--body', 'frog', '--gap', 'x'], /--gap takes/], [[], /usage/], [['--body', 'frog', '--body', 'frog'], /share a name/]]) {
-    assert.match(run(PAGE, ...args).stderr, want);
-  }
+  for (const [args, want] of [[['--body', 'nobody'], /no object for nobody; named objects: room, ground/], [['--body', 'frog', '--fps', '0'], /--fps takes/], [['--body', 'frog', '--gap', 'x'], /--gap takes/], [[], /usage/], [['--body', 'frog', '--body', 'frog'], /share a name/]]) assert.match(run(PAGE, ...args).stderr, want);
 });

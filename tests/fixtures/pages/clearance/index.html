@@ -1,9 +1,6 @@
 <!doctype html>
-<html lang="en">
-<head><meta charset="utf-8"><title>fixture: tw clearance</title>
+<html lang="en"><meta charset="utf-8"><title>fixture: tw clearance</title>
   <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js" } }</script>
-</head>
-<body>
   <script type="module">
     // Known events, timed by performance.now (tw's virtual clock). ?clean mends every fault.
     //   1.0-1.5 s  the frog (a 0.4 box) hops over the hinge block (an instance), too low: 0.15 deep at 1.25 s
@@ -14,16 +11,13 @@
     import * as THREE from 'three';
     const clean = location.search.includes('clean');
     const renderer = new THREE.WebGLRenderer();
-    renderer.setSize(innerWidth, innerHeight);
     document.body.append(renderer.domElement);
-    const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.1, 50);
+    const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(50, 2, 0.1, 50);
     camera.position.set(0, 0.4, 8);
     const paint = (color, side = THREE.FrontSide) => new THREE.MeshBasicMaterial({ color, side });
     const add = (name, geometry, material, x, y, z, m = new THREE.Mesh(geometry, material)) => {
-      m.name = name;
-      m.position.set(x, y, z);
-      scene.add(m);
-      return m;
+      Object.assign(m, { name }).position.set(x, y, z);
+      return scene.add(m) && m;
     };
     const box = (s) => new THREE.BoxGeometry(s, s, s);
     add('room', box(20), paint(0x334455, THREE.BackSide), 0, 0, 0);
@@ -37,10 +31,9 @@
     const wide = new THREE.BoxGeometry(1.2, 0.4, 0.4), narrow = box(0.4), shift = narrow.attributes.position.clone();
     narrow.morphAttributes.position = [shift.applyMatrix4(new THREE.Matrix4().setPosition(1, 0, 0))];
     const gate = add('gate', narrow, paint(0x999999), 0.7, 0.5, 2.7);
-    if (location.search.includes('batched')) {
-      const crowd = add('crowd', null, null, 0, 5, 0, new THREE.BatchedMesh(1, 24, 36, paint(0xffffff)));
-      crowd.addInstance(crowd.addGeometry(box(0.4)));
-    }
+    const crowd = new THREE.BatchedMesh(1, 24, 36, paint(0xffffff));
+    crowd.addInstance(crowd.addGeometry(box(0.4)));
+    if (location.search.includes('batched')) add('crowd', null, null, 0, 5, 0, crowd);
     renderer.setAnimationLoop(() => {
       const t = performance.now() / 1000, h = Math.min(1, Math.max(0, (t - 1) / 0.5));
       frog.position.set(-1 + 2 * h, 0.2 + (clean ? 0.8 : 0.25) * (1 - (2 * h - 1) ** 8), !clean && t >= 3 ? -2 : 0);
@@ -52,5 +45,3 @@
       renderer.render(scene, camera);
     });
   </script>
-</body>
-</html>

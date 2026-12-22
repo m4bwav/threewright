@@ -69,9 +69,8 @@ Verify a page (file, folder with index.html, or URL); text first, images on requ
                         --player (FAIL over 2% or a run over 1 s), --probe "<css>" class spans;
                         --subject-depth D for px, --out dir writes feel.json with every frame
   clearance <page> --body frog --body duck="<js>" [--seconds 5] [--fps 30] [--gap 0.1] [--allow frog+ground,water]
-                        do moving things pass through each other? every pair of bodies, and every body against every
-                        other mesh, per frame; FAIL on an overlap deeper than --depth (2% of the body), a gap under
-                        --gap or a step over --max-step; --allow a pair that may touch or a mesh to leave out
+                        do moving things overlap? each pair of bodies, and each body against every other mesh; FAIL on
+                        an overlap over --depth (2% of the body), a gap under --gap, a step over --max-step
   shot <page> --out f.png [--canvas] [--alpha]   one screenshot; prints its token cost (.jpg or .webp
                         write that format, --quality 82, e.g. for a poster image); --metrics adds
                         advisory look numbers: colour entropy, dominant colour share, edge density, contrast
