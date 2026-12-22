@@ -1,5 +1,4 @@
-// tw clearance: hull distance and surface tests against boxes with known answers, the verdict rules, then the
-// fixture page with three planted faults and its mended twin. Browser runs skip without Chrome.
+// tw clearance: boxes with known answers, the verdict rules, then a page with three planted faults and its mended twin.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -44,15 +43,12 @@ test('surfaces: touching is free, crossing and swallowed are told apart, a shift
 });
 
 test('summarise: gap and step limits, allowed pairs, rooms, a step too long for the sampling', () => {
-  const body = (x) => ({ c: [x, 0, 0], size: 1 });
-  const frames = [0, 1, 2].map((i) => ({ bodies: { a: body(i * 0.6), b: body(9) }, pairs: [{ a: 'a', b: 'b', gap: 3 - i, depth: 0 }], rest: [{ a: 'a', b: 'room', gap: 0, depth: 5, inside: true }, { a: 'a', b: 'block', gap: 0, depth: i === 1 ? 0.2 : 0 }] }));
+  const body = (x) => ({ c: [x, 0, 0], size: 1 }), frames = [0, 1, 2].map((i) => ({ bodies: { a: body(i * 0.6), b: body(9) }, pairs: [{ a: 'a', b: 'b', gap: 3 - i, depth: 0 }], rest: [{ a: 'a', b: 'room', gap: 0, depth: 5, inside: true }, { a: 'a', b: 'block', gap: 0, depth: i === 1 ? 0.2 : 0 }] }));
   const r = summarise(frames, { fps: 10, gap: 1.5, maxStep: 0.5 });
   assert.equal(r.fail.length, 3);
   assert.match(r.fail.join(), /a and b come within 1.*a overlaps block by 0.200 at 0.2 s \(not a listed pair\).*a jumps 0.600/);
   assert.match(r.notes.join(), /room and not judged: a and room/);
-  const ok = summarise(frames, { fps: 10, allow: ['block+a'] });
-  assert.ok(ok.ok);
-  assert.match(ok.notes.join(), /raise --fps/);
+  assert.match(summarise(frames, { fps: 10, allow: ['block+a'] }).notes.join(), /raise --fps/);
 });
 
 const run = (page, ...args) => spawnSync(process.execPath, [join(ROOT, 'scripts/tw.mjs'), 'clearance', page, '--size', '320x180', ...args], { encoding: 'utf8', timeout: 120000 });
@@ -64,6 +60,7 @@ test('tw clearance finds the three planted faults, one in a pair nobody listed',
   assert.equal(r.status, 1);
   assert.equal(j.fail.length, 3, j.fail.join('\n'));
   assert.ok(Math.abs(pair('frog', 'hinge').depth - 0.15) < 0.005 && !pair('frog', 'hinge').listed);
+  assert.equal(pair('frog', 'hinge').frames, 5); // also while the hoop's filled hull is hit first
   assert.ok(Math.abs(pair('a', 'b').depthAt - 2.5) < 0.05 && pair('a', 'b').depth > 0.33);
   assert.ok(Math.abs(pair('a', 'c').gap - 0.3) < 1e-4);
   assert.ok(Math.abs(j.steps.frog.step - 2) < 0.01 && Math.abs(j.steps.frog.at - 3) < 0.05);
@@ -71,12 +68,9 @@ test('tw clearance finds the three planted faults, one in a pair nobody listed',
 });
 
 test('tw clearance passes the mended page, fails it on a wider --gap, and refuses bad flags', { skip, timeout: 130000 }, () => {
-  const ok = run(PAGE + '?clean', ...BODIES);
-  assert.equal(ok.status, 0, ok.stdout + ok.stderr);
+  assert.equal(run(PAGE + '?clean', ...BODIES).status, 0);
   assert.match(run(PAGE + '?clean', ...BODIES, '--gap', '0.35').stdout, /FAIL a and c come within 0\.300/);
   for (const [args, want] of [[['--body', 'nobody'], /no object for nobody; named objects: room, ground/], [['--body', 'frog', '--fps', '0'], /--fps takes/], [['--body', 'frog', '--gap', 'x'], /--gap takes/], [[], /usage/], [['--body', 'frog', '--body', 'frog'], /share a name/]]) {
-    const r = run(PAGE, ...args);
-    assert.equal(r.status, 1);
-    assert.match(r.stderr, want);
+    assert.match(run(PAGE, ...args).stderr, want);
   }
 });

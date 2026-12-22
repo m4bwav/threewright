@@ -1,5 +1,4 @@
-// tw clearance: do things in a moving three.js scene pass through each other? Measures every pair of named bodies,
-// and every body against every other mesh, so a pair nobody listed cannot hide.
+// tw clearance: do moving things pass through each other? Every pair of bodies, and every body against every other mesh.
 // harvestwright: luckystrike-duck-down https://www.theluckystrike.co.uk/writing/duck-down blog - 2026-12-22
 // Idea from Mark Jenkins's write-up: clearance minima over a whole loop, and the fault its checks missed (a frog
 // sinking into the block under a springboard, a pair nobody had measured). Written fresh; no code was published.
@@ -22,15 +21,12 @@ export function nearestOnSimplex(W) {
     const S = W.filter((_, i) => mask >> i & 1), n = S.length - 1, o = S[0];
     const E = S.slice(1).map((s) => [s[0] - o[0], s[1] - o[1], s[2] - o[2]]);
     const M = E.map((e) => [...E.map((f) => dot(e, f)), -dot(e, o)]);
-    let ok = true;
-    for (let c = 0; c < n && ok; c++) { // Gauss-Jordan with pivoting on the Gram matrix
+    for (let c = 0; c < n; c++) { // Gauss-Jordan with pivoting on the Gram matrix; a flat simplex gives NaN weights
       let r = c;
       for (let k = c + 1; k < n; k++) if (Math.abs(M[k][c]) > Math.abs(M[r][c])) r = k;
-      if (Math.abs(M[r][c]) < 1e-18) { ok = false; break; }
       [M[c], M[r]] = [M[r], M[c]];
       for (let k = 0; k < n; k++) if (k !== c) { const f = M[k][c] / M[c][c]; for (let j = c; j <= n; j++) M[k][j] -= f * M[c][j]; }
     }
-    if (!ok) continue;
     const l = E.map((_, i) => M[i][n] / M[i][i]);
     if (!l.every((v) => v >= 0) || l.reduce((s, v) => s + v, 0) > 1) continue;
     const p = [0, 1, 2].map((k) => o[k] + E.reduce((s, e, i) => s + l[i] * e[k], 0)), d = dot(p, p);
@@ -72,30 +68,26 @@ export function segmentCrosses(P, p, q, T, a, b, c, sx, sy, sz) {
 /** Surfaces of part A, moved by s, against part B: 'cross', 'inside' (one wholly in the other) or null. */
 export function surfaces(A, B, s = [0, 0, 0]) {
   const near = (P, sh, Q, qs) => { // triangles of P that reach Q's box
-    const out = [];
+    const out = [], hit = (k, x, y, z) => Math.max(x, y, z) >= Q.box[k] + qs[k] - sh[k] && Math.min(x, y, z) <= Q.box[k + 3] + qs[k] - sh[k];
     for (let i = 0; i < P.tri.length; i += 3) {
-      let hit = true;
-      for (let k = 0; k < 3 && hit; k++) {
-        const x = P.v[P.tri[i] + k] + sh[k], y = P.v[P.tri[i + 1] + k] + sh[k], z = P.v[P.tri[i + 2] + k] + sh[k];
-        hit = Math.max(x, y, z) >= Q.box[k] + qs[k] && Math.min(x, y, z) <= Q.box[k + 3] + qs[k];
-      }
-      if (hit) out.push(P.tri[i], P.tri[i + 1], P.tri[i + 2]);
+      const [a, b, c] = [P.tri[i], P.tri[i + 1], P.tri[i + 2]];
+      if (hit(0, P.v[a], P.v[b], P.v[c]) && hit(1, P.v[a + 1], P.v[b + 1], P.v[c + 1]) && hit(2, P.v[a + 2], P.v[b + 2], P.v[c + 2])) out.push(a, b, c);
     }
     return out;
   };
-  const zero = [0, 0, 0], a = near(A, s, B, zero), b = near(B, zero, A, s);
+  const zero = [0, 0, 0], back = s.map((x) => -x), a = near(A, s, B, zero), b = near(B, zero, A, s);
   const edges = (P, p, T, t, x, y, z) => {
     for (let i = 0; i < p.length; i += 3) for (let j = 0; j < t.length; j += 3) for (let e = 0; e < 3; e++) if (segmentCrosses(P, p[i + e], p[i + (e + 1) % 3], T, t[j], t[j + 1], t[j + 2], x, y, z)) return true;
     return false;
   };
-  if (edges(A.v, a, B.v, b, ...s) || edges(B.v, b, A.v, a, -s[0], -s[1], -s[2])) return 'cross';
+  if (edges(A.v, a, B.v, b, ...s) || edges(B.v, b, A.v, a, ...back)) return 'cross';
   const within = (P, T, x, y, z) => { // odd crossings on a skewed ray to outside T's box
     const o = [P.v[0], P.v[1], P.v[2], T.box[3] + 1.137 - x, T.box[4] + 2.311 - y, T.box[5] + 0.773 - z];
     let n = 0;
     for (let i = 0; i < T.tri.length; i += 3) if (segmentCrosses(o, 0, 3, T.v, T.tri[i], T.tri[i + 1], T.tri[i + 2], x, y, z)) n++;
     return n % 2 === 1;
   };
-  return within(A, B, ...s) || within(B, A, -s[0], -s[1], -s[2]) ? 'inside' : null;
+  return within(A, B, ...s) || within(B, A, ...back) ? 'inside' : null;
 }
 
 /** In the page: reads the scene once per call and returns { bodies, pairs, rest } for this frame. */
@@ -117,8 +109,7 @@ function makeTracker(names, objects, scene, opts) {
       for (let i = 0; i < pos.count; i++) {
         if (m.getVertexPosition) m.getVertexPosition(i, tmp); else tmp.fromBufferAttribute(pos, i);
         tmp.applyMatrix4(M || m.matrixWorld);
-        const p = [tmp.x, tmp.y, tmp.z];
-        for (let k = 0; k < 3; k++) { v[i * 3 + k] = p[k]; if (p[k] < box[k]) box[k] = p[k]; if (p[k] > box[k + 3]) box[k + 3] = p[k]; }
+        [tmp.x, tmp.y, tmp.z].forEach((p, k) => { v[i * 3 + k] = p; if (p < box[k]) box[k] = p; if (p > box[k + 3]) box[k + 3] = p; });
       }
       if (box[0] <= box[3]) list.push({ v, tri, box, label: label(m) });
     }
@@ -161,10 +152,9 @@ function makeTracker(names, objects, scene, opts) {
     const boxes = mine.map((ps) => ps.reduce((b, p) => b.map((x, k) => (k < 3 ? Math.min : Math.max)(x, p.box[k])), [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity]));
     const size = boxes.map((b) => Math.hypot(b[3] - b[0], b[4] - b[1], b[5] - b[2]));
     const tol = (...i) => opts.depth ?? 0.02 * Math.min(...i.map((k) => size[k]));
-    const out = { bodies: boxes.map((b, i) => (mine[i].length ? { c: [0, 1, 2].map((k) => (b[k] + b[k + 3]) / 2), size: size[i] } : null)), pairs: [], rest: [], others: [...rest.values()].reduce((n, l) => n + l.length, 0) };
+    const out = { bodies: Object.fromEntries(boxes.map((b, i) => [names[i], mine[i].length ? { c: [0, 1, 2].map((k) => (b[k] + b[k + 3]) / 2), size: size[i] } : null])), pairs: [], rest: [], others: [...rest.values()].reduce((n, l) => n + l.length, 0) };
     for (let i = 0; i < names.length; i++) {
-      if (!mine[i].length) continue;
-      for (let j = i + 1; j < names.length; j++) if (mine[j].length) out.pairs.push({ a: names[i], b: names[j], ...compare(`${i}+${j}`, mine[i], mine[j], tol(i, j), Infinity) });
+      for (let j = i + 1; j < names.length; j++) if (mine[i].length && mine[j].length) out.pairs.push({ a: names[i], b: names[j], ...compare(`${i}+${j}`, mine[i], mine[j], tol(i, j), Infinity) });
       for (const [name, ps] of rest) { const c = compare(`${i}:`, mine[i], ps, tol(i), size[i]); if (c.gap < Infinity) out.rest.push({ a: names[i], b: name, ...c }); }
     }
     return out;
@@ -176,9 +166,8 @@ export function summarise(frames, { fps, gap = 0, maxStep = Infinity, allow = []
   const at = (i) => Math.round(((i + 1) / fps) * 100) / 100, pairs = new Map(), steps = new Map(), fail = [], notes = [], held = [];
   frames.forEach((f, i) => {
     for (const [list, listed] of [[f.pairs, true], [f.rest, false]]) for (const p of list) {
-      const id = `${p.a}+${p.b}`;
-      if (!pairs.has(id)) pairs.set(id, { a: p.a, b: p.b, listed, gap: Infinity, gapAt: 0, depth: 0, depthAt: 0, where: null, frames: 0, from: null, inside: 0 });
-      const r = pairs.get(id);
+      const id = `${p.a}+${p.b}`, r = pairs.get(id) || { a: p.a, b: p.b, listed, gap: Infinity, gapAt: 0, depth: 0, depthAt: 0, where: null, frames: 0, from: null, inside: 0 };
+      pairs.set(id, r);
       if (p.gap < r.gap) { r.gap = p.gap; r.gapAt = at(i); }
       if (p.depth > 0) { r.frames++; r.from ??= at(i); if (p.inside) r.inside++; }
       if (p.depth > r.depth) { r.depth = p.depth; r.depthAt = at(i); r.where = f.bodies[p.a].c.map((x) => Math.round(x * 100) / 100); }
@@ -192,8 +181,7 @@ export function summarise(frames, { fps, gap = 0, maxStep = Infinity, allow = []
     }
   });
   const rows = [...pairs.values()].map((r) => {
-    const allowed = allow.includes(`${r.a}+${r.b}`) || allow.includes(`${r.b}+${r.a}`);
-    const holds = r.inside === frames.length; // a room or a sky around the body
+    const allowed = [`${r.a}+${r.b}`, `${r.b}+${r.a}`].some((x) => allow.includes(x)), holds = r.inside === frames.length;
     if (holds) held.push(`${r.a} and ${r.b}`);
     else if (r.depth && !allowed) fail.push(`${r.a} overlaps ${r.b} by ${r.depth.toPrecision(3)} at ${r.depthAt} s${r.listed ? '' : ' (not a listed pair)'}`);
     else if (r.listed && !allowed && r.gap < gap) fail.push(`${r.a} and ${r.b} come within ${r.gap.toPrecision(3)} at ${r.gapAt} s (--gap ${gap})`);
@@ -208,15 +196,14 @@ export function summarise(frames, { fps, gap = 0, maxStep = Infinity, allow = []
 }
 
 export function formatClearance(r) {
-  const row = (p) => `  ${p.a} + ${p.b}: ${p.depth ? `OVERLAP ${p.depth.toPrecision(3)} deep at ${p.depthAt} s, ${p.frames} frame(s) from ${p.from} s, ${p.a} centred at ${p.where.join(', ')}` : `closest ${p.gap === 0 ? '0 (hulls overlap, surfaces do not)' : p.gap.toPrecision(3)} at ${p.gapAt} s`}${p.allowed ? ' (allowed)' : ''}`;
   const found = r.pairs.filter((p) => !p.listed && p.depth && !p.holds);
+  const row = (p) => `  ${p.a} + ${p.b}: ${p.depth ? `OVERLAP ${p.depth.toPrecision(3)} deep at ${p.depthAt} s, ${p.frames} frame(s) from ${p.from} s, ${p.a} centred at ${p.where.join(', ')}` : `closest ${p.gap === 0 ? '0 (hulls overlap, surfaces do not)' : p.gap.toPrecision(3)} at ${p.gapAt} s`}${p.allowed ? ' (allowed)' : ''}`;
   return [
     `clearance: ${r.url} · ${r.names.length} bodies, ${r.others} other parts · ${r.frames} frames at ${r.fps} fps (${r.driver})`,
     ...r.pairs.filter((p) => p.listed).map(row),
-    ...(found.length ? ['not listed, found in the scene:'] : []), ...found.map(row),
+    ...(found.length ? ['not listed, found in the scene:', ...found.map(row)] : []),
     `largest step: ${Object.entries(r.steps).map(([k, s]) => `${k} ${s.step.toPrecision(3)} at ${s.at} s`).join(' · ')}`,
-    ...r.notes.map((n) => `note: ${n}`),
-    ...(r.problems.length ? [`page problems: ${r.problems.slice(0, 3).join(' | ')}`] : []),
+    ...r.notes.map((n) => `note: ${n}`), ...r.problems.slice(0, 3).map((s) => `page problem: ${s}`),
     r.ok ? 'result: OK (at the sampled frames)' : `result: FAIL ${r.fail.slice(0, 12).join('; ')}${r.fail.length > 12 ? `; and ${r.fail.length - 12} more` : ''}`,
   ].join('\n');
 }
@@ -228,10 +215,10 @@ const number = (a, key, flag, fallback, min) => {
 };
 
 export async function cmdClearance(a, print, pageOpts) {
-  const usage = 'usage: tw clearance <page> --body frog [--body duck="<js>"] [--seconds 5] [--fps 30] [--gap 0] [--depth D] [--max-step S] [--allow frog+ground,water] [--actions "..."] [--json]';
-  if (!a._[1] || !a.body) throw new Error(usage);
+  if (!a._[1] || !a.body) throw new Error('usage: tw clearance <page> --body frog [--body duck="<js>"] [--seconds 5] [--fps 30] [--gap 0] [--depth D] [--max-step S] [--allow frog+ground,water] [--actions "..."] [--json]');
   const bodies = [].concat(a.body).map((s) => { const m = String(s).match(/^([\w-]+)=(.+)$/s); return m ? { name: m[1], js: m[2] } : { name: String(s), js: `find(${JSON.stringify(String(s))})` }; });
-  if (new Set(bodies.map((b) => b.name)).size < bodies.length) throw new Error('two --body flags share a name');
+  const names = bodies.map((b) => b.name);
+  if (new Set(names).size < names.length) throw new Error('two --body flags share a name');
   const allow = [].concat(a.allow || []).flatMap((s) => String(s).split(',')).map((s) => s.trim()).filter(Boolean);
   const fps = number(a, 'fps', '--fps', 30, 1), seconds = number(a, 'seconds', '--seconds', 5, 0.1);
   const opts = { gap: number(a, 'gap', '--gap', 0, 0), maxStep: number(a, 'maxStep', '--max-step', undefined, 0), depth: number(a, 'depth', '--depth', undefined, 1e-9) };
@@ -243,7 +230,7 @@ export async function cmdClearance(a, print, pageOpts) {
       ${[nearestOnSimplex, hullDistance, segmentCrosses, surfaces, makeTracker].map(String).join('\n')}
       const { scene } = window.__tw.target();
       if (!scene) return { error: 'no three.js scene was rendered' };
-      const objects = [${bodies.map((b) => evalWithTarget(b.js)).join(', ')}], names = ${JSON.stringify(bodies.map((b) => b.name))};
+      const objects = [${bodies.map((b) => evalWithTarget(b.js)).join(', ')}], names = ${JSON.stringify(names)};
       const bad = names.filter((_, i) => !objects[i] || !objects[i].isObject3D);
       if (bad.length) { const all = new Set(); scene.traverse((o) => o.name && all.add(o.name)); return { error: 'no object for ' + bad.join(', ') + '; named objects: ' + ([...all].slice(0, 40).join(', ') || 'none (use name="<js>")') }; }
       window.__twClearance = makeTracker(names, objects, scene, ${JSON.stringify({ allow, depth: opts.depth })});
@@ -255,15 +242,11 @@ export async function cmdClearance(a, print, pageOpts) {
       for (; e < events.length && events[e].t <= (i * 1000) / fps; e++) await sendEvent(ctx.page, events[e]);
       frames.push(JSON.parse(await ctx.page.eval(`(async () => { ${stepJs(i)} return JSON.stringify(window.__twClearance()); })()`)));
     }
-    const names = bodies.map((b) => b.name);
-    for (const f of frames) { f.bodies = Object.fromEntries(names.map((n, i) => [n, f.bodies[i]])); for (const p of [...f.pairs, ...f.rest]) p.gap ??= Infinity; }
     const empty = names.filter((n) => frames.every((f) => !f.bodies[n]));
     if (empty.length) throw new Error(`no visible mesh in ${empty.join(', ')} in any frame`);
-    const logs = digestLogs(ctx.logs);
-    const r = { url: ctx.url, names, frames: total, fps, driver, others: Math.max(...frames.map((f) => f.others)), problems: [...logs.exceptions, ...logs.errors].map((s) => s.split('\n')[0]), ...summarise(frames, { fps, allow, ...opts }) };
+    const logs = digestLogs(ctx.logs), r = { url: ctx.url, names, frames: total, fps, driver, others: Math.max(...frames.map((f) => f.others)), problems: [...logs.exceptions, ...logs.errors].map((s) => s.split('\n')[0]), ...summarise(frames, { fps, allow, ...opts }) };
     print(r, a.json, formatClearance);
     if (!r.ok) process.exitCode = 1;
-    return r;
   } finally {
     await ctx.close().catch(() => {});
   }
