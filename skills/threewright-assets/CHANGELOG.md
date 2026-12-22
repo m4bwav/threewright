@@ -4,6 +4,12 @@ Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261221-1 · 2026-12-21 · Generator licences, Rocketbox avatars, `ktx` alone
+- because: R-20261221-1
+- files: SKILL.md (Step 2 items 2 and 3, Step 3), RESEARCH.md; kb/libraries/spark.md, kb/libraries/gltfpack.md, kb/recipes/optimize-gltf.md, kb/topics/gaussian-splats.md, kb/topics/loaders-and-assets.md, kb/scenarios/splat-scenes.md, kb/scenarios/avatars-and-characters.md
+
+Step 2 says to read the generator plan's licence first and names a source of rigged people. Step 3 asks for `ktx` 4.4.0 or newer and no longer for `toktx`. Triggers unchanged, evals not re-run.
+
 ### C-20261121-1 · 2026-11-21 · Step 2 names vinish.dev free models and Poly Pizza
 - because: user request (vinish.dev fetched 2026-11-21: 469 original models, CC BY 4.0, commercial use, no login)
 - files: SKILL.md (Step 2: source or make). Points to polywright's routes.md for the fuller list; triggers unchanged, evals not re-run.

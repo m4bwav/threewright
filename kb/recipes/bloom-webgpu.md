@@ -7,7 +7,7 @@ tags: [bloom, renderpipeline, tsl, mrt, webgpu, post-processing]
 applies_to: ">=r186"
 status: current
 renderer: webgpu
-last_verified: 2026-09-26
+last_verified: 2026-12-21
 sources: [ai-docs/research/2026-09-26-core-r160-r186.md, ai-docs/research/2026-09-26-direction.md]
 related: [post-processing, tsl, bloom-webgl]
 template: html-webgpu
@@ -35,10 +35,10 @@ The same selective glow as `bloom-webgl`, built on the WebGPU pipeline instead: 
   <script type="importmap">
   {
     "imports": {
-      "three": "https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.webgpu.js",
-      "three/webgpu": "https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.webgpu.js",
-      "three/tsl": "https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.tsl.js",
-      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/"
+      "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.webgpu.js",
+      "three/webgpu": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.webgpu.js",
+      "three/tsl": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.tsl.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"
     }
   }
   </script>
@@ -122,9 +122,10 @@ The same selective glow as `bloom-webgl`, built on the WebGPU pipeline instead: 
 - Checked 2026-09-26 on the real WebGPU backend (Windows 11, Chrome 153 headless, NVIDIA RTX 5060 Ti): `node scripts/tw.mjs check <page> --webgpu` against this exact page gives `result: OK`, `renderer: WebGPURenderer (WebGPU)`, `draw calls 15`, tone mapping `ACESFilmic`; a `tw shot` was looked at (knot glows, the dim sphere does not). The same page forced to the WebGL 2 fallback renders the same image (mean luma within 0.01), and it also passed on the fallback in the Linux container (Chromium 141).
 - The first version used emissive x3 and bloom strength 1.2 with ambient light only; the shot showed the whole frame orange and the knot as a flat white blob on both backends. Emissive x1.1, strength 0.6, radius 0.3 and one directional light fixed it. Look at a shot before trusting a bloom setting: `result: OK` cannot tell a glow from a blowout.
 - `tw check <page>` prints the backend on its renderer line: `WebGPURenderer (WebGPU)` or `WebGPURenderer (WebGL2 fallback)`. Do not report "WebGPU bloom works" from a run that says fallback. `--eval "renderer.backend.isWebGPUBackend"` gives the same answer as `true` or `false`.
-- `tw lint <dir>` flags `EffectComposer` or `ShaderMaterial` if either ever gets added next to `WebGPURenderer` on this page (`effectcomposer-on-webgpu`, `shadermaterial-on-webgpu`).
+- `tw lint <dir>` flags `EffectComposer` or `ShaderMaterial` if either ever gets added next to `WebGPURenderer` on this page (`effect-composer-on-webgpu`, `shader-material-on-webgpu`).
 
 ## Notes
 
 - 2026-09-26: written from the core r160-r186 research (sections 5, 6) and the direction research (section 3.2), checked with `tw check` against this recipe's own page on the WebGL 2 fallback per the HANDOFF gotcha; the real WebGPU backend path is unverified in this container.
 - 2026-09-26: verified on the real WebGPU backend on Windows with an RTX 5060 Ti; bloom values lowered after the shot showed a blowout.
+- 2026-12-21: run again on r188 (0.188.0): `tw check` result OK, the same picture as on r186.

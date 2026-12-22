@@ -24,6 +24,7 @@ Run each line that applies before calling a game done, and report the evidence (
 | 14c | stage jump | a URL flag such as `dist/index.html?stage=3` starts at that stage or level | checks and shots of late content need no replay to get there |
 | 15a | blind critic | the loop in [render-critic.md](render-critic.md): a fresh subagent sees only `tw sheet` views | no severity 3 or 2 defects, or 5 rounds reported |
 | 15b | frame time on a path | `tw perf dist --fly "<camera path using u>" --target-ms 16.7` (or a page's `window.flyThrough(u)`) | `target ... OK`; the same path every run; on SwiftShader (tw prints a `warning: software GL` line) the numbers are CPU-rendered, so judge budgets on a real GPU |
+| 15c | blind player | a fresh subagent gets the built page and the list of controls, never the code, plays it like a player (`tw shot --actions`, `tw play --bot`) and lists what stopped, hid or confused it | no bug left that blocks or hides play. In one published chess game this step found five bugs, the worst a cloud in front of the board (Codrops, 2026-12-16) |
 | 15 | credits | a credits file lists every asset and its licence | present |
 
 Lines 3 to 6 need the window hooks the starter exposes (`window.__tw.ready`, `window.__game` with `state()`, `pause()`, `step(n)`, `advance(seconds)` with `?manual`, input injection, `record()`, `replay()`, `hash()`). A game without them gets them added first; they cost a few dozen lines and make every later check cheap.

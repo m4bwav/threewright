@@ -7,7 +7,7 @@ tags: [instancedmesh, scatter, performance, draw calls, seeded randomness]
 applies_to: ">=r162"
 status: current
 renderer: both
-last_verified: 2026-09-26
+last_verified: 2026-12-21
 sources: [ai-docs/research/2026-09-26-games.md, ai-docs/research/2026-09-26-core-r160-r186.md]
 related: [performance, seeded-randomness, memory-and-disposal]
 template: html-importmap
@@ -35,8 +35,8 @@ Place thousands of copies of one shape (rocks, bolts, grass, crowd stand-ins) wi
   <script type="importmap">
   {
     "imports": {
-      "three": "https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js",
-      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/"
+      "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"
     }
   }
   </script>
@@ -135,3 +135,4 @@ If the instances need per-instance change later (a hit reacting, one bolt highli
 ## Notes
 
 - 2026-09-26: written from the games research (section 3.2, InstancedMesh guidance) and checked with `tw check` against this recipe's own page.
+- 2026-12-21: run again on r188 (0.188.0): `tw check` result OK, the same picture as on r186.

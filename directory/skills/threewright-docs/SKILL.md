@@ -19,7 +19,7 @@ Read `evergreen.json` next to this file. If `verify_at_use` is true, re-check th
 
 ## Step 2: destination decides the deliverable
 
-`TW kb show 3d-chart-in-docs --section Build` has the platform table. In short: GitHub and most wikis show no scripts (GIF under 5 MB plus a link); Office inserts GLB (never FBX); Jupyter uses Plotly or an anywidget plus a saved PNG; Claude artifacts and HTML sites run the full page pinned to `three@0.186.1`; Google Docs gets a PNG. Plan the fallback chain before building.
+`TW kb show 3d-chart-in-docs --section Build` has the platform table. In short: GitHub and most wikis show no scripts (GIF under 5 MB plus a link); Office inserts GLB (never FBX); Jupyter uses Plotly or an anywidget plus a saved PNG; Claude artifacts and HTML sites run the full page, pinned to one exact three version as the templates are; an artifact may not fetch a model, texture or data file, so everything goes inside the page (`TW kb show claude-artifacts-and-chat --section Build`); Google Docs gets a PNG. Plan the fallback chain before building.
 
 ## Step 3: build
 
@@ -46,4 +46,4 @@ If the user corrects you, the same error happens twice, a workaround is found, o
 
 ## Maintenance
 
-This skill is evergreen (topic: 3D data visualization evidence and which document platforms render 3D, GLB or scripts; tier `moderate`, currently every 30 days, next due 2026-10-26). Files: `evergreen.json` (state), [RESEARCH.md](RESEARCH.md), [CHANGELOG.md](CHANGELOG.md), [LEARNINGS.md](LEARNINGS.md), [TESTS.md](TESTS.md) and `evals/evals.json`. Protocol: the installed evergreen plugin (`protocol: "plugin"` in evergreen.json). Refresh with `evergreen-refresh`; test with `evergreen-test`; fix a failure with `evergreen-tune`; audit with `evergreen-audit`.
+This skill is evergreen (topic: 3D data visualization evidence and which document platforms render 3D, GLB or scripts; tier, interval and next due date are in `evergreen.json`). Files: `evergreen.json` (state), [RESEARCH.md](RESEARCH.md), [CHANGELOG.md](CHANGELOG.md), [LEARNINGS.md](LEARNINGS.md), [TESTS.md](TESTS.md) and `evals/evals.json`. Protocol: the installed evergreen plugin (`protocol: "plugin"` in evergreen.json). Refresh with `evergreen-refresh`; test with `evergreen-test`; fix a failure with `evergreen-tune`; audit with `evergreen-audit`.

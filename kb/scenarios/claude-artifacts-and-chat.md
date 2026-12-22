@@ -2,13 +2,13 @@
 title: Three.js in Claude artifacts and chat
 slug: claude-artifacts-and-chat
 kind: scenario
-summary: Claude artifacts load three.js from jsDelivr through an import map; pin the exact version, build offline-safe lighting, and budget the page for a sandboxed, no-CDN-write environment.
+summary: Claude artifacts load three.js from jsDelivr through an import map but block every other request; pin the version, light without files, and embed models in the page.
 tags: [claude, artifact, mcp apps, chat, embed, jsdelivr, import map, offline]
 applies_to: ">=r161"
 status: current
 renderer: webgl
-last_verified: 2026-09-26
-sources: [ai-docs/research/2026-09-26-mcp-and-ai-tools.md, ai-docs/research/2026-09-26-3d-dataviz-and-docs.md, https://platform.claude.com/docs/en/build-with-claude/vision]
+last_verified: 2026-12-21
+sources: [https://code.claude.com/docs/en/artifacts, ai-docs/research/2026-09-26-mcp-and-ai-tools.md, ai-docs/research/2026-09-26-3d-dataviz-and-docs.md, https://platform.claude.com/docs/en/build-with-claude/vision]
 related: [3d-chart-in-docs, import-maps-and-builds, renderer-choice, agent-tooling, headless-and-ci]
 template: html-importmap
 ---
@@ -23,23 +23,26 @@ template: html-importmap
 
 ## Stack
 
-- One HTML file, no build: `three@0.186.1` pinned by an exact-version import map served from jsDelivr, exactly as `templates/html-importmap` does. Never point at `latest` or a floating range in a published artifact; a version bump elsewhere could change the page's behavior after publishing.
+- One HTML file, no build: `three@0.188.0` pinned by an exact-version import map served from jsDelivr, exactly as `templates/html-importmap` does. Never point at `latest` or a floating range in a published artifact; a version bump elsewhere could change the page's behavior after publishing.
 - `WebGLRenderer` is the default: smaller bundle, works with no `navigator.gpu` assumption, and renders correctly even where the viewer's browser lacks WebGPU.
-- MCP Apps is the emerging chat-embedded pattern outside artifacts specifically: `@modelcontextprotocol/server-threejs`'s `show_threejs_scene` renders agent-written three.js code inline in a chat surface across several hosts (ChatGPT, Claude, VS Code, Goose), though it currently pins `three ^0.181.0`, several minors behind r186.
+- MCP Apps is the emerging chat-embedded pattern outside artifacts specifically: `@modelcontextprotocol/server-threejs`'s `show_threejs_scene` renders agent-written three.js code inline in a chat surface across several hosts (ChatGPT, Claude, VS Code, Goose), though it still pins `three ^0.181.0` (2.2.0, checked 2026-12-21).
 
 ## Build
 
 - Start from `tw new html-importmap <dir>`; the exemplar for exactly this deliverable, verified with `tw check`, `tw sheet` and `tw video`.
-- Lighting must not depend on a runtime CDN fetch that could be blocked in a sandboxed preview: use `RoomEnvironment` through PMREM, or plain lights, rather than an HDR fetched from a third-party host at page load. This mirrors the same offline-safety rule the `react-three-fiber` entry gives for drei's `Environment preset`.
-- Keep the page's own asset footprint small: any GLB, texture or HDR referenced from the artifact needs to be fetchable from wherever the artifact is actually served; do not assume arbitrary cross-origin fetches will succeed in every viewing context.
+- Know what the page may load (artifact docs, read 2026-12-21). Scripts: only from cdnjs, Tailwind, jQuery, unpkg, Plotly and some jsDelivr paths such as `/npm/`. Fonts: Google Fonts too. Everything else is blocked: images from other servers, and every `fetch`, XHR or WebSocket call to another host.
+- So light the scene with `RoomEnvironment` through PMREM, or with plain lights, never with an HDR file from a URL.
+- three's loaders use `fetch`, so a GLB, texture or HDR URL fails, on jsDelivr as well. Embed the file as base64 in the page and hand the bytes to `loader.parse()`. This follows from the rule above and has not been tried here. Expect Draco and KTX2 to fail, because their decoders are fetched too; use a plain or meshopt GLB.
+- Size: the rendered page must be 23 MiB or smaller, and base64 adds a third to every embedded file.
+- Downloads: the viewer blocks a download that the page starts itself, `data:` and `blob:` links included. A "save PNG" or "export GLB" button needs the downloads capability that is declared when the artifact is published.
 - If the artifact is meant to be screenshotted or described back to the model (a chart whose data matters), pair the canvas with a real HTML data table or a text summary in the same page, the same accessibility rule the `3d-chart-in-docs` scenario gives; this also means a reader who cannot see the canvas still gets the information.
 
 ## Pitfalls
 
 - Two copies of three.js (a CDN copy and a differently pinned one, or a mismatched version elsewhere in the page) break `instanceof` checks and log "Multiple instances of Three.js being imported"; a single pinned import map avoids this entirely for a one-file artifact.
-- Relying on a CDN-fetched HDR or a third-party API at load time is the single most common way an artifact that worked once stops working somewhere else; prefer self-contained lighting and geometry over runtime fetches whenever the artifact does not specifically need live data.
+- A model, texture or HDR loaded from a URL works in the local preview and fails once published, because only the published page has the content rules above. Keep lighting, geometry and data inside the file.
 - A screenshot of the artifact that the model itself must interpret costs real tokens (see the verification ladder's image-cost table); keep any in-conversation review to a small image and prefer text-first checks (`tw check`, `tw scene`) while developing the page.
-- `@modelcontextprotocol/server-threejs`'s three pin (`^0.181.0`) means code written against r186-only APIs (native Gaussian splats, `RenderPipeline`, current TSL nodes) will not run there even though it runs fine in a claude.ai artifact pinned to 0.186.1; check which surface a piece of code is actually targeting before assuming version parity.
+- `@modelcontextprotocol/server-threejs`'s three pin (`^0.181.0`) means code that uses anything newer than r181 (native Gaussian splats, `RenderPipeline`, current TSL nodes) will not run there even though it runs fine in a claude.ai artifact pinned to 0.188.0; check which surface a piece of code is actually targeting before assuming version parity.
 
 ## Verify
 
@@ -50,3 +53,4 @@ template: html-importmap
 ## Notes
 
 - 2026-09-26: written from the 2026-09-26 research (mcp-and-ai-tools, 3d-dataviz-and-docs) and the vision docs' token-cost formula. `@modelcontextprotocol/server-threejs`'s three pin and the exact set of hosts supporting MCP Apps are recent and likely to change.
+- 2026-12-21: page limits added from the artifacts docs. The earlier text only warned that fetches might fail; the docs say they do.

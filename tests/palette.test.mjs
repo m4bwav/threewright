@@ -46,6 +46,13 @@ test('neighbouring hues fold into one family; colour over the structure fails on
   assert.deepEqual(r.problems.map((p) => p.problem), ['saturated-structure']);
 });
 
+// three r188 gives HemisphereLight a white reflection, which moved an amber rod from hue 76 to 75: across the
+// edge of 15-degree bins, where the orange beside it swallowed it.
+test('a faint accent beside a strong one keeps its own family wherever its hue falls', () => {
+  const r = paletteFamilies(stripes([...GREYS, ['#e05a1e', 8], ['#b5812f', 2], ['#e9a639', 1]]));
+  assert.deepEqual(r.families.map((f) => f.share), [0.08, 0.03]);
+});
+
 test('specks under --min-share are ignored', () => {
   assert.equal(colourLock(stripes([...GREYS, ['#e05a1e', 8], ['#2563eb', 1], ['#0d9488', 1], ['#9b4dca', 1]]), { minShare: 0.02 }).result, 'OK');
 });

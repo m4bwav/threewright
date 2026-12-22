@@ -4,6 +4,12 @@ Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261221-1 · 2026-12-21 · r188: no ambient occlusion or reflection passes on WebGL
+- because: R-20261221-1
+- files: SKILL.md (description, Step 1 table, Step 3), references/ray-tracing-in-shaders.md, references/sampling.md (path regularization), RESEARCH.md; kb/topics/post-processing.md, kb/topics/tsl.md, kb/topics/materials.md, kb/libraries/postprocessing.md, kb/rules/lint-rules.json
+
+The renderer table says where those effects come from now, and the path tracer notes name `WebGPUPathTracer`. The pencil hatching entry of 2026-11-28 became C-20261128-4, because it shared an ID with the VFX entry. Triggers unchanged, evals not re-run.
+
 ### C-20261204-2 · 2026-12-04 · research seed: cone pre-pass and split shading passes
 - because: R-20261204-2 (technique harvest Leonxlnx/procedural-alpine-lake, unlicensed, method only)
 - files: RESEARCH.md (R-20261204-2)
@@ -43,7 +49,7 @@ New item 4: judge a material against a reference on three fixed preview scenes a
 
 Beat shares, the pre-impact dip, one age-driven clock, shape families, the HalfFloat target rule (corrected against r186) and the depth pre-pass.
 
-### C-20261128-1 · 2026-11-28 · pencil hatching reference (untested in three.js)
+### C-20261128-4 · 2026-11-28 · pencil hatching reference (untested in three.js)
 - because: user request (technique harvest 2026-11-28: kevintngo-procedural-rpg)
 - files: SKILL.md (reference list), references/pencil-hatching.md (new)
 

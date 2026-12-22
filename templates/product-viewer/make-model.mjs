@@ -3,7 +3,7 @@
 // Everything here is original geometry, so the file is free to use (CC0).
 //
 // Run from anywhere inside the threewright folder (it resolves three from its
-// node_modules), or in a copied folder after `npm install three@0.186.1`:
+// node_modules), or in a copied folder after `npm install three@0.188.0`:
 //   node make-model.mjs            writes model.glb next to this script
 //   node make-model.mjs out.glb    writes somewhere else
 //

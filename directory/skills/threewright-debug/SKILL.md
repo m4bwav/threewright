@@ -21,7 +21,7 @@ Read `evergreen.json` next to this file. If `verify_at_use` is true, re-check th
 
 - Structure: `TW scene <page>` (tree of the main scene: hidden objects, zero scale, missing materials, instance counts).
 - A model: `TW glb <file>` (decoders needed, scale, texture sizes, missing normals).
-- Stale APIs: `TW lint <dir>` (against the project's release; `--target r186` when upgrading).
+- Stale APIs: `TW lint <dir>` (against the project's release; `--target r188` when upgrading).
 - A value at runtime: `TW check <page> --eval "<expression>"` (for example the camera position, a material's `colorSpace`, `renderer.info.memory`).
 - A shader that does not compile: `TW shaders <page>` (each WebGL program, its materials, and the failing line with source context; `--dump dir` writes the sources).
 - A leak: `TW check <page> --cycles 5 --cycle "<js that builds and removes one thing>"` fails when geometries, textures or programs grow every cycle.
@@ -42,4 +42,4 @@ If the user corrects you, the same error happens twice, a workaround is found, o
 
 ## Maintenance
 
-This skill is evergreen (topic: failure modes of three.js pages, their console messages and fixes, browser and GPU quirks, debugging tools for agents; tier `moderate`, currently every 30 days, next due 2026-10-26). Files: `evergreen.json` (state), [RESEARCH.md](RESEARCH.md), [CHANGELOG.md](CHANGELOG.md), [LEARNINGS.md](LEARNINGS.md), [TESTS.md](TESTS.md) and `evals/evals.json`; references in `references/`. Protocol: the installed evergreen plugin (`protocol: "plugin"` in evergreen.json). Refresh with `evergreen-refresh`; test with `evergreen-test`; fix a failure with `evergreen-tune`; audit with `evergreen-audit`.
+This skill is evergreen (topic: failure modes of three.js pages, their console messages and fixes, browser and GPU quirks, debugging tools for agents; tier, interval and next due date are in `evergreen.json`). Files: `evergreen.json` (state), [RESEARCH.md](RESEARCH.md), [CHANGELOG.md](CHANGELOG.md), [LEARNINGS.md](LEARNINGS.md), [TESTS.md](TESTS.md) and `evals/evals.json`; references in `references/`. Protocol: the installed evergreen plugin (`protocol: "plugin"` in evergreen.json). Refresh with `evergreen-refresh`; test with `evergreen-test`; fix a failure with `evergreen-tune`; audit with `evergreen-audit`.

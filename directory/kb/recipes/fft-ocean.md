@@ -7,7 +7,7 @@ tags: [tsl, positionNode, water, ocean, fft, buoyancy, quality-tiers, games]
 applies_to: ">=r171"
 status: current
 renderer: webgpu
-last_verified: 2026-11-11
+last_verified: 2026-12-21
 sources: [https://www.reddit.com/r/aigamedev/comments/1vic0bw/, https://github.com/Leonxlnx/open-water]
 related: [tsl, tsl-custom-material, tsl-loom-warp, fixed-timestep-loop]
 template: html-webgpu
@@ -37,9 +37,9 @@ This version runs the FFT on the CPU (N = 32, 64 or 128) and uploads two half-fl
   <script type="importmap">
   {
     "imports": {
-      "three": "https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.webgpu.js",
-      "three/webgpu": "https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.webgpu.js",
-      "three/tsl": "https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.tsl.js"
+      "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.webgpu.js",
+      "three/webgpu": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.webgpu.js",
+      "three/tsl": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.tsl.js"
     }
   }
   </script>
@@ -255,3 +255,4 @@ The plane tiles one `L` = 128 m patch 5 times across 640 m; the tiling repeats a
 - Cascades, for a sea that reads from the horizon to the bow (method from open-water by Leonxlnx, MIT, GPU FFT in WebGL2): four patches of N = 256 at 1800, 117, 21 and 3.7 m, summed in the vertex and fragment stages. Each cascade keeps only wave numbers from 6 x the next smaller patch's fundamental (2 pi / L_next) up, and the smallest keeps the rest, so the bands are wavelength > 19.5 m, 19.5 to 3.5 m, 3.5 to 0.62 m and < 0.62 m, with texels of 7.0, 0.46, 0.08 and 0.014 m. Patch sizes that are not near multiples of each other keep the tiling from lining up. Check a new set the same way: band edge = L_next / 6, texel = L / N, and each band's shortest wave at least 4 texels long.
 - Spectrum for a real sea state instead of Phillips: a fetch-limited JONSWAP (Elfouhaily 1997, peak enhancement gamma 1.7 rising with inverse wave age, plus a capillary tail), a narrow directional lobe near the peak blended into broad spreading, and a separate swell term (JONSWAP gamma 5 from Hs, Tp and a direction, narrow cos^2s spread) added on top. For storms blend the spreading toward broad ("confused sea"). Slopes too small for the finest cascade can be added back as a roughness term for glints (Cox-Munk).
 - 2026-11-11: added from the technique harvest (post 1vic0bw). 2026-12-04: cascades and sea-state spectrum notes from the open-water harvest.
+- 2026-12-21: on r188 the far sea is paler than on r186 (`#607685` instead of `#1d4854` in the same shot), because standard materials now reflect the hemisphere light, strongest at grazing angles. That is closer to real water. For the darker look lower the hemisphere intensity (0.7 gives `#475d68`).

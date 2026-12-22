@@ -7,7 +7,7 @@ tags: [tsl, positionNode, vertex-displacement, world-bending, landmarks, art-dir
 applies_to: ">=r171"
 status: current
 renderer: webgpu
-last_verified: 2026-11-10
+last_verified: 2026-12-21
 sources: [https://www.reddit.com/r/aigamedev/comments/1wqawdv/]
 related: [tsl, tsl-custom-material, materials]
 template: html-webgpu
@@ -35,9 +35,9 @@ Make distant landmarks read as big without moving them. Past a radius `R` around
   <script type="importmap">
   {
     "imports": {
-      "three": "https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.webgpu.js",
-      "three/webgpu": "https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.webgpu.js",
-      "three/tsl": "https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.tsl.js"
+      "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.webgpu.js",
+      "three/webgpu": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.webgpu.js",
+      "three/tsl": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.tsl.js"
     }
   }
   </script>
@@ -73,7 +73,7 @@ Make distant landmarks read as big without moving them. Past a radius `R` around
       const xz = player.add(d.mul(r2.div(r)));
       return modelWorldMatrixInverse.mul(vec4(xz.x, world.y, xz.y, 1)).xyz;
     });
-    const warped = (hex) => { const m = new THREE.MeshStandardNodeMaterial({ color: hex }); m.positionNode = loom(); return m; };
+    const warped = (hex) => { const m = new THREE.MeshLambertNodeMaterial({ color: hex }); m.positionNode = loom(); return m; };
 
     // The ground needs vertices to bend: a dense plane, not a 1x1 quad.
     const ground = new THREE.Mesh(new THREE.PlaneGeometry(1200, 1200, 240, 240).rotateX(-Math.PI / 2), warped(0x6f8a4f));
@@ -114,3 +114,4 @@ Every material that should bend needs the same `positionNode`; a mesh left on a 
 - Bounds and culling use the unwarped geometry, so a warped mesh can be culled while visible: set `frustumCulled = false` on warped landmarks or enlarge their bounding sphere, and keep `camera.far` beyond the unwarped distance.
 - Pick `R` beyond where the player interacts (here 40 m) so nothing the player touches is warped. A smaller `k` compresses harder.
 - 2026-11-10: added from the technique harvest (post 1wqawdv); WebGL 2 fallback not checked.
+- 2026-12-21: `MeshLambertNodeMaterial` instead of the standard one. Since r188 a standard material also reflects the hemisphere light, which washed out the ground at grazing angles; Lambert has no specular term. Checked on r188 (WebGPU): `result: OK`, shot looked at.

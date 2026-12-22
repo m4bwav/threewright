@@ -7,7 +7,7 @@ tags: [raycaster, hover, click, pointer, picking, intersectobjects]
 applies_to: any
 status: current
 renderer: both
-last_verified: 2026-09-26
+last_verified: 2026-12-21
 sources: [ai-docs/research/2026-09-26-3d-dataviz-and-docs.md, ai-docs/research/2026-09-26-core-r160-r186.md]
 related: [raycasting-and-picking, cameras-and-controls]
 template: html-importmap
@@ -35,8 +35,8 @@ Highlight a mesh on hover and toggle a selected state on click, using `Raycaster
   <script type="importmap">
   {
     "imports": {
-      "three": "https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js",
-      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/"
+      "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"
     }
   }
   </script>
@@ -158,3 +158,4 @@ For an `InstancedMesh` in `pickables`, read `hit.instanceId` off the intersectio
 ## Notes
 
 - 2026-09-26: written from the dataviz research's raycast-hover pattern (section 2) and the core r160-r186 research (section 1, `Raycaster` API), checked with `tw check` against this recipe's own page.
+- 2026-12-21: run again on r188 (0.188.0): `tw check` result OK, the same picture as on r186.

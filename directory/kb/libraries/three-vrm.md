@@ -7,11 +7,11 @@ tags: [vrm, avatar, pixiv, mtoon, humanoid, spring bones, blend shapes]
 applies_to: ">=r167"
 status: current
 renderer: both
-last_verified: 2026-09-26
+last_verified: 2026-12-21
 sources: [https://github.com/pixiv/three-vrm, ai-docs/research/2026-09-26-ecosystem-libraries.md, ai-docs/research/2026-09-26-scenarios-xr-and-testing.md]
 related: [avatars-and-characters, model-viewer]
 package: "@pixiv/three-vrm"
-version_checked: "3.5.5"
+version_checked: "3.6.1"
 ---
 
 # three-vrm
@@ -20,7 +20,7 @@ version_checked: "3.5.5"
 
 - Any VRM avatar (0.x or 1.0) in three.js: humanoid bones, blend-shape expressions, look-at, spring bones, and the MToon toon material.
 - The durable avatar path now that Ready Player Me shut down (2026-01-31) and Union Avatars and Spatial closed too: exported VRM files keep working locally, unlike hosted avatar URLs.
-- WebGPU scenes, through `MToonNodeMaterial` via `MToonMaterialLoaderPlugin` (needs three r167 or later).
+- WebGPU scenes, through `MToonNodeMaterial` via `MToonMaterialLoaderPlugin` (needs three r174 or later since 3.6.1).
 - Animation retargeting from Mixamo FBX, and VRMA (VRM animation) files through `@pixiv/three-vrm-animation`.
 
 ## Avoid it when
@@ -30,10 +30,10 @@ version_checked: "3.5.5"
 
 ## Setup
 
-Versions checked 2026-09-26: `@pixiv/three-vrm` 3.5.5 (2026-07-09), peer `three >=0.137`. `@pixiv/three-vrm-animation` 3.6.0-beta.0 sits on the `next` dist-tag (2026-09-25); stay on the stable line unless you need its fixes.
+Versions checked 2026-12-21: `@pixiv/three-vrm` and `@pixiv/three-vrm-animation` 3.6.1 (2026-12-01), peer `three >=0.137`. 3.6.0 (2026-11-24) added `VRMC_springBone_limit`, which limits how far spring bones bend.
 
 ```sh
-npm install @pixiv/three-vrm@3.5.5
+npm install @pixiv/three-vrm@3.6.1
 ```
 
 ```js
@@ -49,7 +49,16 @@ VRMUtils.rotateVRM0(vrm); // VRM 0.x models face -Z; rotate 180 degrees for VRM 
 scene.add(vrm.scene);
 ```
 
-WebGPU: swap the material plugin for `MToonMaterialLoaderPlugin` from the WebGPU-aware entry point (check the current import path against the installed package version; it changed as the node-material support matured).
+WebGPU: give the loader plugin the node material (from the library's own `webgpu-dnd` example, 3.6.1):
+
+```js
+import { VRMLoaderPlugin, MToonMaterialLoaderPlugin } from '@pixiv/three-vrm';
+import { MToonNodeMaterial } from '@pixiv/three-vrm/nodes';
+
+loader.register((parser) => new VRMLoaderPlugin(parser, {
+  mtoonMaterialPlugin: new MToonMaterialLoaderPlugin(parser, { materialType: MToonNodeMaterial }),
+}));
+```
 
 ## Pitfalls
 

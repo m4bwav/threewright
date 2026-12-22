@@ -7,11 +7,11 @@ tags: [jolt, physics, wasm, vehicles, character controller, rigid body]
 applies_to: ">=r159"
 status: current
 renderer: none
-last_verified: 2026-09-26
+last_verified: 2026-12-21
 sources: [https://github.com/jrouwe/JoltPhysics.js, ai-docs/research/2026-09-26-ecosystem-libraries.md, ai-docs/research/2026-09-26-games.md]
 related: [rapier, games, fixed-timestep-loop]
 package: "jolt-physics"
-version_checked: "1.1.0"
+version_checked: "1.1.2"
 ---
 
 # Jolt Physics
@@ -30,10 +30,10 @@ version_checked: "1.1.0"
 
 ## Setup
 
-Versions checked 2026-09-26: `jolt-physics` 1.1.0 (2026-07-11), stable since 1.0.0 (2025-12-28). three r186's `JoltPhysics.js` addon pins jolt-physics 1.0.0 from jsDelivr; install 1.1.0 directly if you are not using the addon unmodified.
+Versions checked 2026-12-21: `jolt-physics` 1.1.2 (2026-11-21), stable since 1.0.0 (2025-12-28). three's `JoltPhysics.js` addon still pins jolt-physics 1.0.0 from jsDelivr (r188); install 1.1.2 directly if you are not using the addon unmodified. 1.1.1 removed `PhysicsSettings.mDeterministicSimulation`.
 
 ```sh
-npm install jolt-physics@1.1.0
+npm install jolt-physics@1.1.2
 ```
 
 ```js

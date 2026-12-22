@@ -17,7 +17,7 @@ Write an entry the moment a real signal happens: a user correction, the same err
 -->
 
 ### L-20260926-1 · 2026-09-26 · Put every cue in one timeline module that the page and the audio script both import
-- Trigger: the Austin showdown clip (D:/m4bwa/Claude/Projects/Ai/austin-shootout-video, 2026-09-26) needed a bell, two shots, a ricochet and a fall to land on exact frames; the page and make-audio.mjs both import timeline.mjs, and the shots matched on the first recording.
+- Trigger: the Austin showdown clip (2026-09-26) needed a bell, two shots, a ricochet and a fall to land on exact frames; the page and make-audio.mjs both import timeline.mjs, and the shots matched on the first recording.
 - Hypothesis: with renderFrame driving the picture from time, a shared list of seconds is all the sync a synthesized soundtrack needs; separate hand-copied numbers drift after the first edit.
 - Rule: for a clip with sound cues, write timeline.mjs (seconds per cue) and import it in both index.html (`import * as TL from './timeline.mjs'`) and the audio script; add `__tw.at(s)` so `tw shot --eval "__tw.at(7.8)"` can look at any cue.
 - Evidence: austin-shootout-video README and stills/strip.png; ffprobe 360 frames, no blackdetect or freezedetect hits

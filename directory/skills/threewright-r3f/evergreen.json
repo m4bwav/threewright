@@ -13,9 +13,9 @@
   "source": null,
   "topic": "React Three Fiber, drei and the pmndrs ecosystem, their versions, WebGPU support and pitfalls",
   "tier": "fast",
-  "interval_days": 14.0,
-  "last_checked": "2026-10-11",
-  "next_due": "2026-10-23",
+  "interval_days": 9.33,
+  "last_checked": "2026-12-21",
+  "next_due": "2026-12-29",
   "verify_at_use": false,
   "volatile_claims": [],
   "contradiction": null,
@@ -38,12 +38,18 @@
       "m": 0.1,
       "interval_after": 14.0,
       "note": "refresh 2026-10-11: quiet, fiber 9.8.1 still latest; cost: searches 3 · fetches 14 · tool calls 21"
+    },
+    {
+      "date": "2026-12-21",
+      "m": 0.45,
+      "interval_after": 9.33,
+      "note": "refresh 2026-12-21: fiber 9.8.2, v10 beta with WebGPURenderer by default, npm override for postprocessing beside three 0.188; cost: shared by the ten units, see threewright"
     }
   ],
   "counts": {
     "learnings": 0,
     "changes": 1,
-    "research": 2,
+    "research": 3,
     "tests": 5
   },
   "consolidate_every": 25,

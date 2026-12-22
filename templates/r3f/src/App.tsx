@@ -45,7 +45,7 @@ function Ready() {
 
 export function App() {
   // shadows="percentage" selects PCFShadowMap. A bare `shadows` asks for
-  // PCFSoftShadowMap, deprecated in r186: WebGLRenderer warns, then uses PCF.
+  // PCFSoftShadowMap, which is deprecated: WebGLRenderer warns, then uses PCF.
   return (
     <Canvas dpr={[1, 2]} shadows="percentage" camera={{ position: [3, 2.2, 4], fov: 45, near: 0.1, far: 100 }}>
       <color attach="background" args={['#1b1d22']} />

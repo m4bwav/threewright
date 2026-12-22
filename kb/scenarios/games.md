@@ -7,7 +7,7 @@ tags: [games, rapier, fixed timestep, input, character controller, multiplayer, 
 applies_to: ">=r183"
 status: current
 renderer: webgpu
-last_verified: 2026-09-26
+last_verified: 2026-12-21
 sources: [ai-docs/research/2026-09-26-games.md, ai-docs/research/2026-09-26-video-and-games.md, ai-docs/research/2026-09-26-direction.md]
 related: [rapier, three-mesh-bvh, jolt-physics, needle-engine, iwsdk, renderer-choice, fixed-timestep-loop, seeded-randomness, performance, webgpu-backend-check]
 template: game-starter
@@ -31,7 +31,7 @@ template: game-starter
 | Meta IWSDK | Quest-first XR games |
 | Babylon.js / PlayCanvas | a full engine (editor, batteries included) is wanted; outside threewright's tw hooks and kb |
 
-- `WebGPURenderer` (with its automatic WebGL2 fallback) is the default renderer for browser games (not XR): new rendering features land there (`ClusteredLighting`, order-independent transparency, `SSGINode`, `TRAANode`, compute particles), TSL survives future renderer changes, and a game lives long enough to be worth the port cost now. Flip to `WebGLRenderer` when the target includes Quest VR (no WebXR/WebGPU binding there), the scene has thousands of unique unbatched meshes (WebGPU is CPU-bound there today), or the game depends on WebGL-only libraries (pmndrs postprocessing, troika text).
+- `WebGPURenderer` (with its automatic WebGL2 fallback) is the default renderer for browser games (not XR): new rendering features land there (`ClusteredLighting`, order-independent transparency, `SSGINode`, `TRAANode`, compute particles), TSL survives future renderer changes, and a game lives long enough to be worth the port cost now. Flip to `WebGLRenderer` when the target includes Quest VR (three's WebGPU path has no multiview there yet, see `webxr`), the scene has thousands of unique unbatched meshes (WebGPU is CPU-bound there today), or the game depends on WebGL-only libraries (pmndrs postprocessing, troika text).
 
 ## Build
 
@@ -47,7 +47,7 @@ template: game-starter
 
 ## Pitfalls
 
-- Never copy `examples/jsm/physics/RapierPhysics.js` or the official Rapier character-controller example from three.js itself into a game: they pin an old Rapier version from a third-party CDN, use `setInterval` with a variable dt, and (in the character-controller example) apply `1/60` per rendered frame, which runs twice as fast on a 120 Hz screen.
+- Never copy `examples/jsm/physics/RapierPhysics.js` or the official Rapier character-controller example from three.js itself into a game: they load Rapier from a CDN at runtime, step it from `setInterval` with a variable dt, and (in the character-controller example) apply `1/60` per rendered frame, which runs twice as fast on a 120 Hz screen.
 - A game that needs a loading screen or a heavy download before the first interactive frame fails the "load almost instantly" bar that portals (Poki, CrazyGames) and jams (Vibe Jam) enforce; show the live world immediately and stream the rest.
 - Client-authoritative multiplayer (broadcasting your own position, trusting the client) is trivially cheatable; fly.pieter.com's netcode is the canonical cautionary example.
 - Games that break inside an iframe fail judging and portal integration; test inside an iframe with no login and no popups, not only in a full-page tab.
@@ -65,3 +65,4 @@ template: game-starter
 
 - 2026-09-26: written from the 2026-09-26 research (games, video-and-games, direction). Rapier 0.21.0 is one day old at time of writing; its compat-bundle size and the @react-three/rapier pin are the claims most likely to move soon.
 - 2026-09-26 (later): template status lines brought in line with the templates' own `template.json` records, found by a knowledge base audit.
+- 2026-12-21: the game-starter template re-run on r188 with Rapier 0.21.0, still the newest Rapier. The Quest reason in Stack corrected.

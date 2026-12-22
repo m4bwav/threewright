@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "latest": 186,
+  "latest": 188,
   "_format": "One rule per stale or risky three.js API. pattern is a JavaScript regex source (flag g added by tw lint). since = the release that deprecated it (or removed it when there was no deprecation period); removed = the release that deleted it. status: removed | deprecated | pitfall. Severity is derived: error once the project's release is at or past `removed`, warn when deprecated, the rule's own severity for pitfalls. requires = a regex the file must match before the rule applies (for names that are only stale in a three.js context). sample must match the pattern and ok must not; tw kb validate checks both. verify = true means the release number still needs a primary-source check.",
   "rules": [
     {
@@ -234,12 +234,13 @@
       "id": "color-management-renamed",
       "pattern": "\\.(?:fromWorkingColorSpace|toWorkingColorSpace)\\s*\\(",
       "since": 177,
-      "status": "deprecated",
-      "message": "ColorManagement.fromWorkingColorSpace() and toWorkingColorSpace() were renamed in r177",
+      "removed": 187,
+      "status": "removed",
+      "message": "ColorManagement.fromWorkingColorSpace() and toWorkingColorSpace() were renamed in r177 and removed in r187",
       "fix": "ColorManagement.workingToColorSpace() and ColorManagement.colorSpaceToWorking()",
       "sample": "THREE.ColorManagement.fromWorkingColorSpace(color, THREE.SRGBColorSpace);",
       "ok": "THREE.ColorManagement.workingToColorSpace(color, THREE.SRGBColorSpace);",
-      "source": "three/src/math/ColorManagement.js (@deprecated, r177)"
+      "source": "three/src/math/ColorManagement.js (@deprecated, r177); absent from the three 0.187.0 tarball (checked 2026-12-21)"
     },
     {
       "id": "usdz-loader",
@@ -278,6 +279,7 @@
       "id": "tsl-pi2",
       "pattern": "\\bPI2\\b",
       "requires": "three/(?:tsl|webgpu)",
+      "unless": "\\b(?:const|let|var)\\s+PI2\\b",
       "since": 181,
       "status": "deprecated",
       "message": "the TSL constant PI2 is deprecated since r181",
@@ -314,12 +316,13 @@
       "id": "tsl-transformed-normals",
       "pattern": "\\btransformed(?:Normal(?:View|World)|ClearcoatNormalView)\\b",
       "since": 178,
-      "status": "deprecated",
-      "message": "transformedNormalView, transformedNormalWorld and transformedClearcoatNormalView are deprecated since r178",
+      "removed": 187,
+      "status": "removed",
+      "message": "transformedNormalView, transformedNormalWorld and transformedClearcoatNormalView were deprecated in r178 and removed in r187",
       "fix": "normalView, normalWorld, clearcoatNormalView",
       "sample": "material.normalNode = transformedNormalView;",
       "ok": "material.normalNode = normalView;",
-      "source": "three/src/nodes/accessors/Normal.js (@deprecated since r178)"
+      "source": "three/src/nodes/accessors/Normal.js (@deprecated since r178); absent from the three 0.187.0 tarball (checked 2026-12-21)"
     },
     {
       "id": "tsl-renamed-r185",
@@ -479,15 +482,203 @@
       "source": "npm tarballs: three 0.181.0 has no PCFSoftShadowMap warning in src/renderers/webgl/WebGLShadowMap.js, 0.182.0 adds warn('WebGLShadowMap: PCFSoftShadowMap has been deprecated. Using PCFShadowMap instead.') (checked 2026-09-26)"
     },
     {
+      "id": "iridescence-thickness-range",
+      "pattern": "\\biridescenceThicknessRange\\b",
+      "since": 187,
+      "status": "deprecated",
+      "message": "MeshPhysicalMaterial.iridescenceThicknessRange (a two-number array) is deprecated since r187",
+      "fix": "iridescenceThicknessMinimum and iridescenceThicknessMaximum, one number each",
+      "sample": "new THREE.MeshPhysicalMaterial({ iridescence: 1, iridescenceThicknessRange: [100, 400] });",
+      "ok": "new THREE.MeshPhysicalMaterial({ iridescence: 1, iridescenceThicknessMinimum: 100, iridescenceThicknessMaximum: 400 });",
+      "source": "three/src/materials/MeshPhysicalMaterial.js (@deprecated since r187)"
+    },
+    {
+      "id": "light-node-library",
+      "pattern": "\\blibrary\\.(?:addLight|getLightNodeClass)\\s*\\(",
+      "since": 187,
+      "status": "deprecated",
+      "message": "renderer.library.addLight() and getLightNodeClass() are deprecated since r187: a light class now carries its own node",
+      "fix": "SunLight.registerNode(SunLightNode), a static method of every Light class; no renderer needed",
+      "sample": "renderer.library.addLight(SunLightNode, SunLight);",
+      "ok": "SunLight.registerNode(SunLightNode);",
+      "source": "three/src/renderers/common/nodes/NodeLibrary.js (@deprecated since r187); Migration Guide 186 to 187"
+    },
+    {
+      "id": "pmrem-cube-uv",
+      "pattern": "\\bCubeUVReflectionMapping\\b|\\bcube_uv_reflection_fragment\\b|\\btextureCubeUV\\s*\\(",
+      "since": 187,
+      "removed": 187,
+      "status": "removed",
+      "message": "since r187 a PMREM environment is a cube render target: CubeUVReflectionMapping, the cube_uv_reflection_fragment chunk and textureCubeUV() are gone",
+      "fix": "sample the cube. GLSL: textureLod(envMap, direction, maxMip * roughness * (2.0 - roughness)); TSL: pmremTexture(envMap, direction, roughness)",
+      "sample": "vec4 env = textureCubeUV(envMap, reflectVec, roughness);",
+      "ok": "vec4 env = textureLod(envMap, reflectVec, maxMip * roughness * (2.0 - roughness));",
+      "source": "npm tarballs: all three names are in three 0.186.1 and absent from 0.187.0 (checked 2026-12-21); Migration Guide 186 to 187"
+    },
+    {
+      "id": "temp-node",
+      "pattern": "\\bTempNode\\b",
+      "since": 187,
+      "status": "deprecated",
+      "message": "TempNode is deprecated since r187: every Node caches a value that is used more than once",
+      "fix": "class MyNode extends Node (from three/webgpu)",
+      "sample": "import { TempNode } from 'three/webgpu'; class MyNode extends TempNode {}",
+      "ok": "import { Node } from 'three/webgpu'; class MyNode extends Node {}",
+      "source": "three/src/nodes/core/TempNode.js (@deprecated, warns in its constructor; first marked in the 0.187.0 tarball)"
+    },
+    {
+      "id": "default-matrix-flags",
+      "pattern": "\\bDEFAULT_MATRIX_(?:WORLD_)?AUTO_UPDATE\\b",
+      "since": 188,
+      "status": "deprecated",
+      "message": "Object3D.DEFAULT_MATRIX_AUTO_UPDATE and DEFAULT_MATRIX_WORLD_AUTO_UPDATE are deprecated since r188",
+      "fix": "set matrixAutoUpdate and matrixWorldAutoUpdate on the objects that need it",
+      "sample": "THREE.Object3D.DEFAULT_MATRIX_AUTO_UPDATE = false;",
+      "ok": "mesh.matrixAutoUpdate = false;",
+      "source": "three/src/core/Object3D.js (@deprecated since r188)"
+    },
+    {
+      "id": "light-probe",
+      "pattern": "\\bLightProbe(?:Node|Generator|Helper(?:GPU)?)?\\b",
+      "since": 188,
+      "removed": 188,
+      "status": "removed",
+      "message": "LightProbe, LightProbeGenerator and LightProbeHelper still import in r188 but light nothing: no renderer reads them",
+      "fix": "scene.environment for even light; LightProbeGrid (WebGPURenderer) or LightProbeGridWebGL (WebGLRenderer) for light that changes with position",
+      "sample": "scene.add(LightProbeGenerator.fromCubeTexture(cube));",
+      "ok": "const probes = new LightProbeGridWebGL(8, 4, 8, 5, 3, 5);",
+      "source": "three/src/lights/LightProbe.js (@deprecated since r188, \"no longer evaluated by WebGLRenderer or WebGPURenderer\"); Migration Guide 187 to 188"
+    },
+    {
+      "id": "gpu-timestamps",
+      "pattern": "\\btrackTimestamp\\b|\\bresolveTimestampsAsync\\s*\\(",
+      "since": 188,
+      "removed": 188,
+      "status": "removed",
+      "message": "WebGPURenderer ignores trackTimestamp since r188 and resolveTimestampsAsync() returns null",
+      "fix": "GPUTimer from three/webgpu: const timer = new GPUTimer(renderer); timer.begin(); renderer.render(scene, camera); const { delta } = await timer.end();",
+      "sample": "const renderer = new THREE.WebGPURenderer({ trackTimestamp: true });",
+      "ok": "const timer = new GPUTimer(renderer);",
+      "source": "three/src/renderers/common/Backend.js, Renderer.js and GPUTimer.js, r188"
+    },
+    {
+      "id": "tsl-set-update-matrix",
+      "pattern": "\\.setUpdateMatrix\\s*\\(",
+      "since": 188,
+      "removed": 188,
+      "status": "removed",
+      "message": "TextureNode.setUpdateMatrix() has no effect since r188, so a texture with explicit UVs loses its offset, repeat and rotation",
+      "fix": "transform the UVs yourself: texture(map, textureMatrix(map).mul(vec3(uv(), 1)).xy)",
+      "sample": "const tex = texture(map, uv()).setUpdateMatrix(true);",
+      "ok": "const tex = texture(map, textureMatrix(map).mul(vec3(uv(), 1)).xy);",
+      "source": "three/src/nodes/accessors/TextureNode.js, r188 (textureMatrix() is new there)"
+    },
+    {
+      "id": "sky-turbidity",
+      "pattern": "\\buniforms(?:\\.|\\[\\s*['\"])turbidity\\b|\\b[sS]ky\\w*\\.turbidity\\b",
+      "requires": "\\bSky(?:Mesh)?\\b",
+      "since": 188,
+      "status": "deprecated",
+      "message": "the turbidity uniform of Sky and SkyMesh is deprecated since r188",
+      "fix": "leave turbidity alone and multiply mieCoefficient by turbidity / 2",
+      "sample": "import { Sky } from 'three/addons/objects/Sky.js'; sky.material.uniforms.turbidity.value = 10;",
+      "ok": "import { Sky } from 'three/addons/objects/Sky.js'; sky.material.uniforms.mieCoefficient.value = 0.005 * 5;",
+      "source": "three/examples/jsm/objects/Sky.js and SkyMesh.js (@deprecated r188)"
+    },
+    {
+      "id": "builtin-gi-context",
+      "pattern": "\\bbuiltinGIContext\\b",
+      "since": 188,
+      "removed": 188,
+      "status": "removed",
+      "message": "builtinGIContext() was removed in r188",
+      "fix": "builtinIndirectDiffuseContext(giNode) for GI and builtinAOContext(aoNode) for AO; the GI node holds irradiance in RGB and coverage in alpha",
+      "sample": "scenePass.contextNode = builtinGIContext(aoNode, giNode);",
+      "ok": "scenePass.contextNode = builtinIndirectDiffuseContext(giNode);",
+      "source": "three/src/nodes/core/ContextNode.js: present in 0.187.0, absent from 0.188.0 (checked 2026-12-21); Migration Guide 187 to 188"
+    },
+    {
+      "id": "ibl-irradiance-glsl",
+      "pattern": "\\biblIrradiance\\b",
+      "since": 188,
+      "removed": 188,
+      "status": "removed",
+      "message": "the iblIrradiance variable was removed from the lighting shaders in r188, so an onBeforeCompile patch that names it stops compiling",
+      "fix": "add to irradiance; RE_IndirectSpecular() lost its irradiance parameter too",
+      "sample": "shader.fragmentShader = shader.fragmentShader.replace('#include <lights_fragment_maps>', 'iblIrradiance += skyLight;');",
+      "ok": "shader.fragmentShader = shader.fragmentShader.replace('#include <lights_fragment_maps>', 'irradiance += skyLight;');",
+      "source": "three/src/renderers/shaders/ShaderChunk/lights_fragment_begin.glsl.js, 0.187.0 against 0.188.0; Migration Guide 187 to 188"
+    },
+    {
+      "id": "webgl-ao-ssr-passes",
+      "pattern": "\\b(?:GTAOPass|SAOPass|SSAOPass|SSRPass)\\b",
+      "since": 188,
+      "removed": 188,
+      "status": "removed",
+      "message": "GTAOPass, SAOPass, SSAOPass and SSRPass were removed in r188: EffectComposer has no ambient occlusion or screen-space reflection pass left",
+      "fix": "WebGPURenderer with ao() (three/addons/tsl/display/GTAONode.js) or ssr() (SSRNode.js); on WebGLRenderer bake the occlusion into aoMap, or stay on three 0.187.0",
+      "sample": "import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';",
+      "ok": "import { ao } from 'three/addons/tsl/display/GTAONode.js';",
+      "source": "npm tarballs: the four files are in three 0.187.0 and absent from 0.188.0 (checked 2026-12-21); Migration Guide 187 to 188"
+    },
+    {
+      "id": "taa-render-pass",
+      "pattern": "\\bTAARenderPass\\b",
+      "since": 188,
+      "removed": 188,
+      "status": "removed",
+      "message": "TAARenderPass was removed in r188",
+      "fix": "SSAARenderPass (still frames) or SMAAPass with EffectComposer; traa() with WebGPURenderer",
+      "sample": "import { TAARenderPass } from 'three/addons/postprocessing/TAARenderPass.js';",
+      "ok": "import { SSAARenderPass } from 'three/addons/postprocessing/SSAARenderPass.js';",
+      "source": "npm tarballs 0.187.0 against 0.188.0 (checked 2026-12-21); Migration Guide 187 to 188 names SSAARenderPass"
+    },
+    {
+      "id": "gamma-correction-shader",
+      "pattern": "\\bGammaCorrectionShader\\b",
+      "since": 188,
+      "removed": 188,
+      "status": "removed",
+      "message": "GammaCorrectionShader was removed in r188",
+      "fix": "composer.addPass(new OutputPass()) as the last pass, or renderer.setEffects([...]), which applies the output colour space itself",
+      "sample": "import { GammaCorrectionShader } from 'three/addons/shaders/GammaCorrectionShader.js';",
+      "ok": "import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';",
+      "source": "npm tarballs 0.187.0 against 0.188.0 (checked 2026-12-21); Migration Guide 187 to 188"
+    },
+    {
+      "id": "removed-addons-r188",
+      "pattern": "\\b(?:postprocessing/SavePass|objects/(?:Refractor|Water2|ReflectorForSSRPass)|misc/ProgressiveLightMap|shaders/(?:ACESFilmicToneMapping|Basic|Blend|DOFMipMap|DepthLimitedBlur|Exposure|FreiChen|GTAO|NormalMap|PoissonDenoise|SAO|SSAO|SSR|SubsurfaceScattering|UnpackDepthRGBA|WaterRefraction)Shader)\\.js\\b",
+      "since": 188,
+      "removed": 188,
+      "status": "removed",
+      "message": "this addon file was removed in r188 (SavePass, Refractor, Water2, ProgressiveLightMap and sixteen example shaders)",
+      "fix": "copy the file from three 0.187.0 into the project, or use the newer one: misc/ProgressiveLightMapGPU.js with WebGPURenderer, objects/Water.js, transmission on MeshPhysicalMaterial for refraction",
+      "sample": "import { Water } from 'three/addons/objects/Water2.js';",
+      "ok": "import { Water } from 'three/addons/objects/Water.js';",
+      "source": "npm tarballs: file lists of examples/jsm in three 0.187.0 and 0.188.0 (checked 2026-12-21); Migration Guide 187 to 188"
+    },
+    {
+      "id": "webgpu-nodes-build",
+      "pattern": "three\\.webgpu\\.nodes\\.js\\b",
+      "since": 188,
+      "removed": 188,
+      "status": "removed",
+      "message": "build/three.webgpu.nodes.js was removed in r188",
+      "fix": "three.webgpu.js; it loads three.nodes.js and three.core.js from the same folder",
+      "sample": "\"three/webgpu\": \"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.nodes.js\"",
+      "ok": "\"three/webgpu\": \"https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.webgpu.js\"",
+      "source": "npm tarballs: build/ of three 0.187.0 and 0.188.0 (checked 2026-12-21)"
+    },
+    {
       "id": "unpinned-cdn",
       "pattern": "(?:cdn\\.jsdelivr\\.net/npm/|unpkg\\.com/|esm\\.sh/)three(?!@\\d+\\.\\d+\\.\\d+)(?=[/@\"'?])",
       "since": 0,
       "status": "pitfall",
       "severity": "warn",
       "message": "three is loaded from a CDN without an exact version, so the page changes under you on the next release",
-      "fix": "pin it: https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js (and the same version for three/addons/)",
+      "fix": "pin it: https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js (and the same version for three/addons/)",
       "sample": "\"three\": \"https://unpkg.com/three/build/three.module.js\"",
-      "ok": "\"three\": \"https://unpkg.com/three@0.186.1/build/three.module.js\"",
+      "ok": "\"three\": \"https://unpkg.com/three@0.188.0/build/three.module.js\"",
       "source": "threewright rule"
     },
     {
@@ -748,7 +939,7 @@
       "fix": "drop the OutputPass from setEffects([...]) and keep renderer.toneMapping and outputColorSpace on the renderer",
       "sample": "renderer.setEffects([bloomPass, new OutputPass()]);",
       "ok": "renderer.setEffects([bloomPass]);",
-      "source": "three r187 build/three.module.js: setEffects() warns that OutputPass is not needed with built-in effects (read in the robinduckett/boo-mas vendored build, 2026-11-18); setEffects and outputBufferType arrived in r182 per ai-docs/research/2026-09-26-core-r160-r186.md"
+      "source": "run on three 0.188.0, 2026-12-21: with the OutputPass in the list three warns and the page is washed out (ai-docs/research/2026-12-21-r187-r188.md); setEffects and outputBufferType arrived in r182 per ai-docs/research/2026-09-26-core-r160-r186.md"
     },
     {
       "id": "composer-without-aa",
@@ -918,6 +1109,22 @@
       "file": "examples/jsm/loaders/VOXLoader.js",
       "line_message": "Accessing result as an array",
       "why": "a runtime shape change (result.chunks[] since r182) that no pattern can see"
+    },
+    {
+      "symbol": "Material.fromJSON",
+      "why": "the marker keeps old JSON files loading (iridescenceThicknessRange inside a saved material); user code never calls it for that"
+    },
+    {
+      "symbol": "NodeMaterial.copy",
+      "why": "three skips its own deprecated iridescenceThicknessRange while copying; nothing for user code to change"
+    },
+    {
+      "symbol": "Sky.deprecateValue",
+      "why": "the internal helper that makes the turbidity uniform warn; the sky-turbidity rule covers the uniform"
+    },
+    {
+      "symbol": "SkyNode.deprecateValue",
+      "why": "see Sky.deprecateValue"
     }
   ]
 }

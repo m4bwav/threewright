@@ -7,11 +7,11 @@ tags: [model-viewer, web component, ar, quick look, scene viewer, product viewer
 applies_to: any
 status: current
 renderer: webgl
-last_verified: 2026-09-26
+last_verified: 2026-12-21
 sources: [https://github.com/google/model-viewer, ai-docs/research/2026-09-26-ecosystem-libraries.md, ai-docs/research/2026-09-26-scenarios-xr-and-testing.md]
 related: [product-viewer, three-vrm]
 package: "@google/model-viewer"
-version_checked: "4.3.1"
+version_checked: "4.4.0"
 ---
 
 # model-viewer
@@ -25,18 +25,18 @@ version_checked: "4.3.1"
 ## Avoid it when
 
 - The project needs custom shaders, many interactive parts, a rules-and-pricing configurator, or a scene that goes beyond one model with lights: use raw three.js or React Three Fiber and keep full control of the scene graph.
-- Precise control over the underlying `three` version matters: the peer range is exactly `^0.183.0`, several minors behind r186; you cannot simply point it at your own newer `three` install.
+- Precise control over the underlying `three` version matters: the peer range is exactly `^0.183.0`, five releases behind r188; you cannot simply point it at your own newer `three` install.
 
 ## Setup
 
-Versions checked 2026-09-26: `@google/model-viewer` 4.3.1 (2026-06-04), peer `three ^0.183.0`. v4.3.0 (2026-06-01) added multi-model scenes; v4.0 switched the default tone mapping to PBR Neutral.
+Versions checked 2026-12-21: `@google/model-viewer` 4.4.0 (2026-10-09), peer `three ^0.183.0`. v4.4.0 opens Quick Look in third-party iOS browsers without an `ios-src`; v4.3.0 (2026-06-01) added multi-model scenes; v4.0 switched the default tone mapping to PBR Neutral.
 
 ```sh
-npm install @google/model-viewer@4.3.1
+npm install @google/model-viewer@4.4.0
 ```
 
 ```html
-<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.3.1/dist/model-viewer.min.js"></script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.4.0/dist/model-viewer.min.js"></script>
 <model-viewer
   src="model.glb" ios-src="model.usdz"
   camera-controls ar shadow-intensity="1" exposure="1"

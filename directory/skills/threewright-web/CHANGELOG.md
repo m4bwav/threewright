@@ -4,6 +4,12 @@ Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261221-1 · 2026-12-21 · Page transitions work across browsers; new library versions
+- because: R-20261221-1
+- files: RESEARCH.md; kb/scenarios/scroll-storytelling.md, kb/scenarios/product-viewer.md, kb/libraries/model-viewer.md, kb/libraries/gsap.md, kb/libraries/lenis.md; templates/scroll-hero, templates/product-viewer
+
+The entries this skill reads carry the new versions and drop the Safari warning. The skill text did not change apart from its Maintenance line, so evals were not re-run.
+
 ### C-20261213-1 · 2026-12-13 · 3D only on tech pages; a product viewer is one section
 - because: user request (technique harvest, taste-skill 2.5.1 motion routing and product views notes)
 - files: SKILL.md (budget list, item 1)

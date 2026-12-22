@@ -7,7 +7,7 @@ tags: [tsl, compute, particles, vfx, instancedArray, storage-buffer, lifetime-cu
 applies_to: ">=r171"
 status: current
 renderer: webgpu
-last_verified: 2026-11-28
+last_verified: 2026-12-21
 sources: [https://github.com/mustache-dev/Three-VFX, https://threejs.org/examples/webgpu_compute_particles.html]
 related: [tsl, transparency-and-blending, performance, generative-art]
 template: html-webgpu
@@ -45,9 +45,9 @@ The pattern, in five parts:
   <script type="importmap">
   {
     "imports": {
-      "three": "https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.webgpu.js",
-      "three/webgpu": "https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.webgpu.js",
-      "three/tsl": "https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.tsl.js"
+      "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.webgpu.js",
+      "three/webgpu": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.webgpu.js",
+      "three/tsl": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.tsl.js"
     }
   }
   </script>
@@ -175,3 +175,4 @@ Open with `?webgl` to force the WebGL2 backend: the same compute nodes run there
 - A curve texture with one row per curve set lets many emitters share one texture: pass the row as a uniform v coordinate.
 - When the WebGL2 fallback is too slow for large N, Three-VFX's answer is a CPU simulation writing to plain attributes; measure with `tw check` before adding one.
 - 2026-11-28: added from the technique harvest (item three-vfx).
+- 2026-12-21: run again on r188 (0.188.0): `tw check` result OK, the same picture as on r186.

@@ -45,14 +45,14 @@
    "applies_to": "any",
    "status": "current",
    "renderer": "both",
-   "last_verified": "2026-11-28",
+   "last_verified": "2026-12-21",
    "sections": [
     "Essentials",
     "Pitfalls",
     "Verify",
     "Notes"
    ],
-   "bytes": 6892
+   "bytes": 7366
   },
   {
    "slug": "animation-and-time",
@@ -87,7 +87,7 @@
    "kind": "topic",
    "path": "topics/bundle-size.md",
    "title": "Bundle size",
-   "summary": "Measured gzip sizes for each entry point and build file in r186, and why WebGPU costs about 1.6x WebGL for a minimal scene.",
+   "summary": "Measured gzip sizes for each entry point and build file in r188, and why WebGPU costs about 1.7x WebGL for a minimal scene.",
    "tags": [
     "bundle size",
     "gzip",
@@ -96,17 +96,17 @@
     "webgpu",
     "webgl"
    ],
-   "applies_to": "r186",
+   "applies_to": ">=r188",
    "status": "current",
    "renderer": "both",
-   "last_verified": "2026-09-26",
+   "last_verified": "2026-12-21",
    "sections": [
     "Essentials",
     "Pitfalls",
     "Verify",
     "Notes"
    ],
-   "bytes": 7186
+   "bytes": 7475
   },
   {
    "slug": "cameras-and-controls",
@@ -133,7 +133,7 @@
     "Verify",
     "Notes"
    ],
-   "bytes": 5698
+   "bytes": 5589
   },
   {
    "slug": "color-management",
@@ -168,7 +168,7 @@
    "kind": "topic",
    "path": "topics/gaussian-splats.md",
    "title": "Gaussian splats",
-   "summary": "The native r186 splat renderer versus Spark, splat file formats, and which one to reach for by scene size.",
+   "summary": "The native three.js splat renderer versus Spark, splat file formats, and which one to reach for by scene size.",
    "tags": [
     "gaussian splat",
     "spark",
@@ -178,17 +178,17 @@
     "splat",
     "radiance fields"
    ],
-   "applies_to": "r186",
+   "applies_to": ">=r186",
    "status": "current",
    "renderer": "webgpu",
-   "last_verified": "2026-09-26",
+   "last_verified": "2026-12-21",
    "sections": [
     "Essentials",
     "Pitfalls",
     "Verify",
     "Notes"
    ],
-   "bytes": 6099
+   "bytes": 7398
   },
   {
    "slug": "headless-and-ci",
@@ -209,21 +209,21 @@
    "applies_to": "any",
    "status": "current",
    "renderer": "both",
-   "last_verified": "2026-10-11",
+   "last_verified": "2026-12-21",
    "sections": [
     "Essentials",
     "Pitfalls",
     "Verify",
     "Notes"
    ],
-   "bytes": 5959
+   "bytes": 7056
   },
   {
    "slug": "import-maps-and-builds",
    "kind": "topic",
    "path": "topics/import-maps-and-builds.md",
    "title": "Import maps, entry points and builds",
-   "summary": "How to load three r186 without a bundler (pinned import map) or with one, which build files exist, and the entry points three, three/addons, three/webgpu and three/tsl.",
+   "summary": "How to load three r188 without a bundler (pinned import map) or with one, which build files exist, and the entry points three, three/addons, three/webgpu and three/tsl.",
    "tags": [
     "import map",
     "cdn",
@@ -239,7 +239,7 @@
    "applies_to": ">=r161",
    "status": "current",
    "renderer": "both",
-   "last_verified": "2026-09-26",
+   "last_verified": "2026-12-21",
    "template": "html-importmap",
    "sections": [
     "Essentials",
@@ -248,7 +248,7 @@
     "Verify",
     "Notes"
    ],
-   "bytes": 5782
+   "bytes": 6338
   },
   {
    "slug": "lighting-and-shadows",
@@ -269,7 +269,7 @@
    "applies_to": ">=r165",
    "status": "current",
    "renderer": "both",
-   "last_verified": "2026-10-25",
+   "last_verified": "2026-12-21",
    "template": "html-importmap",
    "sections": [
     "Essentials",
@@ -277,14 +277,14 @@
     "Verify",
     "Notes"
    ],
-   "bytes": 7821
+   "bytes": 8967
   },
   {
    "slug": "llm-mistakes",
    "kind": "topic",
    "path": "topics/llm-mistakes.md",
    "title": "How LLMs get three.js wrong",
-   "summary": "The recurring mistake classes models make writing three.js code, ordered by frequency, with the r186 fix for each.",
+   "summary": "The recurring mistake classes models make writing three.js code, ordered by frequency, with the current fix for each.",
    "tags": [
     "llm",
     "mistakes",
@@ -293,24 +293,24 @@
     "lint",
     "era mixing"
    ],
-   "applies_to": "r186",
+   "applies_to": ">=r186",
    "status": "current",
    "renderer": "both",
-   "last_verified": "2026-09-26",
+   "last_verified": "2026-12-21",
    "sections": [
     "Essentials",
     "Pitfalls",
     "Verify",
     "Notes"
    ],
-   "bytes": 5962
+   "bytes": 6390
   },
   {
    "slug": "loaders-and-assets",
    "kind": "topic",
    "path": "topics/loaders-and-assets.md",
    "title": "Loaders and asset formats",
-   "summary": "Which loader to use for a format in r186, current names for renamed HDR and text loaders, and the decoders glTF needs.",
+   "summary": "Which loader to use for a format, current names for renamed HDR and text loaders, and the decoders glTF needs.",
    "tags": [
     "loader",
     "gltf",
@@ -324,7 +324,7 @@
    "applies_to": ">=r180",
    "status": "current",
    "renderer": "both",
-   "last_verified": "2026-09-26",
+   "last_verified": "2026-12-21",
    "template": "html-importmap",
    "sections": [
     "Essentials",
@@ -332,7 +332,7 @@
     "Verify",
     "Notes"
    ],
-   "bytes": 5328
+   "bytes": 5769
   },
   {
    "slug": "materials",
@@ -351,7 +351,7 @@
    "applies_to": ">=r181",
    "status": "current",
    "renderer": "both",
-   "last_verified": "2026-11-19",
+   "last_verified": "2026-12-21",
    "template": "html-importmap",
    "sections": [
     "Essentials",
@@ -359,7 +359,7 @@
     "Verify",
     "Notes"
    ],
-   "bytes": 6111
+   "bytes": 6965
   },
   {
    "slug": "memory-and-disposal",
@@ -379,7 +379,7 @@
    "applies_to": ">=r186",
    "status": "current",
    "renderer": "both",
-   "last_verified": "2026-09-26",
+   "last_verified": "2026-12-21",
    "template": "html-importmap",
    "sections": [
     "Essentials",
@@ -387,7 +387,7 @@
     "Verify",
     "Notes"
    ],
-   "bytes": 4619
+   "bytes": 4940
   },
   {
    "slug": "models-for-the-web",
@@ -446,7 +446,7 @@
     "Verify",
     "Notes"
    ],
-   "bytes": 13261
+   "bytes": 13733
   },
   {
    "slug": "post-processing",
@@ -463,12 +463,17 @@
     "outputpass",
     "seteffects",
     "hdr",
-    "halffloattype"
+    "halffloattype",
+    "ambient occlusion",
+    "gtao",
+    "ssao",
+    "ssr",
+    "n8ao"
    ],
    "applies_to": ">=r183",
    "status": "current",
    "renderer": "both",
-   "last_verified": "2026-10-25",
+   "last_verified": "2026-12-21",
    "template": "html-importmap",
    "sections": [
     "Essentials",
@@ -476,7 +481,7 @@
     "Verify",
     "Notes"
    ],
-   "bytes": 7312
+   "bytes": 9481
   },
   {
    "slug": "raycasting-and-picking",
@@ -510,7 +515,7 @@
    "kind": "topic",
    "path": "topics/renderer-choice.md",
    "title": "Choosing WebGLRenderer or WebGPURenderer",
-   "summary": "Which renderer to default to per scenario in r186, why, and what breaks if you pick the wrong one.",
+   "summary": "Which renderer to default to per scenario in r188, why, and what breaks if you pick the wrong one.",
    "tags": [
     "renderer",
     "webgl",
@@ -523,7 +528,7 @@
    "applies_to": ">=r167",
    "status": "current",
    "renderer": "both",
-   "last_verified": "2026-09-26",
+   "last_verified": "2026-12-21",
    "template": "html-importmap",
    "sections": [
     "Essentials",
@@ -531,7 +536,7 @@
     "Verify",
     "Notes"
    ],
-   "bytes": 5750
+   "bytes": 6468
   },
   {
    "slug": "testing",
@@ -576,7 +581,7 @@
    "applies_to": ">=r186",
    "status": "current",
    "renderer": "webgl",
-   "last_verified": "2026-09-26",
+   "last_verified": "2026-12-21",
    "template": "html-importmap",
    "sections": [
     "Essentials",
@@ -584,7 +589,7 @@
     "Verify",
     "Notes"
    ],
-   "bytes": 4684
+   "bytes": 4569
   },
   {
    "slug": "transparency-and-blending",
@@ -620,14 +625,14 @@
     "Verify",
     "Notes"
    ],
-   "bytes": 7095
+   "bytes": 7099
   },
   {
    "slug": "tsl",
    "kind": "topic",
    "path": "topics/tsl.md",
    "title": "TSL (Three.js Shading Language)",
-   "summary": "What TSL is, its entry point and renamed functions, node materials, compute, and where it does and does not reach WebGLRenderer in r186.",
+   "summary": "What TSL is, its entry point and renamed functions, node materials, compute, and where it does and does not reach WebGLRenderer in r188.",
    "tags": [
     "tsl",
     "node material",
@@ -641,7 +646,7 @@
    "applies_to": ">=r171",
    "status": "current",
    "renderer": "both",
-   "last_verified": "2026-09-26",
+   "last_verified": "2026-12-21",
    "template": "html-webgpu",
    "sections": [
     "Essentials",
@@ -649,14 +654,14 @@
     "Verify",
     "Notes"
    ],
-   "bytes": 8335
+   "bytes": 9397
   },
   {
    "slug": "webgpu-support",
    "kind": "topic",
    "path": "topics/webgpu-support.md",
    "title": "WebGPU browser support and its WebGL 2 fallback",
-   "summary": "Real WebGPU reach by browser and platform in September 2026, compatibility mode limits, and why WebGPURenderer needs a tested fallback rather than a promise.",
+   "summary": "Real WebGPU reach by browser and platform in December 2026, compatibility mode limits, and why WebGPURenderer needs a tested fallback rather than a promise.",
    "tags": [
     "webgpu",
     "webgl2",
@@ -670,21 +675,21 @@
    "applies_to": ">=r156",
    "status": "current",
    "renderer": "webgpu",
-   "last_verified": "2026-09-26",
+   "last_verified": "2026-12-21",
    "sections": [
     "Essentials",
     "Pitfalls",
     "Verify",
     "Notes"
    ],
-   "bytes": 5434
+   "bytes": 5665
   },
   {
    "slug": "webxr",
    "kind": "topic",
    "path": "topics/webxr.md",
    "title": "WebXR",
-   "summary": "Device support in September 2026, why Quest stays on WebGLRenderer, and the performance and input differences across headsets.",
+   "summary": "Device support in December 2026, why XR pages stay on WebGLRenderer, and the performance and input differences across headsets.",
    "tags": [
     "webxr",
     "vr",
@@ -697,14 +702,14 @@
    "applies_to": ">=r185",
    "status": "current",
    "renderer": "webgl",
-   "last_verified": "2026-09-26",
+   "last_verified": "2026-12-21",
    "sections": [
     "Essentials",
     "Pitfalls",
     "Verify",
     "Notes"
    ],
-   "bytes": 5385
+   "bytes": 6062
   },
   {
    "slug": "3d-chart-in-docs",
@@ -728,7 +733,7 @@
    "applies_to": ">=r161",
    "status": "current",
    "renderer": "webgl",
-   "last_verified": "2026-09-26",
+   "last_verified": "2026-12-21",
    "sections": [
     "When",
     "Stack",
@@ -737,7 +742,7 @@
     "Verify",
     "Notes"
    ],
-   "bytes": 7262
+   "bytes": 7461
   },
   {
    "slug": "architecture-bim-cad",
@@ -798,14 +803,14 @@
     "Verify",
     "Notes"
    ],
-   "bytes": 4340
+   "bytes": 4594
   },
   {
    "slug": "claude-artifacts-and-chat",
    "kind": "scenario",
    "path": "scenarios/claude-artifacts-and-chat.md",
    "title": "Three.js in Claude artifacts and chat",
-   "summary": "Claude artifacts load three.js from jsDelivr through an import map; pin the exact version, build offline-safe lighting, and budget the page for a sandboxed, no-CDN-write environment.",
+   "summary": "Claude artifacts load three.js from jsDelivr through an import map but block every other request; pin the version, light without files, and embed models in the page.",
    "tags": [
     "claude",
     "artifact",
@@ -819,7 +824,7 @@
    "applies_to": ">=r161",
    "status": "current",
    "renderer": "webgl",
-   "last_verified": "2026-09-26",
+   "last_verified": "2026-12-21",
    "template": "html-importmap",
    "sections": [
     "When",
@@ -829,7 +834,7 @@
     "Verify",
     "Notes"
    ],
-   "bytes": 5053
+   "bytes": 5631
   },
   {
    "slug": "games",
@@ -850,7 +855,7 @@
    "applies_to": ">=r183",
    "status": "current",
    "renderer": "webgpu",
-   "last_verified": "2026-09-26",
+   "last_verified": "2026-12-21",
    "template": "game-starter",
    "sections": [
     "When",
@@ -860,7 +865,7 @@
     "Verify",
     "Notes"
    ],
-   "bytes": 7187
+   "bytes": 7348
   },
   {
    "slug": "generative-art",
@@ -953,7 +958,7 @@
    "applies_to": ">=r167",
    "status": "current",
    "renderer": "webgl",
-   "last_verified": "2026-09-26",
+   "last_verified": "2026-12-21",
    "template": "product-viewer",
    "sections": [
     "When",
@@ -963,7 +968,7 @@
     "Verify",
     "Notes"
    ],
-   "bytes": 5900
+   "bytes": 6085
   },
   {
    "slug": "scientific-visualization",
@@ -1014,7 +1019,7 @@
    "applies_to": ">=r167",
    "status": "current",
    "renderer": "webgl",
-   "last_verified": "2026-09-26",
+   "last_verified": "2026-12-21",
    "template": "scroll-hero",
    "sections": [
     "When",
@@ -1025,14 +1030,14 @@
     "Verify",
     "Notes"
    ],
-   "bytes": 5874
+   "bytes": 6047
   },
   {
    "slug": "splat-scenes",
    "kind": "scenario",
    "path": "scenarios/splat-scenes.md",
    "title": "Gaussian splat scenes",
-   "summary": "Split by scene size: three r186's native WebGPU splat renderer for small to medium scenes, Spark on WebGL2 for large or streamed ones; KHR_gaussian_splatting is now ratified.",
+   "summary": "Split by scene size: three's native WebGPU splat renderer (r186+) for small to medium scenes, Spark on WebGL2 for large or streamed ones; KHR_gaussian_splatting is ratified.",
    "tags": [
     "gaussian splats",
     "splatting",
@@ -1043,10 +1048,10 @@
     "spz",
     "webgpu"
    ],
-   "applies_to": "r186",
+   "applies_to": ">=r186",
    "status": "current",
    "renderer": "webgpu",
-   "last_verified": "2026-09-26",
+   "last_verified": "2026-12-21",
    "template": "html-webgpu",
    "sections": [
     "When",
@@ -1056,7 +1061,7 @@
     "Verify",
     "Notes"
    ],
-   "bytes": 5184
+   "bytes": 5551
   },
   {
    "slug": "video-and-turntables",
@@ -1079,17 +1084,18 @@
    "applies_to": ">=r152",
    "status": "current",
    "renderer": "webgl",
-   "last_verified": "2026-09-26",
+   "last_verified": "2026-12-21",
    "template": "video-turntable",
    "sections": [
     "When",
     "Stack",
     "Build",
     "Pitfalls",
+    "Budgets",
     "Verify",
     "Notes"
    ],
-   "bytes": 6184
+   "bytes": 7602
   },
   {
    "slug": "xr-experiences",
@@ -1110,7 +1116,7 @@
    "applies_to": ">=r185",
    "status": "current",
    "renderer": "webgl",
-   "last_verified": "2026-09-26",
+   "last_verified": "2026-12-21",
    "template": "html-importmap",
    "sections": [
     "When",
@@ -1120,7 +1126,7 @@
     "Verify",
     "Notes"
    ],
-   "bytes": 4883
+   "bytes": 5068
   },
   {
    "slug": "3d-tiles-renderer",
@@ -1140,9 +1146,9 @@
    "applies_to": ">=r167",
    "status": "current",
    "renderer": "webgl",
-   "last_verified": "2026-09-26",
+   "last_verified": "2026-12-21",
    "package": "3d-tiles-renderer",
-   "version_checked": "0.5.3",
+   "version_checked": "0.5.5",
    "sections": [
     "Use it for",
     "Avoid it when",
@@ -1150,7 +1156,7 @@
     "Pitfalls",
     "Notes"
    ],
-   "bytes": 3305
+   "bytes": 3404
   },
   {
    "slug": "camera-controls",
@@ -1227,9 +1233,9 @@
    "applies_to": "any",
    "status": "current",
    "renderer": "none",
-   "last_verified": "2026-09-26",
+   "last_verified": "2026-12-21",
    "package": "@deck.gl/core",
-   "version_checked": "9.4.0",
+   "version_checked": "9.4.2",
    "sections": [
     "Use it for",
     "Avoid it when",
@@ -1237,7 +1243,7 @@
     "Pitfalls",
     "Notes"
    ],
-   "bytes": 2927
+   "bytes": 3083
   },
   {
    "slug": "drei",
@@ -1258,7 +1264,7 @@
    "applies_to": ">=r159",
    "status": "current",
    "renderer": "both",
-   "last_verified": "2026-09-26",
+   "last_verified": "2026-12-21",
    "package": "@react-three/drei",
    "version_checked": "10.7.9",
    "template": "r3f",
@@ -1269,7 +1275,7 @@
     "Pitfalls",
     "Notes"
    ],
-   "bytes": 4030
+   "bytes": 4029
   },
   {
    "slug": "globe-gl",
@@ -1337,7 +1343,7 @@
    "kind": "library",
    "path": "libraries/gltfpack.md",
    "title": "gltfpack",
-   "summary": "One-shot CLI GLB compressor built on meshoptimizer; writes Meshopt-compressed glTF that three r186's loader reads natively.",
+   "summary": "One-shot CLI GLB compressor built on meshoptimizer; writes Meshopt-compressed glTF that three's GLTFLoader reads with its own decoder.",
    "tags": [
     "gltf",
     "glb",
@@ -1350,7 +1356,7 @@
    "applies_to": "any",
    "status": "current",
    "renderer": "none",
-   "last_verified": "2026-09-26",
+   "last_verified": "2026-12-21",
    "package": "gltfpack",
    "version_checked": "1.3.0",
    "sections": [
@@ -1360,7 +1366,7 @@
     "Pitfalls",
     "Notes"
    ],
-   "bytes": 2595
+   "bytes": 2661
   },
   {
    "slug": "gsap",
@@ -1379,9 +1385,9 @@
    "applies_to": "any",
    "status": "current",
    "renderer": "none",
-   "last_verified": "2026-09-26",
+   "last_verified": "2026-12-21",
    "package": "gsap",
-   "version_checked": "3.15.0",
+   "version_checked": "3.15.1",
    "sections": [
     "Use it for",
     "Avoid it when",
@@ -1389,14 +1395,14 @@
     "Pitfalls",
     "Notes"
    ],
-   "bytes": 3350
+   "bytes": 3492
   },
   {
    "slug": "iwsdk",
    "kind": "library",
    "path": "libraries/iwsdk.md",
    "title": "Immersive Web SDK (IWSDK)",
-   "summary": "Meta's three.js-plus-ECS framework for Quest-first WebXR, with the most complete agent tooling (an MCP runtime) of any three.js-based stack; still pins an old three fork.",
+   "summary": "Meta's three.js-plus-ECS framework for Quest-first WebXR, with the most complete agent tooling (an MCP runtime) of any three.js-based stack; pins a three fork that trails the current release.",
    "tags": [
     "iwsdk",
     "webxr",
@@ -1410,9 +1416,9 @@
    "applies_to": ">=r159",
    "status": "current",
    "renderer": "webgl",
-   "last_verified": "2026-09-26",
+   "last_verified": "2026-12-21",
    "package": "@iwsdk/core",
-   "version_checked": "1.0.0-rc.2",
+   "version_checked": "1.2.0",
    "sections": [
     "Use it for",
     "Avoid it when",
@@ -1420,7 +1426,7 @@
     "Pitfalls",
     "Notes"
    ],
-   "bytes": 3650
+   "bytes": 3563
   },
   {
    "slug": "jolt-physics",
@@ -1439,9 +1445,9 @@
    "applies_to": ">=r159",
    "status": "current",
    "renderer": "none",
-   "last_verified": "2026-09-26",
+   "last_verified": "2026-12-21",
    "package": "jolt-physics",
-   "version_checked": "1.1.0",
+   "version_checked": "1.1.2",
    "sections": [
     "Use it for",
     "Avoid it when",
@@ -1449,7 +1455,7 @@
     "Pitfalls",
     "Notes"
    ],
-   "bytes": 3475
+   "bytes": 3541
   },
   {
    "slug": "lenis",
@@ -1467,9 +1473,9 @@
    "applies_to": "any",
    "status": "current",
    "renderer": "none",
-   "last_verified": "2026-09-26",
+   "last_verified": "2026-12-21",
    "package": "lenis",
-   "version_checked": "1.3.26",
+   "version_checked": "1.3.32",
    "sections": [
     "Use it for",
     "Avoid it when",
@@ -1477,7 +1483,7 @@
     "Pitfalls",
     "Notes"
    ],
-   "bytes": 2815
+   "bytes": 2904
   },
   {
    "slug": "lil-gui",
@@ -1496,7 +1502,7 @@
    "applies_to": "any",
    "status": "current",
    "renderer": "none",
-   "last_verified": "2026-09-26",
+   "last_verified": "2026-12-21",
    "package": "lil-gui",
    "version_checked": "0.21.0",
    "sections": [
@@ -1525,9 +1531,9 @@
    "applies_to": "any",
    "status": "current",
    "renderer": "webgl",
-   "last_verified": "2026-09-26",
+   "last_verified": "2026-12-21",
    "package": "@google/model-viewer",
-   "version_checked": "4.3.1",
+   "version_checked": "4.4.0",
    "sections": [
     "Use it for",
     "Avoid it when",
@@ -1535,7 +1541,7 @@
     "Pitfalls",
     "Notes"
    ],
-   "bytes": 3167
+   "bytes": 3240
   },
   {
    "slug": "needle-engine",
@@ -1555,9 +1561,9 @@
    "applies_to": ">=r159",
    "status": "current",
    "renderer": "both",
-   "last_verified": "2026-09-26",
+   "last_verified": "2026-12-21",
    "package": "@needle-tools/engine",
-   "version_checked": "5.1.13",
+   "version_checked": "5.1.16",
    "sections": [
     "Use it for",
     "Avoid it when",
@@ -1565,7 +1571,7 @@
     "Pitfalls",
     "Notes"
    ],
-   "bytes": 3148
+   "bytes": 3086
   },
   {
    "slug": "plotly",
@@ -1586,9 +1592,9 @@
    "applies_to": "any",
    "status": "current",
    "renderer": "none",
-   "last_verified": "2026-09-26",
+   "last_verified": "2026-12-21",
    "package": "plotly.js",
-   "version_checked": "4.1.1",
+   "version_checked": "4.3.1",
    "sections": [
     "Use it for",
     "Avoid it when",
@@ -1596,14 +1602,14 @@
     "Pitfalls",
     "Notes"
    ],
-   "bytes": 3466
+   "bytes": 3609
   },
   {
    "slug": "postprocessing",
    "kind": "library",
    "path": "libraries/postprocessing.md",
    "title": "postprocessing (pmndrs)",
-   "summary": "Merged effect passes for WebGLRenderer (bloom, AO, DoF, and more); the WebGL-only alternative to three's own EffectComposer, with no WebGPU plan.",
+   "summary": "Merged effect passes for WebGLRenderer (bloom, AO, DoF, and more); the WebGL-only alternative to three's own EffectComposer.",
    "tags": [
     "postprocessing",
     "bloom",
@@ -1615,9 +1621,9 @@
    "applies_to": ">=r168",
    "status": "current",
    "renderer": "webgl",
-   "last_verified": "2026-09-26",
+   "last_verified": "2026-12-21",
    "package": "postprocessing",
-   "version_checked": "6.39.5",
+   "version_checked": "6.39.6",
    "sections": [
     "Use it for",
     "Avoid it when",
@@ -1625,7 +1631,7 @@
     "Pitfalls",
     "Notes"
    ],
-   "bytes": 3260
+   "bytes": 3668
   },
   {
    "slug": "rapier",
@@ -1645,7 +1651,7 @@
    "applies_to": ">=r159",
    "status": "current",
    "renderer": "none",
-   "last_verified": "2026-09-26",
+   "last_verified": "2026-12-21",
    "package": "@dimforge/rapier3d-compat",
    "version_checked": "0.21.0",
    "template": "game-starter",
@@ -1656,7 +1662,7 @@
     "Pitfalls",
     "Notes"
    ],
-   "bytes": 4468
+   "bytes": 4933
   },
   {
    "slug": "react-three-a11y",
@@ -1691,7 +1697,7 @@
    "kind": "library",
    "path": "libraries/react-three-fiber.md",
    "title": "React Three Fiber (R3F)",
-   "summary": "React renderer for three.js; v9.8 is the stable line for React 19.3, v10 is an alpha with WebGPU-first hooks; when to use it, how to set it up, and what trips agents.",
+   "summary": "React renderer for three.js; v9.8 is the stable line for React 19.3, v10 is a beta that defaults to WebGPURenderer; when to use it, how to set it up, and what trips agents.",
    "tags": [
     "react",
     "r3f",
@@ -1705,9 +1711,9 @@
    "applies_to": ">=r156",
    "status": "current",
    "renderer": "both",
-   "last_verified": "2026-09-26",
+   "last_verified": "2026-12-21",
    "package": "@react-three/fiber",
-   "version_checked": "9.8.1",
+   "version_checked": "9.8.2",
    "template": "r3f",
    "sections": [
     "Use it for",
@@ -1716,7 +1722,7 @@
     "Pitfalls",
     "Notes"
    ],
-   "bytes": 4422
+   "bytes": 5226
   },
   {
    "slug": "react-three-rapier",
@@ -1736,7 +1742,7 @@
    "applies_to": ">=r159",
    "status": "current",
    "renderer": "none",
-   "last_verified": "2026-09-26",
+   "last_verified": "2026-12-21",
    "package": "@react-three/rapier",
    "version_checked": "2.2.0",
    "template": "r3f",
@@ -1754,7 +1760,7 @@
    "kind": "library",
    "path": "libraries/spark.md",
    "title": "Spark",
-   "summary": "The most capable three.js Gaussian-splat engine, with streaming LoD and a GPU virtual memory pool; WebGL2 only in official releases, versus r186's native WebGPU splat renderer.",
+   "summary": "The most capable three.js Gaussian-splat engine, with streaming LoD and a GPU virtual memory pool; WebGL2 only in official releases, versus three's native WebGPU splat renderer.",
    "tags": [
     "spark",
     "gaussian splats",
@@ -1766,9 +1772,9 @@
    "applies_to": ">=r180",
    "status": "current",
    "renderer": "webgl",
-   "last_verified": "2026-09-26",
+   "last_verified": "2026-12-21",
    "package": "@sparkjsdev/spark",
-   "version_checked": "2.2.0",
+   "version_checked": "2.4.0",
    "sections": [
     "Use it for",
     "Avoid it when",
@@ -1776,7 +1782,7 @@
     "Pitfalls",
     "Notes"
    ],
-   "bytes": 2989
+   "bytes": 3499
   },
   {
    "slug": "stats-gl",
@@ -1842,7 +1848,7 @@
    "kind": "library",
    "path": "libraries/three-mesh-bvh.md",
    "title": "three-mesh-bvh",
-   "summary": "Fast raycasts, shapecasts and BVH-based capsule collision against level meshes; 0.9.15 adds a WebGPU TSL/WGSL compute path alongside the pure-JS one.",
+   "summary": "Fast raycasts, shapecasts and BVH-based capsule collision against level meshes, with a WebGPU compute path for raycasts in shaders.",
    "tags": [
     "bvh",
     "raycasting",
@@ -1855,9 +1861,9 @@
    "applies_to": ">=r159",
    "status": "current",
    "renderer": "both",
-   "last_verified": "2026-09-26",
+   "last_verified": "2026-12-21",
    "package": "three-mesh-bvh",
-   "version_checked": "0.9.15",
+   "version_checked": "0.10.1",
    "sections": [
     "Use it for",
     "Avoid it when",
@@ -1865,7 +1871,7 @@
     "Pitfalls",
     "Notes"
    ],
-   "bytes": 3336
+   "bytes": 4499
   },
   {
    "slug": "three-stdlib",
@@ -1913,9 +1919,9 @@
    "applies_to": ">=r167",
    "status": "current",
    "renderer": "both",
-   "last_verified": "2026-09-26",
+   "last_verified": "2026-12-21",
    "package": "@pixiv/three-vrm",
-   "version_checked": "3.5.5",
+   "version_checked": "3.6.1",
    "sections": [
     "Use it for",
     "Avoid it when",
@@ -1923,14 +1929,14 @@
     "Pitfalls",
     "Notes"
    ],
-   "bytes": 3358
+   "bytes": 3555
   },
   {
    "slug": "threlte",
    "kind": "library",
    "path": "libraries/threlte.md",
    "title": "Threlte",
-   "summary": "Svelte 5 renderer for three.js; v8 supports WebGPU through a createRenderer prop, ahead of the equivalent React and Vue integrations.",
+   "summary": "Svelte 5 renderer for three.js; v8 has a WebGPU entry for core and extras, with some extras still WebGL only.",
    "tags": [
     "svelte",
     "threlte",
@@ -1941,9 +1947,9 @@
    "applies_to": ">=r172",
    "status": "current",
    "renderer": "both",
-   "last_verified": "2026-09-26",
+   "last_verified": "2026-12-21",
    "package": "@threlte/core",
-   "version_checked": "8.6.1",
+   "version_checked": "8.7.0",
    "sections": [
     "Use it for",
     "Avoid it when",
@@ -1951,14 +1957,14 @@
     "Pitfalls",
     "Notes"
    ],
-   "bytes": 2825
+   "bytes": 3177
   },
   {
    "slug": "tresjs",
    "kind": "library",
    "path": "libraries/tresjs.md",
    "title": "TresJS",
-   "summary": "Vue 3 renderer for three.js, the Vue equivalent of React Three Fiber; v5 is stable on WebGL, with experimental WebGPU through a renderer factory.",
+   "summary": "Vue 3 renderer for three.js, the Vue equivalent of React Three Fiber; v5 is stable on WebGL and has experimental /webgpu entries for core, cientos and post-processing.",
    "tags": [
     "vue",
     "tresjs",
@@ -1970,9 +1976,9 @@
    "applies_to": ">=r159",
    "status": "current",
    "renderer": "both",
-   "last_verified": "2026-09-26",
+   "last_verified": "2026-12-21",
    "package": "@tresjs/core",
-   "version_checked": "5.9.0",
+   "version_checked": "5.13.0",
    "sections": [
     "Use it for",
     "Avoid it when",
@@ -1980,7 +1986,7 @@
     "Pitfalls",
     "Notes"
    ],
-   "bytes": 2932
+   "bytes": 2979
   },
   {
    "slug": "troika-three-text",
@@ -1999,9 +2005,9 @@
    "applies_to": ">=r159",
    "status": "current",
    "renderer": "webgl",
-   "last_verified": "2026-09-26",
+   "last_verified": "2026-12-21",
    "package": "troika-three-text",
-   "version_checked": "0.52.5",
+   "version_checked": "0.54.0",
    "sections": [
     "Use it for",
     "Avoid it when",
@@ -2009,7 +2015,7 @@
     "Pitfalls",
     "Notes"
    ],
-   "bytes": 3247
+   "bytes": 3284
   },
   {
    "slug": "adaptive-quality",
@@ -2086,7 +2092,7 @@
    "applies_to": ">=r155",
    "status": "current",
    "renderer": "webgl",
-   "last_verified": "2026-10-25",
+   "last_verified": "2026-12-21",
    "template": "html-importmap",
    "sections": [
     "Goal",
@@ -2094,7 +2100,7 @@
     "Verify",
     "Notes"
    ],
-   "bytes": 6179
+   "bytes": 6273
   },
   {
    "slug": "bloom-webgpu",
@@ -2113,7 +2119,7 @@
    "applies_to": ">=r186",
    "status": "current",
    "renderer": "webgpu",
-   "last_verified": "2026-09-26",
+   "last_verified": "2026-12-21",
    "template": "html-webgpu",
    "sections": [
     "Goal",
@@ -2121,7 +2127,7 @@
     "Verify",
     "Notes"
    ],
-   "bytes": 6331
+   "bytes": 6427
   },
   {
    "slug": "capture-stills-and-video",
@@ -2172,7 +2178,7 @@
    "applies_to": ">=r186",
    "status": "current",
    "renderer": "webgl",
-   "last_verified": "2026-09-26",
+   "last_verified": "2026-12-21",
    "template": "html-importmap",
    "sections": [
     "Goal",
@@ -2180,7 +2186,7 @@
     "Verify",
     "Notes"
    ],
-   "bytes": 5695
+   "bytes": 5789
   },
   {
    "slug": "dispose-a-scene",
@@ -2195,10 +2201,10 @@
     "traverse",
     "renderer.info"
    ],
-   "applies_to": "r186",
+   "applies_to": ">=r186",
    "status": "current",
    "renderer": "both",
-   "last_verified": "2026-09-26",
+   "last_verified": "2026-12-21",
    "template": "html-importmap",
    "sections": [
     "Goal",
@@ -2206,7 +2212,7 @@
     "Verify",
     "Notes"
    ],
-   "bytes": 5268
+   "bytes": 5408
   },
   {
    "slug": "environment-lighting",
@@ -2278,7 +2284,7 @@
    "applies_to": ">=r171",
    "status": "current",
    "renderer": "webgpu",
-   "last_verified": "2026-11-11",
+   "last_verified": "2026-12-21",
    "template": "html-webgpu",
    "sections": [
     "Goal",
@@ -2286,7 +2292,7 @@
     "Verify",
     "Notes"
    ],
-   "bytes": 16837
+   "bytes": 17138
   },
   {
    "slug": "film-timeline-director",
@@ -2335,7 +2341,7 @@
    "applies_to": "any",
    "status": "current",
    "renderer": "both",
-   "last_verified": "2026-09-26",
+   "last_verified": "2026-12-21",
    "template": "html-importmap",
    "sections": [
     "Goal",
@@ -2343,7 +2349,7 @@
     "Verify",
     "Notes"
    ],
-   "bytes": 6055
+   "bytes": 6149
   },
   {
    "slug": "fixed-timestep-loop",
@@ -2370,7 +2376,7 @@
     "Verify",
     "Notes"
    ],
-   "bytes": 4690
+   "bytes": 5408
   },
   {
    "slug": "gpu-compute-particles",
@@ -2391,7 +2397,7 @@
    "applies_to": ">=r171",
    "status": "current",
    "renderer": "webgpu",
-   "last_verified": "2026-11-28",
+   "last_verified": "2026-12-21",
    "template": "html-webgpu",
    "sections": [
     "Goal",
@@ -2399,7 +2405,7 @@
     "Verify",
     "Notes"
    ],
-   "bytes": 10323
+   "bytes": 10417
   },
   {
    "slug": "hdr10-film-output",
@@ -2482,7 +2488,7 @@
    "applies_to": ">=r162",
    "status": "current",
    "renderer": "both",
-   "last_verified": "2026-09-26",
+   "last_verified": "2026-12-21",
    "template": "html-importmap",
    "sections": [
     "Goal",
@@ -2490,7 +2496,7 @@
     "Verify",
     "Notes"
    ],
-   "bytes": 5851
+   "bytes": 5945
   },
   {
    "slug": "keyboard-orbit-and-reduced-motion",
@@ -2543,7 +2549,7 @@
     "Verify",
     "Notes"
    ],
-   "bytes": 6335
+   "bytes": 6339
   },
   {
    "slug": "multiplane-paper-diorama",
@@ -2589,7 +2595,7 @@
     "meshopt",
     "pipeline"
    ],
-   "applies_to": "r186",
+   "applies_to": ">=r186",
    "status": "current",
    "renderer": "both",
    "last_verified": "2026-09-26",
@@ -2599,7 +2605,7 @@
     "Verify",
     "Notes"
    ],
-   "bytes": 6948
+   "bytes": 6915
   },
   {
    "slug": "pixel-art-render-target",
@@ -2766,7 +2772,7 @@
    "applies_to": "any",
    "status": "current",
    "renderer": "both",
-   "last_verified": "2026-09-26",
+   "last_verified": "2026-12-21",
    "template": "html-importmap",
    "sections": [
     "Goal",
@@ -2774,7 +2780,7 @@
     "Verify",
     "Notes"
    ],
-   "bytes": 6377
+   "bytes": 6471
   },
   {
    "slug": "render-on-demand",
@@ -2792,7 +2798,7 @@
    "applies_to": ">=r175",
    "status": "current",
    "renderer": "both",
-   "last_verified": "2026-09-26",
+   "last_verified": "2026-12-21",
    "template": "html-importmap",
    "sections": [
     "Goal",
@@ -2800,7 +2806,7 @@
     "Verify",
     "Notes"
    ],
-   "bytes": 5314
+   "bytes": 5408
   },
   {
    "slug": "resize-and-pixel-ratio",
@@ -2918,7 +2924,7 @@
    "kind": "recipe",
    "path": "recipes/stateless-gait-cycle.md",
    "title": "Stateless gait cycle",
-   "summary": "Walk a many-legged rig as a pure function of time: a duty-factor cycle whose stance speed equals the body speed, so planted feet never slide, any frame renders in any order, and footfalls drive dust and camera shake.",
+   "summary": "Walk a many-legged rig as a pure function of time: a duty-factor cycle whose stance speed equals the body speed, so planted feet never slide and frames render in any order.",
    "tags": [
     "procedural animation",
     "walk cycle",
@@ -2941,7 +2947,7 @@
     "Verify",
     "Notes"
    ],
-   "bytes": 7424
+   "bytes": 7380
   },
   {
    "slug": "steered-foot-placement",
@@ -3053,7 +3059,7 @@
    "applies_to": ">=r171",
    "status": "current",
    "renderer": "webgpu",
-   "last_verified": "2026-09-26",
+   "last_verified": "2026-12-21",
    "template": "html-webgpu",
    "sections": [
     "Goal",
@@ -3061,7 +3067,7 @@
     "Verify",
     "Notes"
    ],
-   "bytes": 5539
+   "bytes": 5633
   },
   {
    "slug": "tsl-loom-warp",
@@ -3080,7 +3086,7 @@
    "applies_to": ">=r171",
    "status": "current",
    "renderer": "webgpu",
-   "last_verified": "2026-11-10",
+   "last_verified": "2026-12-21",
    "template": "html-webgpu",
    "sections": [
     "Goal",
@@ -3088,14 +3094,14 @@
     "Verify",
     "Notes"
    ],
-   "bytes": 6363
+   "bytes": 6631
   },
   {
    "slug": "upgrade-an-old-project",
    "kind": "recipe",
    "path": "recipes/upgrade-an-old-project.md",
    "title": "Upgrade an old project",
-   "summary": "Find a project's current three.js release, lint what breaks moving to r186, and fix the light-intensity and color-space changes a clean lint pass does not catch.",
+   "summary": "Find a project's current three.js release, lint what breaks moving to the current one, and fix the light, color-space and ambient changes a clean lint pass does not catch.",
    "tags": [
     "upgrade",
     "migration",
@@ -3106,14 +3112,14 @@
    "applies_to": "any",
    "status": "current",
    "renderer": "both",
-   "last_verified": "2026-09-26",
+   "last_verified": "2026-12-21",
    "sections": [
     "Goal",
     "Code",
     "Verify",
     "Notes"
    ],
-   "bytes": 5974
+   "bytes": 7261
   },
   {
    "slug": "webgpu-backend-check",
@@ -3146,7 +3152,7 @@
    "kind": "rule",
    "path": "rules/current-vs-legacy.md",
    "title": "Teach current three.js; keep legacy for old projects",
-   "summary": "What counts as current in r186, what is the WebGL path (current, feature-light), what is legacy, and the release each old pattern changed in, for porting and for reading old code.",
+   "summary": "What counts as current in r188, what is the WebGL path (current, feature-light), what is legacy, and the release each old pattern changed in, for porting and for reading old code.",
    "tags": [
     "legacy",
     "deprecated",
@@ -3154,20 +3160,20 @@
     "migration",
     "upgrade",
     "old tutorial",
-    "r186",
+    "r188",
     "webgpu",
     "webgl"
    ],
    "applies_to": "any",
    "status": "current",
    "renderer": "both",
-   "last_verified": "2026-09-26",
+   "last_verified": "2026-12-21",
    "sections": [
     "Rule",
     "Why",
     "Notes"
    ],
-   "bytes": 5106
+   "bytes": 6700
   },
   {
    "slug": "verification-ladder",

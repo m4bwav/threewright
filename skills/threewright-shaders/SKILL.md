@@ -1,6 +1,6 @@
 ---
 name: threewright-shaders
-description: "Write custom materials, shaders and effects for three.js r186: TSL node materials (colorNode, positionNode, emissiveNode, uniforms, time), GPU compute for particles and simulations, node post-processing with RenderPipeline (bloom, SSAO, SSR, depth of field, FXAA, TRAA), GLSL ShaderMaterial and onBeforeCompile on the WebGL path, and porting GLSL or Shadertoy code to TSL with three's Transpiler. Use whenever the user asks for a shader, a custom or procedural material, a glow, dissolve, hologram, toon or water effect, post-processing, compute or GPGPU particles, TSL, WGSL or GLSL in three.js, or a shader that fails to compile; also 'refresh threewright-shaders'. Page-level debugging goes to threewright-debug; React projects add threewright-r3f."
+description: "Write custom materials, shaders and effects for three.js: TSL node materials (colorNode, positionNode, emissiveNode, uniforms, time), GPU compute for particles and simulations, node post-processing with RenderPipeline (bloom, SSAO, SSR, depth of field, FXAA, TRAA), GLSL ShaderMaterial and onBeforeCompile on the WebGL path, and porting GLSL or Shadertoy code to TSL with three's Transpiler. Use whenever the user asks for a shader, a custom or procedural material, a glow, dissolve, hologram, toon or water effect, post-processing, compute or GPGPU particles, TSL, WGSL or GLSL in three.js, or a shader that fails to compile; also 'refresh threewright-shaders'. Page-level debugging goes to threewright-debug; React projects add threewright-r3f."
 ---
 
 # threewright-shaders
@@ -18,7 +18,7 @@ Read `evergreen.json` next to this file. If `verify_at_use` is true, re-check th
 | the page uses | write | post-processing |
 |---|---|---|
 | WebGPURenderer (`three/webgpu`) | TSL node materials (`MeshStandardNodeMaterial` and friends with `colorNode`, `positionNode`, `emissiveNode`, `normalNode`); `Fn()` for functions; compute with `Fn(...)().compute(n)` | `RenderPipeline` with `pass(scene, camera)` and display nodes from `three/addons/tsl/display/` |
-| WebGLRenderer (`three`) | `ShaderMaterial` or `onBeforeCompile` in GLSL; TSL node materials run there only through the limited r184 bridge | `EffectComposer` with `RenderPass`, the effect passes, and `OutputPass` last |
+| WebGLRenderer (`three`) | `ShaderMaterial` or `onBeforeCompile` in GLSL; TSL node materials run there only through the limited r184 bridge | `EffectComposer` with `RenderPass`, the effect passes, and `OutputPass` last. Ambient occlusion and reflection passes are gone since r188: bake AO, use the `n8ao` package, or move to WebGPURenderer |
 
 New effects default to TSL on WebGPURenderer: it compiles to WGSL or GLSL and runs on both backends. `TW kb show tsl` has the basics and the renamed functions; `TW kb show post-processing` has both pipelines; recipes `tsl-custom-material`, `bloom-webgpu`, `bloom-webgl` have working code.
 
@@ -39,7 +39,7 @@ New effects default to TSL on WebGPURenderer: it compiles to WGSL or GLSL and ru
 
 ## Step 3: verify
 
-1. `TW check <page>`: `result: OK`. Shader compile errors appear as console errors; WGSL errors name the pipeline and line, and the fix hint says so. `TW lint <dir>` flags GLSL materials and EffectComposer on WebGPU pages renamed TSL functions, and GLSL slips: a float set from a bare integer, `step` on a visible distance edge, unwrapped time in `sin`. Fragment idioms (aspect, edges, tiling, cellular search): `TW kb show tsl --section Essentials`.
+1. `TW check <page>`: `result: OK`. Shader compile errors appear as console errors; WGSL errors name the pipeline and line, and the fix hint says so. `TW lint <dir>` flags GLSL materials and EffectComposer on WebGPU pages, renamed TSL functions, and GLSL slips: a float set from a bare integer, `step` on a visible distance edge, unwrapped time in `sin`. Fragment idioms (aspect, edges, tiling, cellular search): `TW kb show tsl --section Essentials`.
 2. `TW shot <page> --out after.png --size 640x360` and look once; for a change to an existing look, `TW diff before.png after.png --out diff.png` (small or zero differences outside the intended area).
 3. Animated effects: two shots at different times, or `TW video` with a short frame strip.
 4. Matching a material to a reference photo: judge it on fixed preview scenes (a flat plane, a sphere on a light
@@ -57,4 +57,4 @@ If the user corrects you, the same error happens twice, a workaround is found (a
 
 ## Maintenance
 
-This skill is evergreen (topic: TSL, node materials, compute and node post-processing in three.js, the WebGL shader path, and shader tooling; tier `fast`, currently every 14 days, next due 2026-10-10). Files: `evergreen.json` (state), [RESEARCH.md](RESEARCH.md), [CHANGELOG.md](CHANGELOG.md), [LEARNINGS.md](LEARNINGS.md), [TESTS.md](TESTS.md) and `evals/evals.json`. Protocol: the installed evergreen plugin (`protocol: "plugin"` in evergreen.json). Refresh with `evergreen-refresh`; test with `evergreen-test`; fix a failure with `evergreen-tune`; audit with `evergreen-audit`.
+This skill is evergreen (topic: TSL, node materials, compute and node post-processing in three.js, the WebGL shader path, and shader tooling; tier, interval and next due date are in `evergreen.json`). Files: `evergreen.json` (state), [RESEARCH.md](RESEARCH.md), [CHANGELOG.md](CHANGELOG.md), [LEARNINGS.md](LEARNINGS.md), [TESTS.md](TESTS.md) and `evals/evals.json`. Protocol: the installed evergreen plugin (`protocol: "plugin"` in evergreen.json). Refresh with `evergreen-refresh`; test with `evergreen-test`; fix a failure with `evergreen-tune`; audit with `evergreen-audit`.

@@ -15,6 +15,8 @@ import tempfile
 
 REPO = os.path.realpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
 TW = ['node', os.path.join(REPO, 'scripts', 'tw.mjs')]
+with open(os.path.join(REPO, 'templates', 'html-importmap', 'template.json'), encoding='utf-8') as _f:
+    THREE_PIN = json.load(_f)['three']  # the release the templates pin, so this file never goes stale
 
 
 def sh(cmd, cwd=None, timeout=600):
@@ -49,8 +51,8 @@ def o_main(ws, t):
     ok1, l1 = tw_ok(ws, 'check', 'out/knot')
     code, lint = sh(TW + ['lint', 'out/knot'], cwd=ws)
     html = read(ws, 'out/knot/index.html') or ''
-    ok = ok1 and '0 error(s), 0 warning(s)' in lint and '0.186.1' in html and not re.search(r'\bTHREE\.Clock\b|new Clock\(', html)
-    return ok, f'check {ok1}; lint {lint.strip().splitlines()[-1] if lint.strip() else "?"}; pins 0.186.1 {"0.186.1" in html}'
+    ok = ok1 and '0 error(s), 0 warning(s)' in lint and THREE_PIN in html and not re.search(r'\bTHREE\.Clock\b|new Clock\(', html)
+    return ok, f'check {ok1}; lint {lint.strip().splitlines()[-1] if lint.strip() else "?"}; pins {THREE_PIN} {THREE_PIN in html}'
 
 
 def o_assets(ws, t):

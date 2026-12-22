@@ -7,11 +7,11 @@ tags: [gsap, scrolltrigger, animation, timeline, scroll storytelling, license]
 applies_to: any
 status: current
 renderer: none
-last_verified: 2026-09-26
+last_verified: 2026-12-21
 sources: [https://gsap.com/community/standard-license/, https://webflow.com/blog/gsap-becomes-free, ai-docs/research/2026-09-26-ecosystem-libraries.md, ai-docs/research/2026-09-26-scenarios-xr-and-testing.md]
 related: [scroll-storytelling, lenis, animation-and-time]
 package: "gsap"
-version_checked: "3.15.0"
+version_checked: "3.15.1"
 ---
 
 # GSAP
@@ -29,10 +29,10 @@ version_checked: "3.15.0"
 
 ## Setup
 
-Versions checked 2026-09-26: `gsap` 3.15.0 (2026-04-13). Free for commercial use with all plugins since April 2025 (Webflow sponsorship), but it is not an OSI open-source license: the GSAP Standard "no charge" license bars building a competing visual animation-builder product with it.
+Versions checked 2026-12-21: `gsap` 3.15.1 (2026-11-04), which fixes two bugs of 3.15.0 (`ease` inside a `stagger`, `scrollTrigger` in `Flip.from()`). 4.0.0-beta.6 is on the `beta` tag; stay on 3.x. Free for commercial use with all plugins since April 2025 (Webflow sponsorship), but it is not an OSI open-source license: the GSAP Standard "no charge" license bars building a competing visual animation-builder product with it.
 
 ```sh
-npm install gsap@3.15.0
+npm install gsap@3.15.1
 ```
 
 ```js
