@@ -10,7 +10,7 @@ there; everything else works as is.
 
 ![A blacksmith forging glowing wireframe geometric shapes, an icosahedron and a torus, on an anvil, sparks, a blue 3D grid floor](https://raw.githubusercontent.com/m4bwav/threewright/main/.github/images/banner.jpg)
 
-Evergreen three.js skills for AI coding agents. It teaches the current release (r186, three 0.186.1) and where three.js is heading (WebGPU, TSL). Old APIs stay available but labelled legacy, with the release that changed them. It ships a knowledge base, verified starters and a zero-dependency Node CLI. The CLI lets an agent prove a page works, as text first, before it claims anything.
+Evergreen three.js skills for AI coding agents. It teaches the current release (r188, three 0.188.0) and where three.js is heading (WebGPU, TSL). Old APIs stay available but labelled legacy, with the release that changed them. It ships a knowledge base, verified starters and a zero-dependency Node CLI. The CLI lets an agent prove a page works, as text first, before it claims anything.
 
 ## Skills
 
@@ -31,7 +31,7 @@ Each skill is an evergreen unit under the [evergreen protocol](https://github.co
 
 ## Knowledge base
 
-93 entries in `kb/`: 25 topics, 13 scenarios, 30 libraries, 22 recipes and 3 rules. Each carries an `applies_to` release range and a `status` of current or legacy. Recipes that are one page were run through `tw check`. `kb/rules/lint-rules.json` holds 70 rules for stale APIs and rendering pitfalls, with release numbers checked against npm tarballs. Start at [kb/INDEX.md](kb/INDEX.md) (generated) and read [kb/SCHEMA.md](kb/SCHEMA.md) before editing.
+`kb/` holds topics, scenarios, libraries, recipes and rules, one file per entry. Each carries an `applies_to` release range and a `status` of current or legacy. Recipes that are one page were run through `tw check`. `kb/rules/lint-rules.json` holds the rules for stale APIs and rendering pitfalls, with release numbers checked against npm tarballs. Start at [kb/INDEX.md](kb/INDEX.md) (generated) and read [kb/SCHEMA.md](kb/SCHEMA.md) before editing.
 
 ## Templates
 
@@ -39,7 +39,7 @@ Each one passes `tw check`; `node scripts/tw.mjs templates` lists where and how 
 
 | Template | What |
 |---|---|
-| `html-importmap` | One HTML file, WebGL, import map pinned to 0.186.1 |
+| `html-importmap` | One HTML file, WebGL, import map pinned to one exact version |
 | `html-webgpu` | One HTML file, WebGPURenderer, TSL material, RenderPipeline bloom |
 | `vite-ts` | Vite and TypeScript |
 | `r3f` | React Three Fiber and drei on Vite |
@@ -50,7 +50,7 @@ Each one passes `tw check`; `node scripts/tw.mjs templates` lists where and how 
 | `globe` | Globe with great-circle routes, city labels that hide on the far side, no map downloads |
 | `product-viewer` | GLB viewer: environment light, soft shadow, fit to model, colour variants, loading and error states; `tw new` writes its sample model with make-model.mjs and vendors three and the Draco and KTX2 decoders |
 | `scroll-hero` | Scroll-driven hero with GSAP ScrollTrigger and Lenis, poster first; reduced motion holds the final view; `tw new` vendors its libraries |
-| `splats` | Gaussian splat viewer on r186 `GaussianSplat` (WebGPU, WebGL 2 fallback); `tw new` writes its sample scene with make-splat.mjs |
+| `splats` | Gaussian splat viewer on three's own `GaussianSplat` (WebGPU, WebGL 2 fallback); `tw new` writes its sample scene with make-splat.mjs |
 
 ## CLI
 
@@ -108,7 +108,7 @@ More on each pairing, with an example flow: [Works with](https://github.com/m4bw
 
 ## Tested where
 
-Windows 11 with Chrome 153 on an RTX 5060 Ti, where the WebGPU pages run on the real WebGPU backend, and a Linux container with Chromium 141 on SwiftShader, where three r186's WebGPU backend fails and the same pages run on the WebGL 2 fallback. Run `npm install` and `npm test` in `dev/`: unit tests, plus browser tests that check every template. The development `package.json` lives in `dev/` so that installing the plugin installs nothing. Templates with a build step (vite-ts, r3f, game-starter) are built and their `dist` checked when their own `node_modules` exists (`npm ci` in the template folder).
+Windows 11 with Chrome 159 on an NVIDIA GPU (r188, 2026-12-21), where the WebGPU pages run on the real WebGPU backend. With r186 also a Linux container with Chromium 141 on SwiftShader, where the WebGPU backend failed and the same pages ran on the WebGL 2 fallback. Run `npm install` and `npm test` in `dev/`: unit tests, plus browser tests that check every template. The development `package.json` lives in `dev/` so that installing the plugin installs nothing. Templates with a build step (vite-ts, r3f, game-starter) are built and their `dist` checked when their own `node_modules` exists (`npm ci` in the template folder).
 
 ## Install
 

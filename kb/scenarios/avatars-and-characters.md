@@ -25,6 +25,7 @@ template: r3f
 
 - `@pixiv/three-vrm` for VRM 0.x and 1.0: humanoid bones, expressions (blend shapes), look-at, spring bones, and the MToon toon material. For `WebGPURenderer`, use `MToonNodeMaterial` via `MToonMaterialLoaderPlugin` (needs three r167 or later).
 - Animation: retarget Mixamo FBX to VRM through the three-vrm examples, or use VRMA (VRM animation) files via `@pixiv/three-vrm-animation`.
+- Ordinary people instead of anime-style avatars: Microsoft Rocketbox, 115 rigged humans under MIT, converted to GLB in four sizes (0.5 to 3 MB each) with 25 shared clips by https://github.com/ch-bas/rocketbox-threejs (read 2026-12-21, not loaded here).
 - Still alive as authoring tools in 2026: VRoid Studio (free), Avaturn, MetaPerson (Avatar SDK), Genies (Unity), Character Creator.
 - Either renderer works (`renderer: both`): MToon has a node-material path for WebGPU and a classic material path for WebGL.
 

@@ -7,7 +7,7 @@ tags: [scroll, gsap, scrolltrigger, lenis, hero, marketing, storytelling, reduce
 applies_to: ">=r167"
 status: current
 renderer: webgl
-last_verified: 2026-09-26
+last_verified: 2026-12-21
 sources: [ai-docs/research/2026-09-26-scenarios-xr-and-testing.md, ai-docs/research/2026-09-26-direction.md, https://github.com/darkroomengineering/lenis]
 related: [gsap, lenis, react-three-fiber, renderer-choice, accessibility, keyboard-orbit-and-reduced-motion, render-on-demand]
 template: scroll-hero
@@ -27,13 +27,13 @@ template: scroll-hero
 |---|---|
 | vanilla three.js hero | three.js + GSAP 3 with ScrollTrigger + Lenis for smooth scroll |
 | React hero | R3F + drei `ScrollControls`/`useScroll`, or R3F plus GSAP timelines driven by ScrollTrigger |
-| page transitions between sections | the View Transitions API (Chrome, Edge, Opera, Firefox by mid-2026; not yet Baseline, Safari gap) |
+| page transitions between sections | the View Transitions API. Within one page it works in every current browser; between two pages of the same site (`@view-transition { navigation: auto }`) it is Baseline since 2026-12-08 (Chrome and Edge 126, Safari 18.2, Firefox 162). Older browsers just change the page |
 
 - `WebGLRenderer` is the default: smaller bundle for a fast LCP, and most of this stack (pmndrs postprocessing, GSAP, Lenis) is WebGL-oriented anyway (`renderer-choice`). Move to `WebGPURenderer` only if the effect itself needs TSL compute (particles, fluid).
 
 ## Build
 
-- Vanilla: `tw new scroll-hero <dir>` (verified 2026-09-26): GSAP 3.15.0 ScrollTrigger scrubbing one timeline over four sections, Lenis 1.3.26 fed from GSAP's ticker, one fixed canvas rendered on demand behind a poster image (WebGL starts after first paint), the final view held still with reduced motion, libraries vendored into `vendor/` by `tw new` (`tw vendor <dir>` does the same for any page), and `?progress=0..1` (or `#progress=`, or `window.__tw.setProgress(p)`) to jump to any point for screenshots. React: `tw new r3f <dir>` and add the scroll stack by hand.
+- Vanilla: `tw new scroll-hero <dir>` (verified 2026-12-21): GSAP 3.15.1 ScrollTrigger scrubbing one timeline over four sections, Lenis 1.3.32 fed from GSAP's ticker, one fixed canvas rendered on demand behind a poster image (WebGL starts after first paint), the final view held still with reduced motion, libraries vendored into `vendor/` by `tw new` (`tw vendor <dir>` does the same for any page), and `?progress=0..1` (or `#progress=`, or `window.__tw.setProgress(p)`) to jump to any point for screenshots. React: `tw new r3f <dir>` and add the scroll stack by hand.
 - One persistent canvas, fixed behind the DOM; never one canvas per section.
 - Drive a GSAP timeline from scroll progress; scrub camera position and material uniforms from it. Keep scroll logic out of the render loop itself; read a progress value inside the loop instead.
 - Sync Lenis to the GSAP ticker so only one `requestAnimationFrame` loop runs the whole page: `gsap.ticker.add((time) => lenis.raf(time * 1000))`, call `ScrollTrigger.update` on Lenis's `scroll` event, and set `gsap.ticker.lagSmoothing(0)`.

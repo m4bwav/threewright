@@ -13,7 +13,7 @@
 1. Pick the kind by the schema (`kb/SCHEMA.md`): a concept is a topic, a job is a scenario, a package is a library, a task with code is a recipe, a cross-cutting rule is a rule.
 2. Copy the exemplar of that kind (listed in `ai-docs/notes/kb-authoring-brief.md`), keep the section order, fill every section, cite sources, set `applies_to`, `status`, `renderer`, `last_verified`.
 3. Code must run: put it in a scratch page with a pinned import map and `TW check` it until `result: OK`. Command lines must be run on a sample.
-4. `TW kb validate` (it lints the code fences against r186), `TW kb search <words a user would type>` ranks it first or second, then `TW kb index`.
+4. `TW kb validate` (it lints the code fences against the current release), `TW kb search <words a user would type>` ranks it first or second, then `TW kb index`.
 
 ## C. Note or correct
 
@@ -23,10 +23,11 @@
 ## D. A new three.js release
 
 1. `npm view three version time --json`: confirm the release and its date. Read its release notes and the Migration Guide section.
-2. In a scratch folder install it (`npm install three@<version>`), then from the repo `TW deprecations --src <scratch>/node_modules/three`. For every pending marker add a rule to `kb/rules/lint-rules.json` (`id`, `pattern`, `since`, `removed` when announced, `status`, `message`, `fix`, `sample`, `ok`, `source`) or a `skipped` entry with the reason. Rules for removals: check the tarballs (`npm pack three@<v> --dry-run --json` lists files; grep a build for a symbol) rather than trusting memory.
-3. Raise `latest` in `lint-rules.json`, the root `package.json` devDependency, every template's pinned version and `template.json` `three` field; run `npm install` and `node --test tests/*.test.mjs` (the browser tests check every template with the new release). Record new `verified` lines in each `template.json`.
-4. Update the entries the release touches (`TW kb search` for the changed APIs), the legacy map in `kb/rules/current-vs-legacy.md`, and `skills/threewright/references/build-rules.md`.
-5. Log it: a `C-` entry here, the root CHANGELOG.md, and a version bump (a new three release is a minor bump).
+2. In a scratch folder install it (`npm install three@<version>`), then from the repo `TW deprecations --src <scratch>/node_modules/three`. For every pending marker add a rule to `kb/rules/lint-rules.json` (`id`, `pattern`, `since`, `removed` when announced, `status`, `message`, `fix`, `sample`, `ok`, `source`) or a `skipped` entry with the reason. Rules for removals: check the tarballs (`npm pack three@<v> --dry-run --json` lists files; grep a build for a symbol) rather than trusting memory. A deleted addon leaves no marker: compare the file lists of the old and the new tarball under `examples/jsm`, and add a rule for each file that is gone. Then run `TW lint` over the release's own examples (the `examples/*.html` files of the git tag): an error there is almost always a false positive.
+3. Raise `latest` in `lint-rules.json`, then every version it governs: `three` and `@types/three` in `dev/package.json`, each template (import maps, `package.json`, `template.json`), the test fixtures and the code fences that pin a version. Run `npm install` in `dev/` and in the three bundled templates, then `npm test` in `dev/`. A unit test fails on the first manifest, template, fixture or skill file that still carries the old release; `grep -rn "three@0\." kb` finds the code fences (dated notes keep the number they were run on).
+4. Look at it. Shoot every template and every recipe that is a full page on both releases and compare the pairs side by side: a changed picture has no marker and no lint rule. Explain each difference from the release notes, and write it into the entry it belongs to. Then record a new `verified` line in each `template.json`.
+5. Update the entries the release touches (`TW kb search` for the changed APIs), the legacy map in `kb/rules/current-vs-legacy.md`, `skills/threewright/references/build-rules.md`, README.md and AGENTS.md. Check library names and signatures in the package itself, not in its README.
+6. Log it: a `C-` entry here, the root CHANGELOG.md, and a version bump (a new three release is a minor bump).
 
 ## E. Library versions
 

@@ -1,16 +1,16 @@
-# Build rules for three.js r186
+# Build rules for three.js r188
 
-Read before writing three.js code. Each rule names the knowledge-base entry with the detail (`tw kb show <slug>`); `tw lint` enforces the ones a pattern can see. These are current for three 0.186.1 (2026-09-24); an older project keeps its own release's APIs unless the user asked to upgrade.
+Read before writing three.js code. Each rule names the knowledge-base entry with the detail (`tw kb show <slug>`); `tw lint` enforces the ones a pattern can see. These are current for three 0.188.0 (2026-12-21); an older project keeps its own release's APIs unless the user asked to upgrade.
 
 ## Loading
 
-- ES modules only. No-build pages use an import map pinned to one exact version on jsDelivr (`three@0.186.1`) and are served over http; bundler projects install `three@0.186.1` and `@types/three@0.186.0`. Never `build/three.min.js` (gone since r161), never `examples/js` (gone since r148), never `*.min.js` builds (gone in r186), never an unpinned CDN URL. `import-maps-and-builds`.
+- ES modules only. No-build pages use an import map pinned to one exact version on jsDelivr (`three@0.188.0`) and are served over http; bundler projects install `three@0.188.0` and `@types/three@0.188.0`. Never `build/three.min.js` (gone since r161), never `examples/js` (gone since r148), never `*.min.js` builds (gone in r186), never an unpinned CDN URL. `import-maps-and-builds`.
 - Addons come from `three/addons/...` with the `.js` extension (`three/addons/controls/OrbitControls.js`); they are never on the `THREE` namespace.
 - WebGPU pages map `three`, `three/webgpu` and `three/tsl`, with `three` and `three/webgpu` pointing at the same `three.webgpu.js`. Use templates `html-importmap` and `html-webgpu` as the pattern.
 
 ## Renderer
 
-- Pick per scenario (`renderer-choice`): WebGLRenderer for docs, product viewers, scroll heroes, video, XR, CAD, maps; WebGPURenderer for games, generative art, compute. WebGPURenderer falls back to WebGL 2 by itself; check `renderer.backend.isWebGPUBackend` when it matters (`webgpu-backend-check`).
+- Pick per scenario (`renderer-choice`): WebGLRenderer for docs, product viewers, scroll heroes, video, XR, CAD, maps; WebGPURenderer for games, generative art, compute, and for ambient occlusion or screen-space reflections without an npm package (r188 removed those `EffectComposer` passes). WebGPURenderer falls back to WebGL 2 by itself; check `renderer.backend.isWebGPUBackend` when it matters (`webgpu-backend-check`).
 - WebGPURenderer: `await renderer.init()` before PMREM, compute or the first render (or start with `setAnimationLoop`). The `*Async` render methods are deprecated since r181; `compileAsync` and `computeAsync` remain.
 - GLSL `ShaderMaterial`, `onBeforeCompile` and `EffectComposer` are the WebGL path only; on WebGPURenderer write TSL node materials and use `RenderPipeline` with `pass()` (`tsl`, `post-processing`).
 - `renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))`, `setSize` from the container, and a resize handler that updates `camera.aspect` and calls `camera.updateProjectionMatrix()` (`resize-and-pixel-ratio`).
@@ -24,7 +24,7 @@ Read before writing three.js code. Each rule names the knowledge-base entry with
 
 - `renderer.outputColorSpace` stays `SRGBColorSpace` (the default). Colour textures (`map`, `emissiveMap`) loaded by hand need `texture.colorSpace = THREE.SRGBColorSpace`; data textures (normal, roughness, metalness, AO) stay untagged. GLTFLoader tags them itself (`color-management`).
 - Pick a tone mapping on purpose: `ACESFilmicToneMapping` for a filmic look, `AgXToneMapping` or `NeutralToneMapping` for product colour.
-- Physically based lights only (legacy light units were removed in r165). Lit materials need a light or `scene.environment`; `RoomEnvironment` through `PMREMGenerator` lights PBR with no download; HDR files load with `HDRLoader` (`RGBELoader` is deprecated since r180). `environment-lighting`.
+- Physically based lights only (legacy light units were removed in r165). Lit materials need a light or `scene.environment`; `RoomEnvironment` through `PMREMGenerator` lights PBR with no download; HDR files load with `HDRLoader` (`RGBELoader` is deprecated since r180). `environment-lighting`. Since r188 ambient and hemisphere light also reflect, so rough surfaces look paler than the same numbers gave before: tune by eye (`lighting-and-shadows`).
 - Shadows: `renderer.shadowMap.enabled = true`, `light.castShadow`, `mesh.castShadow` and `receiveShadow`, `PCFShadowMap` (soft since r182; `PCFSoftShadowMap` is deprecated), a tight shadow camera (`lighting-and-shadows`).
 
 ## Models and assets

@@ -32,7 +32,7 @@ The verification program defaults to 0.6.7 and still downloads 0.6.5 for the his
 
 ```powershell
 python ai-docs\notes\2026-10-26-wiki-verify.py 0.6.7 > ai-docs\notes\2026-10-26-wiki-verify-067.out.txt
-python ai-docs\notes\2026-10-26-wiki-build-pages.py ai-docs\notes\2026-10-26-wiki-verify-067.out.txt ai-docs\notes\2026-10-26-wiki-pages-src D:\m4bwa\Claude\Projects\Ai\threewright.wiki ai-docs\notes\2026-10-26-wiki-verify.py
+python ai-docs\notes\2026-10-26-wiki-build-pages.py ai-docs\notes\2026-10-26-wiki-verify-067.out.txt ai-docs\notes\2026-10-26-wiki-pages-src ..\threewright.wiki ai-docs\notes\2026-10-26-wiki-verify.py
 ```
 
 The archive input is `https://github.com/m4bwav/threewright/archive/refs/tags/v0.6.7.tar.gz`, fetched by the verifier itself. Use a UTF-8 output redirection method. `Home.md` and `_Footer.md` name and link v0.6.7. Current-release references in the page sources name 0.6.7; 0.6.6 references describe introductions or historical comparisons.
@@ -60,7 +60,7 @@ Pages: Home, Getting-Started, The-Skills, Commands, Knowledge-Base, Templates, E
 
 ## Where the pages are
 
-`D:\m4bwa\Claude\Projects\Ai\threewright.wiki` (a sibling of the clone), branch `master`, remote `origin` = `https://github.com/m4bwav/threewright.wiki.git`. Plain links (`[Recipes](Recipes)`), LF line endings.
+A clone named `threewright.wiki` beside this repository's clone, branch `master`, remote `origin` = `https://github.com/m4bwav/threewright.wiki.git`. Plain links (`[Recipes](Recipes)`), LF line endings.
 
 Eight pages (Commands, Development, Errors-and-Edge-Cases, FAQ, Knowledge-Base, Recipes, Templates, Versions-and-Upgrading) are built from sources in [2026-10-26-wiki-pages-src/](2026-10-26-wiki-pages-src/): `{{label}}` or `{{label|noexit}}` placeholders are filled with the sections of the saved verification output by [2026-10-26-wiki-build-pages.py](2026-10-26-wiki-build-pages.py), so outputs on the pages are pasted by program, never by hand. Home, Getting-Started, The-Skills, _Sidebar and _Footer are edited in the wiki directly. Edit a built page's source, then rebuild; an edit made only in the wiki is lost at the next build.
 
@@ -70,7 +70,7 @@ Preflight state `placeholder`; pages committed on top of the cloned placeholder,
 
 ## Updating the wiki later
 
-1. `git -C D:\m4bwa\Claude\Projects\Ai\threewright.wiki pull --ff-only`.
+1. `git -C ..\threewright.wiki pull --ff-only`.
 2. Copy [2026-10-26-wiki-verify.py](2026-10-26-wiki-verify.py) to a new dated name and set `VERSION`. Keep `OLD = "0.6.5"` while the pages show that historical comparison; change it only with the corresponding case labels and page sources. Run from the repository root (`python ai-docs/notes/<date>-wiki-verify.py > <project-local-scratch>/new.txt`); it downloads tag archives from GitHub below `.wiki-verify` and needs Node 22+, Chrome, ffmpeg and the network. Then run wikiwright `diffout` between the latest saved verification output and the new output: every difference is a page to fix. `kb show` output contains `## ` lines, so diffout reports them as sections of their own; read those as part of the `kb show` case before them. Save UTF-8 output with LF line endings.
 3. Rebuild: `python ai-docs/notes/<date>-wiki-build-pages.py <new output> ai-docs/notes/<date>-wiki-pages-src <wiki dir> ai-docs/notes/<date>-wiki-verify.py`.
 4. `wikiwright.py check <wiki> --version <new>`, `outputs <wiki> <new output> --address ''`, `snippets <wiki> <program>`, everwrite `tells.py`; commit, push, `wikiwright.py live m4bwav/threewright <wiki>`.

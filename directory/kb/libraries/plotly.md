@@ -7,11 +7,11 @@ tags: [plotly, chart, scatter3d, surface, isosurface, volume, data visualization
 applies_to: any
 status: current
 renderer: none
-last_verified: 2026-09-26
+last_verified: 2026-12-21
 sources: [https://github.com/plotly/plotly.js, ai-docs/research/2026-09-26-ecosystem-libraries.md, ai-docs/research/2026-09-26-3d-dataviz-and-docs.md]
 related: [3d-chart-in-docs, deck-gl, globe-gl]
 package: "plotly.js"
-version_checked: "4.1.1"
+version_checked: "4.3.1"
 ---
 
 # Plotly.js
@@ -29,10 +29,10 @@ version_checked: "4.1.1"
 
 ## Setup
 
-Versions checked 2026-09-26: `plotly.js` 4.1.1 (2026-09-14); `plotly.js-gl3d-dist-min` (3D-only bundle) and `plotly.js-dist-min` are separate npm packages built from the same source. v4.0.0 (2026-08-24) changed `hoveranywhere`/`clickanywhere` event values (date and category axes now return strings), removed mapbox traces, switched color parsing to culori, and changed the `geo.fitbounds` default; check any code migrating from 3.x against these.
+Versions checked 2026-12-21: `plotly.js` 4.3.1 (2026-11-27). Update older 4.x pages that show text from other people: 4.2.0 fixed a script injection through MathJax links and 4.3.0 a prototype pollution; `plotly.js-gl3d-dist-min` (3D-only bundle) and `plotly.js-dist-min` are separate npm packages built from the same source. v4.0.0 (2026-08-24) changed `hoveranywhere`/`clickanywhere` event values (date and category axes now return strings), removed mapbox traces, switched color parsing to culori, and changed the `geo.fitbounds` default; check any code migrating from 3.x against these.
 
 ```sh
-npm install plotly.js-gl3d-dist-min@4.1.1
+npm install plotly.js-gl3d-dist-min@4.3.1
 ```
 
 ```js

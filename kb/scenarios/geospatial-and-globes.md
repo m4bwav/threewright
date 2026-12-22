@@ -38,7 +38,7 @@ template: html-importmap
 
 ## Build
 
-- For a data globe inside a three.js page, start from `tw new globe <dir>` (verified 2026-09-26): a `latLonToVector3` helper, great-circle arcs, CSS2D city labels hidden on the far side, and a coastline drawn from an inline outline, so nothing downloads but three.js. It is not a map: for country polygons, tiles or terrain move to `globe.gl` or `3d-tiles-renderer`. For those, start from `tw new html-importmap <dir>` and add the library.
+- For a data globe inside a three.js page, start from `tw new globe <dir>` (verified 2026-12-21): a `latLonToVector3` helper, great-circle arcs, CSS2D city labels hidden on the far side, and a coastline drawn from an inline outline, so nothing downloads but three.js. It is not a map: for country polygons, tiles or terrain move to `globe.gl` or `3d-tiles-renderer`. For those, start from `tw new html-importmap <dir>` and add the library.
 - ECEF or a local ENU (east-north-up) frame with a rebased origin around the camera; do not render directly in raw ECEF coordinates at planet scale, or float precision jitters visibly.
 - When the origin moves with the camera, temporal effects (TRAA, motion blur) must see the camera's travel: shift the previous-frame camera matrix by the same offset you subtract from the world, or every rebase reads as full-frame motion and smears. Seen in a Unity planet renderer (2026-11 Reddit post, URP TAA); the three.js wiring is unverified.
 - A logarithmic depth buffer, or reversed depth, at globe scale to avoid z-fighting between near and far geometry.

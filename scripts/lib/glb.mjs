@@ -6,8 +6,8 @@
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { basename, dirname, resolve } from 'node:path';
 
-// Extensions GLTFLoader handles by itself in r186 (examples/jsm/loaders/GLTFLoader.js, EXTENSIONS).
-export const LOADER_EXTENSIONS = new Set(['KHR_binary_glTF', 'KHR_draco_mesh_compression', 'KHR_lights_punctual', 'KHR_materials_clearcoat', 'KHR_materials_dispersion', 'KHR_materials_ior', 'KHR_materials_sheen', 'KHR_materials_specular', 'KHR_materials_transmission', 'KHR_materials_iridescence', 'KHR_materials_anisotropy', 'KHR_materials_unlit', 'KHR_materials_volume', 'KHR_texture_basisu', 'KHR_texture_transform', 'KHR_mesh_quantization', 'KHR_materials_emissive_strength', 'EXT_materials_bump', 'EXT_texture_webp', 'EXT_texture_avif', 'EXT_meshopt_compression', 'KHR_meshopt_compression', 'EXT_mesh_gpu_instancing']);
+// Extensions GLTFLoader handles by itself in r188 (examples/jsm/loaders/GLTFLoader.js, EXTENSIONS).
+export const LOADER_EXTENSIONS = new Set(['KHR_binary_glTF', 'KHR_draco_mesh_compression', 'KHR_lights_punctual', 'KHR_materials_clearcoat', 'KHR_materials_diffuse_roughness', 'KHR_materials_dispersion', 'KHR_materials_ior', 'KHR_materials_sheen', 'KHR_materials_specular', 'KHR_materials_transmission', 'KHR_materials_iridescence', 'KHR_materials_anisotropy', 'KHR_materials_unlit', 'KHR_materials_volume', 'KHR_texture_basisu', 'KHR_texture_transform', 'KHR_mesh_quantization', 'KHR_materials_emissive_strength', 'EXT_materials_bump', 'EXT_texture_webp', 'EXT_texture_avif', 'EXT_meshopt_compression', 'KHR_meshopt_compression', 'EXT_mesh_gpu_instancing']);
 
 // What the page must set up for an extension, when anything.
 export const NEEDS = {
@@ -15,7 +15,7 @@ export const NEEDS = {
   EXT_meshopt_compression: 'MeshoptDecoder: loader.setMeshoptDecoder(MeshoptDecoder) from three/addons/libs/meshopt_decoder.module.js',
   KHR_meshopt_compression: 'MeshoptDecoder: loader.setMeshoptDecoder(MeshoptDecoder) from three/addons/libs/meshopt_decoder.module.js',
   KHR_texture_basisu: 'KTX2Loader: loader.setKTX2Loader(new KTX2Loader().detectSupport(renderer)) (the transcoder loads from next to the module; setTranscoderPath only when that folder is not served)',
-  KHR_gaussian_splatting: 'the r186 splat plugin: GLTFGaussianSplatLoaderExtension from three/addons/loaders/ (WebGPURenderer)',
+  KHR_gaussian_splatting: 'the splat plugin (r186+): GLTFGaussianSplatLoaderExtension from three/addons/loaders/ (WebGPURenderer)',
   KHR_materials_variants: 'your own variant switching (see the three.js webgl_loader_gltf_variants example)',
 };
 
@@ -201,7 +201,7 @@ export function report(model) {
   const center = size ? max.map((v, k) => (v + min[k]) / 2) : null;
   const warn = [];
   const unsupported = required.filter((e) => !LOADER_EXTENSIONS.has(e) && !NEEDS[e]);
-  if (unsupported.length) warn.push(`required extension(s) GLTFLoader r186 does not handle: ${unsupported.join(', ')}`);
+  if (unsupported.length) warn.push(`required extension(s) GLTFLoader r188 does not handle: ${unsupported.join(', ')}`);
   const mb = model.fileBytes / 1048576;
   if (mb > 10) warn.push(`${mb.toFixed(1)} MB: too heavy for a web page; run gltf-transform optimize (meshopt or Draco, KTX2 or WebP)`);
   else if (mb > 5) warn.push(`${mb.toFixed(1)} MB: heavy for a hero model on mobile (aim for under 5 MB)`);

@@ -7,11 +7,11 @@ tags: [text, sdf, typography, troika, drei, webgl]
 applies_to: ">=r159"
 status: current
 renderer: webgl
-last_verified: 2026-09-26
+last_verified: 2026-12-21
 sources: [https://github.com/protectwise/troika, ai-docs/research/2026-09-26-ecosystem-libraries.md, ai-docs/research/2026-09-26-scenarios-xr-and-testing.md]
 related: [text-and-labels, drei, css2d-labels]
 package: "troika-three-text"
-version_checked: "0.52.5"
+version_checked: "0.54.0"
 ---
 
 # troika-three-text
@@ -29,10 +29,10 @@ version_checked: "0.52.5"
 
 ## Setup
 
-Versions checked 2026-09-26: `troika-three-text` 0.52.5 on `latest`; 0.53.0 exists but is untagged (adds `styleRanges` and Safari fixes); install it explicitly by version if you need those fixes ahead of the next `latest` bump.
+Versions checked 2026-12-21: `troika-three-text` 0.54.0 (2026-11-25). 0.53 added `styleRanges` (several styles in one block) and Safari fixes, 0.54 reports font loading errors to your code. drei 10 asks for `^0.52.4`, so installing 0.54 beside it gives two copies.
 
 ```sh
-npm install troika-three-text@0.52.5
+npm install troika-three-text@0.54.0
 ```
 
 ```js

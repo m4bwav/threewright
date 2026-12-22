@@ -7,11 +7,11 @@ tags: [3d tiles, geospatial, cesium, google photorealistic tiles, globe, r3f, na
 applies_to: ">=r167"
 status: current
 renderer: webgl
-last_verified: 2026-09-26
+last_verified: 2026-12-21
 sources: [https://github.com/NASA-AMMOS/3DTilesRendererJS, ai-docs/research/2026-09-26-ecosystem-libraries.md, ai-docs/research/2026-09-26-scenarios-xr-and-testing.md]
 related: [geospatial-and-globes, globe-gl]
 package: "3d-tiles-renderer"
-version_checked: "0.5.3"
+version_checked: "0.5.5"
 ---
 
 # 3d-tiles-renderer
@@ -29,10 +29,10 @@ version_checked: "0.5.3"
 
 ## Setup
 
-Versions checked 2026-09-26: `3d-tiles-renderer` 0.5.3 (2026-09-18), optional peer `three >=0.167.0`, `@react-three/fiber ^8.17.9` or `^9`. three's own dev-branch example still pins an older 0.4.27.
+Versions checked 2026-12-21: `3d-tiles-renderer` 0.5.5 (2026-12-15), optional peer `three >=0.167.0`, `@react-three/fiber ^8.17.9` or `^9`. three's own dev-branch example still pins an older 0.4.27.
 
 ```sh
-npm install 3d-tiles-renderer@0.5.3
+npm install 3d-tiles-renderer@0.5.5
 ```
 
 ```js
@@ -56,7 +56,8 @@ renderer.setAnimationLoop(() => {
 - Google Map Tiles API needs a key, billing, and attribution overlays required by the terms; session tokens expire and must be refreshed, which is easy to miss when a demo "stops loading tiles" after a while.
 - Coordinate precision jitters far from the origin at planet scale; rebase to a local ENU (east-north-up) frame around the camera rather than rendering directly in ECEF coordinates.
 - Tiles plus volumetric clouds can exceed mobile memory; set a tile error target and an LRU cache size deliberately rather than leaving defaults for a memory-constrained target.
-- `ImageOverlayPlugin`'s WebGPU incompatibility is a plugin-specific gap, not a statement about the whole library: the core tile-loading path has no confirmed WebGPU support either (inferred from source), so test before assuming any part of this stack runs on `WebGPURenderer`.
+- `ImageOverlayPlugin`'s WebGPU incompatibility is a plugin-specific gap, not a statement about the whole library. WebGPU support for its plugins and materials is an open issue (#1380, 2026-12-14), so test before assuming any part of this stack runs on `WebGPURenderer`.
+- Since 0.5.5 tile scenes have `matrixAutoUpdate` off: call `updateMatrix()` after you move one yourself.
 
 ## Notes
 

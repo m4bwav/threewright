@@ -2,7 +2,7 @@
 // harvestwright: mrdoob-starter-kit-racing https://github.com/mrdoob/Starter-Kit-Racing tier - 2026-11-28
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -35,6 +35,40 @@ test('help lists glb --strict and its warning exit code', () => {
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.stdout, /glb <file\.glb\|\.gltf> \[--strict\]/);
   assert.match(r.stdout, /--strict exits 1 on any warning/);
+});
+
+test('the plugin version is the same in every manifest and has a changelog heading', () => {
+  // Hosts read different manifests: a file left behind hides every update from the hosts that read it.
+  const versionOf = (p) => JSON.parse(readFileSync(join(ROOT, p), 'utf8')).version;
+  const version = versionOf('.claude-plugin/plugin.json');
+  for (const p of ['plugin.json', 'dev/package.json', 'dev/package-lock.json', 'directory/.claude-plugin/plugin.json']) {
+    assert.equal(versionOf(p), version, `${p} and .claude-plugin/plugin.json name different versions`);
+  }
+  assert.ok(readFileSync(join(ROOT, 'CHANGELOG.md'), 'utf8').includes(`\n## ${version} `), `CHANGELOG.md has no heading for ${version}`);
+});
+
+test('every file that names the current three.js release names the same one', () => {
+  const read = (p) => readFileSync(join(ROOT, p), 'utf8');
+  const { latest } = loadRules();
+  const pin = JSON.parse(read('dev/package.json')).devDependencies.three;
+  assert.equal(pin.split('.')[1], String(latest), 'dev/package.json against latest in kb/rules/lint-rules.json');
+  for (const p of ['README.md', 'AGENTS.md']) assert.match(read(p), new RegExp(`r${latest}[ ,(]+three ${pin.replaceAll('.', '\\.')}`), p);
+  for (const p of ['skills/threewright/references/build-rules.md', 'skills/threewright/evals/evals.json', 'evals/threewright/outcome-1/graders/judge.md']) {
+    assert.ok(read(p).includes(`three@${pin}`), `${p} does not name three@${pin}`);
+  }
+  for (const t of listTemplates(ROOT)) {
+    assert.equal(t.three, pin, `${t.path}/template.json`);
+    for (const [, v] of read(`${t.path}/index.html`).matchAll(/\bthree@(\d+\.\d+\.\d+)/g)) assert.equal(v, pin, `${t.path}/index.html`);
+    if (existsSync(join(ROOT, t.path, 'package.json'))) assert.equal(JSON.parse(read(`${t.path}/package.json`)).dependencies.three, pin, `${t.path}/package.json`);
+  }
+  for (const d of readdirSync(join(ROOT, 'tests/fixtures/pages'))) {
+    const page = `tests/fixtures/pages/${d}/index.html`;
+    if (!existsSync(join(ROOT, page))) continue;
+    for (const [, v] of read(page).matchAll(/\bthree@(\d+\.\d+\.\d+)/g)) assert.equal(v, pin, page);
+  }
+  for (const d of readdirSync(join(ROOT, 'skills'))) {
+    for (const [, v] of read(`skills/${d}/SKILL.md`).matchAll(/--target r(\d+)/g)) assert.equal(v, String(latest), `skills/${d}/SKILL.md`);
+  }
 });
 
 test('args: flags, values, repeats, camelCase', () => {

@@ -53,7 +53,7 @@ def main() -> None:
     n = copy_tree(ROOT / "skills", OUT / "skills") + copy_tree(ROOT / "kb", OUT / "kb")
     meta = json.loads((ROOT / ".claude-plugin/plugin.json").read_text(encoding="utf-8"))
     meta["description"] = (
-        "Evergreen three.js skills for AI agents: current r186 APIs (WebGL, WebGPU, TSL) and a knowledge "
+        "Evergreen three.js skills for AI agents: current APIs (WebGL, WebGPU, TSL) and a knowledge "
         "base of topics, scenarios, libraries, recipes and rules with release ranges so stale advice stays "
         "labelled legacy. The headless check CLI and starter templates are in the GitHub repository."
     )

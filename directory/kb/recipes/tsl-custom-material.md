@@ -7,7 +7,7 @@ tags: [tsl, colorNode, emissiveNode, nodematerial, meshstandardnodematerial]
 applies_to: ">=r171"
 status: current
 renderer: webgpu
-last_verified: 2026-09-26
+last_verified: 2026-12-21
 sources: [ai-docs/research/2026-09-26-direction.md, ai-docs/research/2026-09-26-core-r160-r186.md]
 related: [tsl, materials, bloom-webgpu]
 template: html-webgpu
@@ -35,10 +35,10 @@ Custom appearance on `WebGPURenderer` without writing a `ShaderMaterial` at all:
   <script type="importmap">
   {
     "imports": {
-      "three": "https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.webgpu.js",
-      "three/webgpu": "https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.webgpu.js",
-      "three/tsl": "https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.tsl.js",
-      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/"
+      "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.webgpu.js",
+      "three/webgpu": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.webgpu.js",
+      "three/tsl": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.tsl.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"
     }
   }
   </script>
@@ -113,3 +113,4 @@ Custom appearance on `WebGPURenderer` without writing a `ShaderMaterial` at all:
 
 - 2026-09-26: written from the direction research (sections 2.2, 3.1-3.3) and the core r160-r186 research (sections 5, 6), checked with `tw check` against this recipe's own page on the WebGL 2 fallback per the HANDOFF gotcha; the real WebGPU backend path is unverified in this container.
 - 2026-09-26: verified on the real WebGPU backend on Windows with an RTX 5060 Ti.
+- 2026-12-21: run again on r188 (0.188.0): `tw check` result OK, the same picture as on r186.

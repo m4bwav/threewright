@@ -13,13 +13,19 @@
   "source": null,
   "topic": "glTF tooling and compression, CC0 asset sources and licences, 3D asset generation tools and MCP servers, splat formats",
   "tier": "moderate",
-  "interval_days": 30,
-  "last_checked": "2026-09-26",
-  "next_due": "2026-10-26",
+  "interval_days": 20.0,
+  "last_checked": "2026-12-21",
+  "next_due": "2027-01-12",
   "verify_at_use": false,
   "volatile_claims": [],
   "contradiction": null,
-  "events": [],
+  "events": [
+    {
+      "date": "2027-03-15",
+      "label": "Meshy stops API v1 and its local MCP server",
+      "settle_days": 2.0
+    }
+  ],
   "streak": {
     "quiet": 0,
     "pinned_min": 0,
@@ -32,12 +38,18 @@
       "m": null,
       "interval_after": 30,
       "note": "created"
+    },
+    {
+      "date": "2026-12-21",
+      "m": 0.45,
+      "interval_after": 20.0,
+      "note": "refresh 2026-12-21: SOG v3 misread by Spark, ktx alone, Meshy licence and dates, nvdiffrast non-commercial, Rocketbox GLBs; cost: shared by the ten units, see threewright"
     }
   ],
   "counts": {
     "learnings": 0,
     "changes": 2,
-    "research": 2,
+    "research": 3,
     "tests": 3
   },
   "consolidate_every": 25,

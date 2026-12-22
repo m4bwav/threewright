@@ -15,7 +15,7 @@ Read `evergreen.json` next to this file. If `verify_at_use` is true, re-check th
 
 ## Step 1: start from the starter
 
-New game: `TW new game-starter <dir>`, then `npm install`. It pins three 0.186.1, @dimforge/rapier3d-compat 0.21.0, Vite and TypeScript, and carries the loop, the input layer, the window hooks and a determinism test. Keep the pins; do not add a CDN import for physics. Existing game: read its loop, input and physics first (`TW check <page> --eval "window.__game && window.__game.state()"` shows whether it has the hooks).
+New game: `TW new game-starter <dir>`, then `npm install`. It pins three, @dimforge/rapier3d-compat, Vite and TypeScript to exact versions, and carries the loop, the input layer, the window hooks and a determinism test. Keep the pins; do not add a CDN import for physics. Existing game: read its loop, input and physics first (`TW check <page> --eval "window.__game && window.__game.state()"` shows whether it has the hooks).
 
 ## Step 2: rules that keep a game correct
 
@@ -50,4 +50,4 @@ If the user corrects you, the same error happens twice, a workaround is found, o
 
 ## Maintenance
 
-This skill is evergreen (topic: three.js game development: physics engines, loop and input patterns, performance budgets, portals, automated game testing, AI-built games; tier `moderate`, currently every 30 days, next due 2026-10-26). Files: `evergreen.json` (state), [RESEARCH.md](RESEARCH.md), [CHANGELOG.md](CHANGELOG.md), [LEARNINGS.md](LEARNINGS.md), [TESTS.md](TESTS.md) and `evals/evals.json`; references in `references/`. Protocol: the installed evergreen plugin (`protocol: "plugin"` in evergreen.json). Refresh with `evergreen-refresh`; test with `evergreen-test`; fix a failure with `evergreen-tune`; audit with `evergreen-audit`.
+This skill is evergreen (topic: three.js game development: physics engines, loop and input patterns, performance budgets, portals, automated game testing, AI-built games; tier, interval and next due date are in `evergreen.json`). Files: `evergreen.json` (state), [RESEARCH.md](RESEARCH.md), [CHANGELOG.md](CHANGELOG.md), [LEARNINGS.md](LEARNINGS.md), [TESTS.md](TESTS.md) and `evals/evals.json`; references in `references/`. Protocol: the installed evergreen plugin (`protocol: "plugin"` in evergreen.json). Refresh with `evergreen-refresh`; test with `evergreen-test`; fix a failure with `evergreen-tune`; audit with `evergreen-audit`.

@@ -57,7 +57,7 @@ Optional sections may sit between them: `## Legacy` (what older releases did, wi
 
 ## Code in entries
 
-- Code fences are linted as r186 code. A fence that deliberately shows an old API gets `legacy` in its info string (```` ```js legacy ````), and the prose around it says which release it belongs to.
+- Code fences are linted as code for the current release (`latest` in [rules/lint-rules.json](rules/lint-rules.json), r188 today). A fence that deliberately shows an old API gets `legacy` in its info string (```` ```js legacy ````), and the prose around it says which release it belongs to.
 - Imports use the specifiers of the import-map templates (`three`, `three/addons/...`, `three/webgpu`, `three/tsl`) so snippets paste into both the no-build templates and bundler projects.
 - Keep snippets minimal and runnable in context; point to a template for the full page.
 

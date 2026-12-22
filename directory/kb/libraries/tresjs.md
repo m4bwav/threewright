@@ -2,16 +2,16 @@
 title: TresJS
 kind: library
 slug: tresjs
-summary: Vue 3 renderer for three.js, the Vue equivalent of React Three Fiber; v5 is stable on WebGL, with experimental WebGPU through a renderer factory.
+summary: Vue 3 renderer for three.js, the Vue equivalent of React Three Fiber; v5 is stable on WebGL and has experimental /webgpu entries for core, cientos and post-processing.
 tags: [vue, tresjs, nuxt, declarative, webgpu, framework]
 applies_to: ">=r159"
 status: current
 renderer: both
-last_verified: 2026-09-26
-sources: [https://github.com/Tresjs/tres, ai-docs/research/2026-09-26-ecosystem-libraries.md]
+last_verified: 2026-12-21
+sources: [https://github.com/Tresjs/tres, https://github.com/Tresjs/tres/blob/main/apps/docs/content/3.api/5.advanced/web-gpu.md, ai-docs/research/2026-09-26-ecosystem-libraries.md]
 related: [react-three-fiber, threlte]
 package: "@tresjs/core"
-version_checked: "5.9.0"
+version_checked: "5.13.0"
 ---
 
 # TresJS
@@ -19,19 +19,19 @@ version_checked: "5.9.0"
 ## Use it for
 
 - three.js scenes inside a Vue 3 or Nuxt app, written declaratively as Vue components (the Vue analog of React Three Fiber).
-- Teams already committed to Vue who want the pmndrs-style ecosystem: `@tresjs/cientos` (drei-style helpers) and `@tresjs/post-processing` follow the core package in lockstep releases.
+- Teams already committed to Vue who want the pmndrs-style ecosystem: `@tresjs/cientos` (drei-style helpers) and `@tresjs/post-processing`, developed in the same repository.
 
 ## Avoid it when
 
 - The project is not Vue: use plain three.js with an import map, or React Three Fiber for a React app.
-- Production WebGPU is required today: WebGPU support is experimental, passed as a renderer factory to `<TresCanvas :renderer>`; treat it as a preview path, not a shipped one.
+- Production WebGPU is required today: the `/webgpu` entries exist since core 5.10 (2026-10-22), but the docs still mark them experimental.
 
 ## Setup
 
-Versions checked 2026-09-26: `@tresjs/core` 5.9.0 (2026-09-14), peer `three >=0.133`, `vue >=3.4`. `@tresjs/cientos` and `@tresjs/post-processing` release in lockstep with core (cientos pins core exactly; post-processing depends on pmndrs `postprocessing >=0.169`, so it is WebGL only).
+Versions checked 2026-12-21: `@tresjs/core` 5.13.0 (2026-12-18), peer `three >=0.133`, `vue >=3.4`; `@tresjs/cientos` 5.14.0 (peer `@tresjs/core ^5.9.1`); `@tresjs/post-processing` 3.15.0 (peer `@tresjs/core ^5.11.0`, `three >=0.169`).
 
 ```sh
-npm install @tresjs/core@5.9.0 three@0.186.1 vue@3.5.43
+npm install @tresjs/core@5.13.0 @tresjs/cientos@5.14.0 three@0.188.0 vue@3.5.43
 ```
 
 ```vue
@@ -54,13 +54,12 @@ import { OrbitControls } from '@tresjs/cientos';
 </template>
 ```
 
-Experimental WebGPU: pass an async renderer factory to `<TresCanvas :renderer>` (see the TresJS WebGPU docs); expect gaps versus the WebGL path.
+Experimental WebGPU: import `TresCanvas` from `@tresjs/core/webgpu` and helpers from `@tresjs/cientos/webgpu`. The canvas then creates a `WebGPURenderer`, and node materials work as tags (`<TresMeshStandardNodeMaterial>`). `Line2`, `Sky`, `Reflector`, `Ocean` and `CustomShaderMaterial` are not ported yet; importing one from the entry fails the build and names it.
 
 ## Pitfalls
 
 - Component names mirror three.js class names with a `Tres` prefix (`TresMesh`, `TresPerspectiveCamera`); a typo in the prefix or casing fails silently in Vue's template compiler rather than throwing a clear error.
-- `@tresjs/cientos` pins to the exact `@tresjs/core` version it shipped with; upgrading one without the other can break at runtime with no type error, since the packages release together but are not automatically kept in lockstep by npm.
-- `@tresjs/post-processing` wraps pmndrs `postprocessing`, which is WebGL only; do not expect it to work once a scene switches to the WebGPU renderer factory.
+- The root entry of `@tresjs/post-processing` wraps pmndrs `postprocessing`, which is WebGL only. On WebGPU use its `/webgpu` entry, a separate composer built on TSL with fewer effects.
 
 ## Notes
 

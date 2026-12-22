@@ -1,11 +1,11 @@
 ---
 name: threewright
-description: "Build, fix, upgrade and verify three.js work with current r186 APIs: WebGL or WebGPU scenes, TSL, glTF models, 3D charts, animation, from a one-file HTML page to a Vite or React app, proven with a headless check before it is called done. Use whenever the user mentions three.js, threejs, THREE, WebGL, WebGPU, TSL, a GLB or glTF on the web, a 3D scene, a 3D model viewer, 'make it 3D', 'upgrade my three.js code', or asks which three.js API or version to use; also 'refresh threewright' and 'is threewright stale'. Hands clear cases to its siblings: threewright-docs, -video, -games, -web, -assets, -shaders, -r3f, -debug, -curate. Not for 2D charts (chartwright), Babylon.js, PlayCanvas, Unity or Blender-only work."
+description: "Build, fix, upgrade and verify three.js work with current APIs: WebGL or WebGPU scenes, TSL, glTF models, 3D charts, animation, from a one-file HTML page to a Vite or React app, proven with a headless check before it is called done. Use whenever the user mentions three.js, threejs, THREE, WebGL, WebGPU, TSL, a GLB or glTF on the web, a 3D scene, a 3D model viewer, 'make it 3D', 'upgrade my three.js code', or asks which three.js API or version to use; also 'refresh threewright' and 'is threewright stale'. Hands clear cases to its siblings: threewright-docs, -video, -games, -web, -assets, -shaders, -r3f, -debug, -curate. Not for 2D charts (chartwright), Babylon.js, PlayCanvas, Unity or Blender-only work."
 ---
 
 # threewright
 
-Outcome: the three.js page or code the user asked for exists, uses current r186 APIs (or the project's own release when it is older and no upgrade was asked for), and a headless `tw check` reports `result: OK`, with the evidence quoted in the reply.
+Outcome: the three.js page or code the user asked for exists, uses the current release's APIs (or the project's own release when it is older and no upgrade was asked for), and a headless `tw check` reports `result: OK`, with the evidence quoted in the reply.
 
 Plugin root: two levels above this file. `TW` = `node "<plugin root>/scripts/tw.mjs"` (Node 22+, Chrome or Chromium; `TW doctor` says what this machine has). Knowledge base: `<plugin root>/kb/`, read through `kb/INDEX.md` and `TW kb`. Read a reference file only when its step is reached.
 
@@ -31,9 +31,9 @@ Invoke the sibling and follow it when one row clearly fits; otherwise continue h
 
 ## Step 2: context
 
-1. Existing project: find its three release (`package.json`, a pinned CDN URL, or `THREE.REVISION`). Work in that release unless the user asked for an upgrade; `TW lint <dir>` checks against it, `TW lint <dir> --target r186` lists what an upgrade breaks (recipe `upgrade-an-old-project`).
-2. New work: start from a verified template, never from memory. `TW templates` lists them; `TW new <template> <dir>` copies one. Pick the renderer with `TW kb show renderer-choice --section Essentials`: WebGLRenderer for docs, product viewers, scroll heroes, video, XR, CAD and maps; WebGPURenderer (with its WebGL 2 fallback) for games, generative art and compute.
-3. Knowledge: read `kb/INDEX.md` once per session, then `TW kb search <words>` and `TW kb show <slug> --section <name>`. Never read the whole `kb/` folder. The rules that always apply: `current-vs-legacy` (teach r186; legacy only for old projects) and `verification-ladder` (text before pixels).
+1. Existing project: find its three release (`package.json`, a pinned CDN URL, or `THREE.REVISION`). Work in that release unless the user asked for an upgrade; `TW lint <dir>` checks against it, `TW lint <dir> --target r188` lists what an upgrade breaks (recipe `upgrade-an-old-project`).
+2. New work: start from a verified template, never from memory. `TW templates` lists them; `TW new <template> <dir>` copies one. Pick the renderer with `TW kb show renderer-choice --section Essentials`: WebGLRenderer for docs, product viewers, scroll heroes, video, XR, CAD and maps; WebGPURenderer (with its WebGL 2 fallback) for games, generative art, compute, and three's own ambient occlusion and screen-space reflections.
+3. Knowledge: read `kb/INDEX.md` once per session, then `TW kb search <words>` and `TW kb show <slug> --section <name>`. Never read the whole `kb/` folder. The rules that always apply: `current-vs-legacy` (r188 is current; legacy only for old projects) and `verification-ladder` (text before pixels).
 
 ## Step 3: build
 
@@ -57,4 +57,4 @@ If the user corrects you, the same error happens twice, a workaround is found, o
 
 ## Maintenance
 
-This skill is evergreen (topic: current three.js APIs and releases, WebGPU and TSL status, the verification tooling and how agents build and check three.js work; tier `fast`, currently every 14 days, next due 2026-10-10). Files: `evergreen.json` (state), [RESEARCH.md](RESEARCH.md), [CHANGELOG.md](CHANGELOG.md), [LEARNINGS.md](LEARNINGS.md), [TESTS.md](TESTS.md) and `evals/evals.json`; references in `references/`. Protocol: the installed evergreen plugin (`protocol: "plugin"` in evergreen.json). Refresh with `evergreen-refresh`; test with `evergreen-test`; fix a failure with `evergreen-tune`; audit with `evergreen-audit`.
+This skill is evergreen (topic: current three.js APIs and releases, WebGPU and TSL status, the verification tooling and how agents build and check three.js work; tier, interval and next due date are in `evergreen.json`). Files: `evergreen.json` (state), [RESEARCH.md](RESEARCH.md), [CHANGELOG.md](CHANGELOG.md), [LEARNINGS.md](LEARNINGS.md), [TESTS.md](TESTS.md) and `evals/evals.json`; references in `references/`. Protocol: the installed evergreen plugin (`protocol: "plugin"` in evergreen.json). Refresh with `evergreen-refresh`; test with `evergreen-test`; fix a failure with `evergreen-tune`; audit with `evergreen-audit`.

@@ -4,6 +4,18 @@ Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261221-1 · 2026-12-21 · r188 is the current release
+- because: R-20261221-1, R-20261221-2
+- files: SKILL.md (description, outcome line, Step 2), references/build-rules.md, evals/evals.json, RESEARCH.md; ../../kb, ../../templates, ../../tests/fixtures, ../../scripts/lib/palette.mjs, ../../tests/unit.test.mjs
+
+Skill text, templates, fixtures and code fences moved from r186 to r188, with 16 new lint rules. New advice: three's own ambient occlusion and reflections need WebGPURenderer since r188, and ambient light makes rough surfaces look paler. The Maintenance lines of all ten skills no longer repeat the tier and the date, which had gone stale; `evergreen.json` holds them. Triggers unchanged, evals not re-run.
+
+### C-20261214-1 · 2026-12-14 · `tw perf --ab` compares two pages in interleaved runs
+- because: R-20261214-1
+- files: scripts/lib/runs.mjs, scripts/tw.mjs, kb/topics/performance.md, tests/unit.test.mjs, tests/browser.test.mjs
+
+Two versions of a page run in turns; a steady drift is fitted together with the gap, and a gap under the noise floor is called a tie. No skill text changed.
+
 ### C-20261205-1 · 2026-12-05 · Step 4: split fresh-context review with tw review
 - because: technique harvest viz-split-verifiers (a builder grading its own shots misses what it meant to draw)
 - files: SKILL.md (Step 4: verify)

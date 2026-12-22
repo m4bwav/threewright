@@ -42,7 +42,7 @@ Swap two images on one full-screen quad, driven by a single `progress` uniform f
     button { position: fixed; left: 1rem; bottom: 1rem; font: inherit; padding: 0.5rem 1rem; }
   </style>
   <script type="importmap">
-  { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js" } }
+  { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js" } }
   </script>
 </head>
 <body>
@@ -187,6 +187,7 @@ Tune: `sigma` widens the band, `ripples` adds rings inside it, `push` is in imag
 - `tw check <page>` is `result: OK`, also with `--reduced-motion` and with `--actions "click 100,100; wait 2000"`.
 - `node --test tests/tap-ripple-recipe.test.mjs` runs the page in headless Chrome. At `progress` 0 and 1 the frame equals image A and image B with a difference of 0, for four taps.
 - Mean `progress` at which a ring turns to image B, tap in the bottom left corner, for the rings at 50, 60, 70, 80 and 90 % of the way to the farthest corner: 0.35, 0.44, 0.47, 0.49, 0.57. With half the diagonal as the reach: 0.64, 0.66, 0.62, 0.60, 0.61, so the outer half changes all at once. Held-out tap at (0.92, 0.3): 0.31 to 0.49, against 0.57 to 0.53.
+- The size of that gain depends on canvas shape. Last ring minus the 60 % ring is 0.11 to 0.13 on the test's 480x270 canvas, but 0.016 at 390x844 with a tap at (1, 0), against -0.16 for half the diagonal. The test's 0.08 threshold holds for its own canvas and taps only.
 - Pixels near a centre tap that show the other side of it, worst frame: 0 %, against 13.8 % when the push is not limited.
 - `node tests/tap-ripple-recipe.test.mjs --report` prints these numbers.
 

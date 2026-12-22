@@ -7,7 +7,7 @@ tags: [rapier, physics, wasm, rigidbody, character controller, determinism, snap
 applies_to: ">=r159"
 status: current
 renderer: none
-last_verified: 2026-09-26
+last_verified: 2026-12-21
 sources: [https://github.com/dimforge/rapier, https://github.com/dimforge/rapier/blob/master/bindings/typescript/CHANGELOG.md, ai-docs/research/2026-09-26-games.md, ai-docs/research/2026-09-26-ecosystem-libraries.md]
 related: [react-three-rapier, jolt-physics, games, fixed-timestep-loop, seeded-randomness]
 template: game-starter
@@ -31,7 +31,7 @@ version_checked: "0.21.0"
 
 ## Setup
 
-Versions checked 2026-09-26: `@dimforge/rapier3d-compat` 0.21.0 (2026-09-25). WASM is inlined as base64 in the compat build, so no separate `.wasm` fetch or bundler config is needed. 0.21.0 adds soft bodies and moved low-level pipeline signatures (`PhysicsPipeline.step`, `ColliderSet.remove` and others now take the `SoftBodySet`); it cannot load snapshots taken with older versions. 0.20.0 (2026-08-08) moved the compat files into `dist/`, so deep imports and pinned CDN URLs must add `dist/`.
+Versions checked 2026-12-21: `@dimforge/rapier3d-compat` 0.21.0 (2026-09-25), still the newest. WASM is inlined as base64 in the compat build, so no separate `.wasm` fetch or bundler config is needed. 0.21.0 adds soft bodies and moved low-level pipeline signatures (`PhysicsPipeline.step`, `ColliderSet.remove` and others now take the `SoftBodySet`); it cannot load snapshots taken with older versions. 0.20.0 (2026-08-08) moved the compat files into `dist/`, so deep imports and pinned CDN URLs must add `dist/`.
 
 ```sh
 npm install @dimforge/rapier3d-compat@0.21.0
@@ -54,7 +54,8 @@ controller.enableSnapToGround(0.2);
 
 ## Pitfalls
 
-- Do not copy `examples/jsm/physics/RapierPhysics.js` from three.js itself into a game: the dev branch pins Rapier 0.17.3 from a third-party CDN (`cdn.skypack.dev`) and steps the world with `setInterval` and a variable dt, both of which the three.js manual's own physics page recommends against.
+- Do not copy `examples/jsm/physics/RapierPhysics.js` from three.js itself into a game: it loads Rapier from a CDN at runtime (0.21.0 since r187) and steps the world from `setInterval` with a variable dt, both of which the three.js manual's own physics page recommends against.
+- Open bugs in 0.21.0 worth knowing (dimforge/rapier issues, read 2026-12-21): `world.step()` slows down with the number of colliders, also in worlds without soft bodies (#1039); since 0.20 a change of friction or mass on a body that already touches another is ignored until the contact is rebuilt (#1091); a restored snapshot can diverge once a soft body is in contact (#1038); a ball rolling off the edge of a `Voxels` collider can crash the WASM module (#1046).
 - Never step physics with `1/60` per rendered frame; on a 120 Hz display that runs the simulation twice as fast. Accumulate real time and step in fixed `world.timestep` chunks, capped at a few steps per frame.
 - Rapier 0.21 changed method signatures from 0.19 and 0.20; `@react-three/rapier` 2.2.0 still pins 0.19.2, so mixing the two in one project gives two incompatible copies.
 - Never persist a raw `takeSnapshot()` byte array as a player save; a Rapier upgrade cannot read an older snapshot. Save gameplay state (position, health, inventory) as versioned JSON instead.

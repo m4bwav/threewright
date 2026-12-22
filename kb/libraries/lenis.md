@@ -7,11 +7,11 @@ tags: [lenis, smooth scroll, scrolltrigger, reduced motion, scroll storytelling]
 applies_to: any
 status: current
 renderer: none
-last_verified: 2026-09-26
+last_verified: 2026-12-21
 sources: [https://github.com/darkroomengineering/lenis, ai-docs/research/2026-09-26-ecosystem-libraries.md, ai-docs/research/2026-09-26-scenarios-xr-and-testing.md]
 related: [gsap, scroll-storytelling, accessibility]
 package: "lenis"
-version_checked: "1.3.26"
+version_checked: "1.3.32"
 ---
 
 # Lenis
@@ -24,14 +24,14 @@ version_checked: "1.3.26"
 ## Avoid it when
 
 - The page already has its own scroll-hijacking mechanism (drei `ScrollControls`, a custom wheel handler): running two smooth-scroll systems on the same page fights and produces visible stutter.
-- Reduced motion must fully disable smooth scrolling and Lenis's default only softens it: check the actual behavior against `prefers-reduced-motion` for the target version and disable Lenis outright if needed, rather than assuming its default is sufficient.
+- Arrow keys, Page Down and Space must glide too and the project cannot move to 1.3.32: older versions smooth the wheel only. From 1.3.32 set `smoothKeyboard: true` (off by default).
 
 ## Setup
 
-Versions checked 2026-09-26: `lenis` 1.3.26 (2026-08-05). A `2.0.0-dev` line exists on the `dev` dist-tag; stay on 1.x for production. Its README states it honors `prefers-reduced-motion` by default.
+Versions checked 2026-12-21: `lenis` 1.3.32 (2026-12-18). A `2.0.0-dev` line exists on the `dev` dist-tag; stay on 1.x for production. With `prefers-reduced-motion: reduce` it turns smoothing off and makes `scrollTo` and anchor jumps instant (`respectReducedMotion`, on by default since 1.3.26).
 
 ```sh
-npm install lenis@1.3.26 gsap@3.15.0
+npm install lenis@1.3.32 gsap@3.15.1
 ```
 
 ```js
@@ -51,7 +51,7 @@ gsap.ticker.lagSmoothing(0);
 - Run exactly one `requestAnimationFrame` driver for the whole page. Feeding Lenis from `gsap.ticker` (as above) and letting `ScrollTrigger.update` fire on Lenis's `scroll` event keeps GSAP, Lenis and the three.js render loop from fighting over frame timing.
 - `gsap.ticker.lagSmoothing(0)` matters here: GSAP's default lag smoothing can desync from Lenis's own scroll physics after a long tab-hidden pause.
 - Scroll hijacking, smooth or not, can break keyboard and screen-reader navigation; test Tab and Page Down navigation on any page that adds Lenis, and provide a way to disable it.
-- Test reduced motion explicitly (`page.emulateMedia({ reducedMotion: 'reduce' })` in Playwright) rather than trusting that Lenis's default covers every case a project needs.
+- Test reduced motion explicitly (`page.emulateMedia({ reducedMotion: 'reduce' })` in Playwright) rather than trusting Lenis's default: it stops the smoothing, not the camera flights and scrubbed timelines that your own code runs from scroll.
 
 ## Notes
 

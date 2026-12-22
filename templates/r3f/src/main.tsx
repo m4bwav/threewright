@@ -6,7 +6,7 @@ import { App } from './App.tsx';
 // @react-three/fiber 9 still creates a THREE.Clock for state.clock, and three
 // warns once per <Canvas> that Clock is deprecated (r183). The app cannot fix
 // that, so drop that one message and pass every other three.js message on.
-// Remove this once fiber stops using Clock (the fiber 10 alphas already have).
+// Remove this once fiber stops using Clock (the fiber 10 beta already has).
 setConsoleFunction((type, message, ...params) => {
   if (message.startsWith('THREE.Clock:')) return;
   console[type](message, ...params);

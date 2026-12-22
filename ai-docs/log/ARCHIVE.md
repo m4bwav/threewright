@@ -51,7 +51,7 @@
 
 ## 2026-09-26: fifth session, second part (v0.4.0)
 
-- Installed KTX-Software 4.4.2 per user from the signed GitHub release (`/S /D=%LOCALAPPDATA%\Programs\KTX-Software`, no admin; bin added to the user PATH). gltf-transform 4.5.0 `etc1s` and `uastc` ran against a generated textured quad; `validate` clean.
+- Installed KTX-Software 4.4.2 per user from the signed GitHub release (`/S /D=<folder>`, no admin). gltf-transform 4.5.0 `etc1s` and `uastc` ran against a generated textured quad; `validate` clean.
 - Built the remaining tools-research items: `sheet --sweep`, the `advanceTime(ms)` video driver, and sharing an existing `__THREE_DEVTOOLS__` hook. XR emulation stays open.
 - `npm test`: 57/57. Version 0.4.0.
 
@@ -68,7 +68,7 @@
 
 ## 2026-09-26: final test, campfire video
 
-- The owner asked for a night camp by a creek under a full moon with a low crackling fire. Built with the threewright-video flow at D:/m4bwa/Claude/Projects/Ai/campfire-video (outside the repo): a new page on the renderFrame contract, looked at in tw shots between edits, recorded with `tw video --audio`, checked with ffprobe, a frame strip, blackdetect and freezedetect. Owner follow-ups taken mid-build: a real tent (A-frame, seams, rainfly, poles, guy lines, open door, lantern), a less barren ground (relief, grass, ferns, bushes, rocks, stumps, firewood), a bedroll and a backpack.
+- The owner asked for a night camp by a creek under a full moon with a low crackling fire. Built with the threewright-video flow, outside the repo: a new page on the renderFrame contract, looked at in tw shots between edits, recorded with `tw video --audio`, checked with ffprobe, a frame strip, blackdetect and freezedetect. Owner follow-ups taken mid-build: a real tent (A-frame, seams, rainfly, poles, guy lines, open door, lantern), a less barren ground (relief, grass, ferns, bushes, rocks, stumps, firewood), a bedroll and a backpack.
 - Lessons: a point light placed among the logs throws hard radial shadows that read as a black pillar toward the camera (lift it above the logs, logs cast no shadow); scattered cover needs the camera's line of sight kept clear, or a near fern becomes a dark pillar; tw's bounds warnings misfire on landscapes (HANDOFF item 3).
 
 ## 2026-09-26: sixth session (v0.5.0)
@@ -80,7 +80,7 @@
 
 ## 2026-09-26: final test, Austin showdown video
 
-- The owner asked for a short video of a shootout in Austin, Texas. Built outside the repo at D:/m4bwa/Claude/Projects/Ai/austin-shootout-video with the threewright-video flow: a stylized dusk showdown where Pecan Street crosses Congress Avenue, the Capitol dome at the end of the street, bats, tumbleweed, a Texas flag, letterbox and a title card; six camera shots; procedural audio (wind, bell, drone, two shots with echoes, ricochet, fall). 12 s, 1920x1080, 360 frames, BT.709, AAC at -16.7 LUFS, no black or frozen frames.
+- The owner asked for a short video of a shootout in Austin, Texas. Built outside the repo with the threewright-video flow: a stylized dusk showdown where Pecan Street crosses Congress Avenue, the Capitol dome at the end of the street, bats, tumbleweed, a Texas flag, letterbox and a title card; six camera shots; procedural audio (wind, bell, drone, two shots with echoes, ricochet, fall). 12 s, 1920x1080, 360 frames, BT.709, AAC at -16.7 LUFS, no black or frozen frames.
 - Iterations driven by tw shots in contact sheets (ffmpeg xstack): the low sun left the whole street in shadow and the side shots looked into buildings, so the duel moved to an open cross street lit straight down by a due-west sun; a moustache read as a censor bar; a close-up camera sat inside a coat and was replaced by a matching close-up of the villain.
 - Owner question answered: the campfire audio came from make-audio.mjs (plain Node synthesis), not ComfyUI or Ollama. Two learnings added to threewright-video (shared timeline module, loudnorm before muxing).
 

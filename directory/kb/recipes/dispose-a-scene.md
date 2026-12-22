@@ -4,10 +4,10 @@ slug: dispose-a-scene
 kind: recipe
 summary: Walk a scene graph and dispose every geometry, material and texture, then confirm renderer.info.memory returns to baseline across repeated swaps.
 tags: [dispose, memory, leak, traverse, renderer.info]
-applies_to: r186
+applies_to: ">=r186"
 status: current
 renderer: both
-last_verified: 2026-09-26
+last_verified: 2026-12-21
 sources: [ai-docs/research/2026-09-26-core-r160-r186.md, ai-docs/research/2026-09-26-scenarios-xr-and-testing.md]
 related: [memory-and-disposal, loaders-and-assets]
 template: html-importmap
@@ -46,7 +46,7 @@ function disposeObject(root) {
       material.dispose();
     }
 
-    // r186: Object3D.dispose() fires a 'dispose' event (WebGPURenderer drops its
+    // Since r186 Object3D.dispose() fires a 'dispose' event (WebGPURenderer drops its
     // render objects on it); InstancedMesh and BatchedMesh override it to free
     // their own buffers. It never disposes geometry, material or textures.
     if (typeof node.dispose === 'function') node.dispose();
@@ -68,7 +68,7 @@ Share resources (an environment texture, a material reused across many meshes) t
 
 ## Verify
 
-- Take the baseline after the first render of a lit material, not before it. In r186 `WebGLRenderer` creates one shared DFG lookup texture for physically based materials the first time it renders one (`getDFGLUT()` in `WebGLRenderer.js`) and keeps it, so `renderer.info.memory.textures` reads 1 with an empty scene from then on. That texture is not a leak.
+- Take the baseline after the first render of a lit material, not before it. Since r186 `WebGLRenderer` creates one shared DFG lookup texture for physically based materials the first time it renders one (`getDFGLUT()` in `WebGLRenderer.js`) and keeps it, so `renderer.info.memory.textures` reads 1 with an empty scene from then on. That texture is not a leak.
 - `tw check <page> --eval "cycle(5)"`, where the page's `cycle(n)` disposes the current model, reads `renderer.info.memory`, swaps in a new model n times with `swapModel()`, then calls `disposeObject()` on the last one: `geometries` and `textures` must return to the baseline and stay flat across the swaps. A number that stays high after disposal means a reference (a texture still assigned, a resource shared with something still in the scene) keeps it alive.
 - Or let tw run the cycles: `tw check <page> --cycles 5 --cycle "swapModel()"` (or define `window.__tw.cycle`) samples `renderer.info.memory` and program counts after each cycle and fails with `geometries grow by about N per cycle` when disposal is missing.
 - `tw scene <page>` after a swap should show one `Group "model"` with the same children as before, so nothing extra survived into the graph.
@@ -78,4 +78,5 @@ Share resources (an environment texture, a material reused across many meshes) t
 
 - 2026-09-26: written from the core r160-r186 research (section 6, `Object3D.dispose()` new in r186) and the scenarios research (section B5, the `renderer.info.memory` leak-detection pattern), checked against `node_modules/three/src/core/Object3D.js` in the installed 0.186.1.
 - 2026-09-26: ran it (see Verify). Memory returned to baseline across five swaps. Added the DFG lookup texture caveat, since a baseline read before the first PBR render is off by one texture. Corrected the `Object3D.dispose()` comment: in r186 the base method only fires the `dispose` event; InstancedMesh and BatchedMesh override it.
+- 2026-12-21: the same page run again on three 0.188.0: identical counts, `--cycles 5` flat, `tw lint` 0 errors and 0 warnings.
 - 2026-09-26: tw check --cycles N runs a page hook or --cycle js N times and fails on steady growth of geometries, textures or programs (checked against tests/fixtures/pages/input: a leak-free hook passes, a clone-per-cycle hook fails).

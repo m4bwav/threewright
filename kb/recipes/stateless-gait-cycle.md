@@ -2,7 +2,7 @@
 title: Stateless gait cycle
 slug: stateless-gait-cycle
 kind: recipe
-summary: Walk a many-legged rig as a pure function of time: a duty-factor cycle whose stance speed equals the body speed, so planted feet never slide, any frame renders in any order, and footfalls drive dust and camera shake.
+summary: Walk a many-legged rig as a pure function of time: a duty-factor cycle whose stance speed equals the body speed, so planted feet never slide and frames render in any order.
 tags: [procedural animation, walk cycle, gait, duty factor, legs, two-bone ik, mech, deterministic, film, footfall]
 applies_to: ">=r152"
 status: current

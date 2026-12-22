@@ -7,7 +7,7 @@ tags: [bloom, effectcomposer, unrealbloompass, outputpass, post-processing]
 applies_to: ">=r155"
 status: current
 renderer: webgl
-last_verified: 2026-10-25
+last_verified: 2026-12-21
 sources: [ai-docs/research/2026-09-26-core-r160-r186.md]
 related: [post-processing, bloom-webgpu, materials]
 template: html-importmap
@@ -35,8 +35,8 @@ A glow around bright objects only, using the WebGL post-processing pipeline: `Ef
   <script type="importmap">
   {
     "imports": {
-      "three": "https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js",
-      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/"
+      "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"
     }
   }
   </script>
@@ -131,3 +131,4 @@ Drive `knot.rotation.y` from `Timer.getDelta()` in real code, not a per-frame co
 
 - 2026-09-26: written from the core r160-r186 research (sections 3, 4, "Composer without OutputPass" and its r155 rule) and checked with `tw check` against this recipe's own page.
 - 2026-10-25: the composer gets a multisampled render target (round 2 books track; the new `composer-without-aa` rule fired on this recipe). Image otherwise unchanged; `tw check` result OK.
+- 2026-12-21: run again on r188 (0.188.0): `tw check` result OK, the same picture as on r186.

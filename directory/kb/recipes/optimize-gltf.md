@@ -4,7 +4,7 @@ slug: optimize-gltf
 kind: recipe
 summary: The gltf-transform pipeline order (dedupe, weld, simplify, resize, compress textures, compress geometry) and how to confirm it worked with tw glb.
 tags: [gltf-transform, optimize, draco, ktx2, meshopt, pipeline]
-applies_to: r186
+applies_to: ">=r186"
 status: current
 renderer: both
 last_verified: 2026-09-26
@@ -16,7 +16,7 @@ related: [loaders-and-assets, load-gltf-with-decoders, export-glb]
 
 ## Goal
 
-Take a raw exported GLB (often tens of MB, uncompressed textures, duplicate geometry) down to a web-ready size, in a fixed order that avoids doing expensive work twice or in the wrong sequence. `@gltf-transform/cli` 4.5.0 is the workhorse for this; `tw glb` reports the before/after numbers.
+Take a raw exported GLB (often tens of MB, uncompressed textures, duplicate geometry) down to a web-ready size, in a fixed order that avoids doing expensive work twice or in the wrong sequence. `@gltf-transform/cli` (4.5.1) is the workhorse for this; `tw glb` reports the before/after numbers.
 
 ## Code
 
@@ -38,7 +38,7 @@ npx @gltf-transform/cli@4.5.1 resize model.tmp.glb model.tmp.glb --width 2048 --
 # 5. Compress textures: KTX2 with ETC1S for color maps, UASTC for normal maps
 #    (UASTC keeps more precision, which normal maps need; ETC1S compresses further).
 #    --slots is a glob over glTF slot names, not three.js material properties.
-#    Both commands need KTX-Software (ktx, toktx) on PATH.
+#    Both commands need KTX-Software's `ktx` on PATH (4.4.0 or later; `toktx` is no longer used).
 npx @gltf-transform/cli@4.5.1 etc1s model.tmp.glb model.tmp.glb --slots "{baseColorTexture,emissiveTexture}"
 npx @gltf-transform/cli@4.5.1 uastc model.tmp.glb model.tmp.glb --slots "normalTexture"
 
@@ -66,4 +66,4 @@ npx @gltf-transform/cli@4.5.1 inspect model.optimized.glb
 - 2026-09-26: written from the scenarios research (section B5, glTF Transform CLI 4.5.0) and the games research (section 4.2, the recommended step order for a game asset pipeline). The exact CLI commands were not run against a real asset in this pass; verify flag names with `npx @gltf-transform/cli@4.5.1 help <command>` before relying on them in a script, since the research notes flag some flags (for example `inspect --format`) as unverified for their exact values.
 - 2026-09-26: ran every command against a generated model (see Verify). Fixed the texture slots: `--slots` is a glob over glTF slot names (`baseColorTexture`, `emissiveTexture`, `normalTexture`), not three.js material properties. With `"map,emissiveMap"` and `"normalMap"` both commands skipped every texture and the file size did not change. All other flags are right for 4.5.0. `etc1s`, `uastc` and `optimize --texture-compress ktx2` need KTX-Software on PATH; the Windows installer can be unpacked with 7-Zip instead of installed.
 - 2026-09-26: tw glb reported quantized models tens of thousands of units across: min and max of a normalized accessor are raw integers and were not divided by 32767 (int16) or 127 (int8). Fixed; checked on gltf-transform quantize and meshopt output (0.095 x 0.177 x 0.117, same as the source) and gltfpack output.
-- 2026-09-26: KTX-Software 4.4.2 is now installed per user on the Windows test machine (%LOCALAPPDATA%/Programs/KTX-Software/bin on the user PATH; the signed NSIS installer takes /S /D=<dir> and needs no admin). etc1s on baseColorTexture and uastc on normalTexture ran on a generated 512 px textured quad: 13.25 KB to 9.27 KB, validate clean, tw glb shows ktx2 2.
+- 2026-09-26: on Windows the signed KTX-Software 4.4.2 installer runs without admin rights (`/S /D=<folder>`; add its `bin` to PATH). etc1s on baseColorTexture and uastc on normalTexture ran on a generated 512 px textured quad: 13.25 KB to 9.27 KB, validate clean, tw glb shows ktx2 2.

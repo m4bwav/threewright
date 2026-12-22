@@ -4,6 +4,12 @@ Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261221-1 · 2026-12-21 · Release procedure: deleted addons, side-by-side shots, the right folders
+- because: R-20261221-1
+- files: SKILL.md (Step 1 table, Step 2), references/procedures.md (B, D), RESEARCH.md
+
+Procedure D now compares the file lists of both tarballs, lists every place that carries a version (a unit test finds what is left), and shoots each template and full-page recipe on both releases. Triggers unchanged, evals not re-run.
+
 ### C-20261129-1 · 2026-11-29 · MengTo harvest: embedded assets, build-up recipe
 - because: technique harvest of seven MengTo single-file scenes (notes in the technique-harvest workdir, id mt-scenes)
 - files: scripts/lib/size.mjs (data URI split), kb/recipes/procedural-build-up-and-pointer-ground.md (new)
