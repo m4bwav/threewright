@@ -2,6 +2,7 @@
 // Node 22+ ships a global WebSocket; older Node is refused with a clear message.
 
 import { spawn } from 'node:child_process';
+import { once } from 'node:events';
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -103,31 +104,53 @@ export async function launch({ width = 1280, height = 720, gl = 'auto', webgpu =
     'about:blank',
   ].filter(Boolean);
   const proc = spawn(exe, args, { stdio: ['ignore', 'ignore', 'pipe'] });
-  const wsUrl = await new Promise((resolve, reject) => {
-    let buf = '';
-    const timer = setTimeout(() => reject(new Error('Chrome did not start within 20 s. stderr: ' + buf.slice(-500))), 20000);
+  try {
+    return Object.assign(await Connection.open(await devtoolsUrl(proc)), { proc, profile, exe });
+  } catch (e) {
+    proc.kill(); // left running, it would keep tw from ending
+    await finish(proc, profile);
+    throw e;
+  }
+}
+
+// The promise, or an error that says what did not happen in time.
+export function within(promise, ms, what) {
+  let timer;
+  const late = new Promise((_, reject) => { timer = setTimeout(() => reject(new Error(typeof what === 'function' ? what() : what)), ms); });
+  return Promise.race([promise, late]).finally(() => clearTimeout(timer));
+}
+
+// The address Chrome prints once it is ready. A busy computer can take longer than 20 s.
+export function devtoolsUrl(proc, ms = 60000) {
+  let said = '';
+  const found = new Promise((resolve, reject) => {
     proc.stderr.on('data', (d) => {
-      buf += d.toString();
-      const m = buf.match(/DevTools listening on (ws:\/\/\S+)/);
-      if (m) { clearTimeout(timer); resolve(m[1]); }
+      said += d;
+      const m = said.match(/DevTools listening on (ws:\/\/\S+)/);
+      if (m) resolve(m[1]);
     });
-    proc.on('exit', (code) => { clearTimeout(timer); reject(new Error(`Chrome exited early (code ${code}). stderr: ${buf.slice(-500)}`)); });
+    proc.on('error', reject);
+    proc.on('exit', (code) => reject(new Error(`Chrome exited early (code ${code}). stderr: ${said.slice(-500)}`)));
   });
-  const browser = await Connection.open(wsUrl);
-  browser.proc = proc;
-  browser.profile = profile;
-  browser.exe = exe;
-  return browser;
+  return within(found, ms, () => `Chrome did not start within ${ms / 1000} s. stderr: ${said.slice(-500)}`);
+}
+
+// Give the browser 3 s to go, then stop it, and remove its profile folder.
+export async function finish(proc, profile) {
+  const gone = proc && (proc.exitCode !== null || proc.signalCode !== null ? Promise.resolve() : once(proc, 'exit'));
+  const stop = () => { proc.kill(); return within(gone, 3000, 'still there').catch(() => {}); };
+  if (proc) await within(gone, 3000, 'still there').catch(stop);
+  if (profile) { try { rmSync(profile, { recursive: true, force: true }); } catch { /* Windows may hold files briefly */ } }
 }
 
 export class Connection {
   static open(url) {
-    return new Promise((resolve, reject) => {
+    return within(new Promise((resolve, reject) => {
       const ws = new WebSocket(url);
       const c = new Connection(ws);
       ws.addEventListener('open', () => resolve(c));
       ws.addEventListener('error', (e) => reject(new Error('CDP socket error: ' + (e.message || 'unknown'))));
-    });
+    }), 30000, 'Chrome started but took no connection within 30 s');
   }
 
   constructor(ws) {
@@ -152,14 +175,16 @@ export class Connection {
     });
   }
 
-  send(method, params = {}, sessionId) {
+  // Every command has a limit: a browser that stops answering would otherwise hang tw for good.
+  send(method, params = {}, sessionId, timeoutMs = 120000) {
     const id = ++this.id;
     const msg = { id, method, params };
     if (sessionId) msg.sessionId = sessionId;
-    return new Promise((resolve, reject) => {
+    const answer = new Promise((resolve, reject) => {
       this.pending.set(id, { resolve, reject, method });
       this.ws.send(JSON.stringify(msg));
     });
+    return within(answer, timeoutMs, `${method}: no answer from Chrome within ${timeoutMs / 1000} s`).finally(() => this.pending.delete(id));
   }
 
   on(fn) { this.listeners.push(fn); return () => { this.listeners = this.listeners.filter((l) => l !== fn); }; }
@@ -171,13 +196,9 @@ export class Connection {
   }
 
   async close() {
-    try { await this.send('Browser.close'); } catch { /* already gone */ }
+    try { await this.send('Browser.close', {}, undefined, 5000); } catch { /* already gone, or it does not answer */ }
     try { this.ws.close(); } catch { /* ignore */ }
-    if (this.proc) {
-      await new Promise((r) => { if (this.proc.exitCode !== null) r(); else { this.proc.once('exit', r); setTimeout(r, 3000); } });
-      try { this.proc.kill(); } catch { /* ignore */ }
-    }
-    if (this.profile) { try { rmSync(this.profile, { recursive: true, force: true }); } catch { /* Windows may hold files briefly */ } }
+    await finish(this.proc, this.profile);
   }
 }
 
@@ -188,7 +209,7 @@ export class Page {
     this.targetId = targetId;
   }
 
-  send(method, params) { return this.conn.send(method, params, this.sessionId); }
+  send(method, params, timeoutMs) { return this.conn.send(method, params, this.sessionId, timeoutMs); }
 
   on(method, fn) {
     return this.conn.on((msg) => { if (msg.sessionId === this.sessionId && msg.method === method) fn(msg.params); });
@@ -202,8 +223,9 @@ export class Page {
   }
 
   // Evaluate an expression; promises are awaited; the value comes back by value (JSON).
+  // Chrome stops code that runs longer than timeoutMs, but waits for a promise that never settles: send's limit ends that.
   async eval(expression, { timeoutMs = 60000 } = {}) {
-    const r = await this.send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true, timeout: timeoutMs });
+    const r = await this.send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true, timeout: timeoutMs }, timeoutMs + 120000);
     if (r.exceptionDetails) {
       const d = r.exceptionDetails;
       throw new Error('page eval failed: ' + (d.exception?.description || d.text || JSON.stringify(d)).split('\n').slice(0, 4).join(' | '));

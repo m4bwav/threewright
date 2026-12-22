@@ -6,7 +6,7 @@ import { existsSync, mkdtempSync, mkdirSync, readdirSync, readFileSync, rmSync, 
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 
 import { parseArgs, list, parseSweep } from '../scripts/lib/args.mjs';
 import { imageFit, parseSize, evalWithTarget, digestLogs, resolveTarget, deviceMetrics, parseInsets } from '../scripts/lib/page.mjs';
@@ -21,7 +21,7 @@ import { parseFrontmatter, parseRange, sections, tokens, emDashLine } from '../s
 import { compareVersions } from '../scripts/lib/versions.mjs';
 import { cycleGrowth, abOrder, abCompare } from '../scripts/lib/runs.mjs';
 import { errorContext, formatShaders } from '../scripts/lib/shaders.mjs';
-import { glFlags, sandboxFlags } from '../scripts/lib/cdp.mjs';
+import { glFlags, sandboxFlags, Connection, Page, devtoolsUrl, finish, launch } from '../scripts/lib/cdp.mjs';
 import { pixelWarnings, encodePng } from '../scripts/lib/png.mjs';
 import { parseActions, keyInfo } from '../scripts/lib/actions.mjs';
 import { importSpecifiers, metaUrlAssets, resolveBare, vendorPage } from '../scripts/lib/vendor.mjs';
@@ -795,4 +795,31 @@ test('pack splits a page into import map, module entries and the rest, and flags
   assert.deepEqual(payloadProblems('var a=1;'), []);
   assert.equal(payloadProblems('x="</script>"').length, 1);
   assert.match(payloadProblems('import("https://esm.sh/x")')[0], /remote import/);
+});
+
+test('a browser command without an answer ends with an error, and so does a promise that never settles', async () => {
+  const silent = new Connection({ addEventListener() {}, send() {} });
+  await assert.rejects(silent.send('Page.enable', {}, undefined, 30), /^Error: Page\.enable: no answer from Chrome within 0\.03 s$/);
+  assert.equal(silent.pending.size, 0);
+  const page = new Page(silent, 'session', 'target');
+  page.send = async (method, params, limit) => ({ result: { value: [method, params.timeout, limit] } });
+  assert.deepEqual(await page.eval('1', { timeoutMs: 5000 }), ['Runtime.evaluate', 5000, 125000]);
+});
+
+test('a browser that does not start is stopped, and its profile folder goes', async () => {
+  const dir = tmp(), keep = { ...process.env };
+  const deaf = spawn(process.execPath, ['-e', 'setInterval(() => {}, 1000)'], { stdio: ['ignore', 'ignore', 'pipe'] });
+  await assert.rejects(devtoolsUrl(deaf, 200), /Chrome did not start within 0\.2 s/);
+  await finish(deaf, dir);
+  assert.ok(!existsSync(dir), 'the folder is gone');
+  if (deaf.exitCode === null && deaf.signalCode === null) await new Promise((r) => { deaf.once('exit', r); });
+  const temp = tmp();
+  Object.assign(process.env, { TW_CHROME: process.execPath, TEMP: temp, TMP: temp, TMPDIR: temp }); // node takes none of Chrome's options
+  try {
+    await assert.rejects(launch(), /Chrome exited early/);
+    assert.deepEqual(readdirSync(temp), []);
+  } finally {
+    for (const k of ['TW_CHROME', 'TEMP', 'TMP', 'TMPDIR']) { if (k in keep) process.env[k] = keep[k]; else delete process.env[k]; }
+    rmSync(temp, { recursive: true, force: true });
+  }
 });
