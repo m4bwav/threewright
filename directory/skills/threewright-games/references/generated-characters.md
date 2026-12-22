@@ -12,6 +12,10 @@ node scripts/tw.mjs glb-inspect hero.glb          # add --json for the numbers, 
 
 It prints height and min Y (bind pose), `grounded: yes|no` (min Y within 1% of height), skinned mesh count, each clip with its duration and the root bone's horizontal travel in world metres (`ROOT MOTION` above 10% of height), the role map and the missing roles. Held-out check on three's `Soldier.glb` (r186): height 1.832, grounded, 2 skinned meshes, Idle 1.967 s, Run 0.7 s, Walk 1.033 s all in place (root travel 0.01 to 0.055 m), roles idle, walk, run; missing jump, attack, hit, die.
 
+Before the rig, not after: ask the image or mesh generator for a T-pose with the arms out and the legs apart. With legs together or arms at the sides, neighbouring vertices get pinned to each other when the bones go in: an arm comes away from the chest and the mesh stretches as it walks. No loader code repairs that.
+
+Export the skinned mesh once, and every other animation without the skin. Twenty-five clips exported whole are twenty-five copies of the mesh to download. Load the character file, then add the clips from the skinless files to the same mixer; the bone names must match.
+
 ## 2. Scale to a target height, feet at the origin
 
 ```js
@@ -52,6 +56,10 @@ for (const clip of gltf.animations) for (const t of clip.tracks) {
 ```
 
 Check the bone name `glb-inspect` printed and the armature's axes: a Mixamo-style armature is rotated, so its local Z may be world Y. Asking the generator for an "in place" animation avoids this step.
+
+A walk that stops dead looks wrong even in place. Put a target point ahead of the character and ease the body toward it, so it slows into stops and leans into turns; when the ankles lock on a pivot, a foot IK pass on the planted foot is the next step.
+
+Collide with a capsule or a convex hull, never the character's own triangles. (These four points: https://blog.comfy.org/p/we-built-a-multiplayer-3d-game-in, a multiplayer game built from photo-to-3D characters, 2026-12.)
 
 ## 5. Skinned meshes: frustumCulled = false
 

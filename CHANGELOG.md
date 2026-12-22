@@ -2,6 +2,10 @@
 
 Plugin versions. Skill-level changes are in each `skills/*/CHANGELOG.md`; the session record is `ai-docs/log.md`.
 
+## 1.44.0 · 2026-12-21
+
+- threewright-games, generated characters: ask for a T-pose before rigging, export the skin once and other clips without it, ease toward a target instead of stopping dead, collide with a capsule or hull. From https://blog.comfy.org/p/we-built-a-multiplayer-3d-game-in.
+
 ## 1.43.0 · 2026-12-13
 
 - New kb recipe `steered-foot-placement`: a player-driven legged walk that lands each foot where its home point will be mid-stance, from speed and turn rate. Measured in `tests/steered-gait-recipe.test.mjs`: worst planted-leg stretch 3.30 to 1.05 units on a straight walk, 7.94 to 3.15 on a held-out turning walk over bumps; a diagonal pair always stands, also while re-planting after a stop. Technique studied in "The Wandering House" by blendi on patch.gg, written fresh.
