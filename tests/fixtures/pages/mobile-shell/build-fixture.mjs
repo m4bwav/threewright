@@ -13,7 +13,7 @@ fs.writeFileSync(dir + 'index.html', `<!doctype html>
 <meta charset="utf-8">
 <title>fixture: mobile shell</title>
 <script type="importmap">
-{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js" } }
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js" } }
 </script>
 </head>
 <body>

@@ -7,7 +7,7 @@ tags: [product viewer, configurator, model-viewer, ar, variants, ibl, tone mappi
 applies_to: ">=r167"
 status: current
 renderer: webgl
-last_verified: 2026-09-26
+last_verified: 2026-12-21
 sources: [ai-docs/research/2026-09-26-scenarios-xr-and-testing.md, ai-docs/research/2026-09-26-ecosystem-libraries.md, https://github.com/google/model-viewer, https://github.com/KhronosGroup/glTF/blob/main/extensions/2.0/Khronos/KHR_materials_variants/README.md]
 related: [model-viewer, camera-controls, gltf-transform, three-vrm, renderer-choice, environment-lighting, fit-camera-to-object, export-glb, optimize-gltf]
 template: product-viewer
@@ -26,16 +26,16 @@ template: product-viewer
 | need | first choice | when to hand-roll |
 |---|---|---|
 | show a GLB, allow AR, swap named variants | `@google/model-viewer` (built on three.js) | custom UI, custom shaders, many interactive parts, or a rules-and-pricing configurator |
-| React product viewer with drei helpers | React Three Fiber + drei `Stage`, `Environment`, `ContactShadows`, `Bounds` |; |
-| vanilla, full control | three.js `WebGLRenderer` + `camera-controls` (or `OrbitControls`) + `GLTFLoader` with Meshopt and KTX2 |; |
-| hero stills for marketing | `three-gpu-pathtracer` on top of the same scene | not real time; use for a still, not the live viewer |
+| React product viewer with drei helpers | React Three Fiber + drei `Stage`, `Environment`, `ContactShadows`, `Bounds` | |
+| vanilla, full control | three.js `WebGLRenderer` + `camera-controls` (or `OrbitControls`) + `GLTFLoader` with Meshopt and KTX2 | |
+| hero stills for marketing | `three-gpu-pathtracer` on top of the same scene. Since 0.0.29 (2026-12-03) it is WebGPU only (`WebGPUPathTracer` from `three-gpu-pathtracer/webgpu`, "not yet stable" by its README); 0.0.28 is the last release with `WebGLPathTracer` | not real time; use for a still, not the live viewer |
 
 - `WebGLRenderer` is the renderer default here: MSAA works everywhere, compatibility-mode WebGPU turns MSAA off, and the PBR look is identical on both renderers, so there is no reason to pay WebGPU's larger bundle for this scenario (`renderer-choice`).
 - iOS AR needs USDZ. `<model-viewer>` can generate it on the fly from the GLB, or take a pre-authored `ios-src`; three.js exports USDZ with `USDZExporter`. Pre-authored USDZ is more reliable for materials.
 
 ## Build
 
-- Vanilla: `tw new product-viewer <dir>` (verified 2026-09-26): GLTFLoader with Draco and Meshopt wired, `RoomEnvironment` light, `NeutralToneMapping`, a soft shadow on a `ShadowMaterial` floor, the camera fitted to the model on load, `OrbitControls` with damping and limits, loading and error states, colour buttons and reduced motion. Its `model.glb` is a procedural speaker written by `make-model.mjs` with `GLTFExporter` in Node. React: `tw new r3f <dir>` and add drei `Stage`/`Environment`/`Bounds`.
+- Vanilla: `tw new product-viewer <dir>` (verified 2026-12-21): GLTFLoader with Draco and Meshopt wired, `RoomEnvironment` light, `NeutralToneMapping`, a soft shadow on a `ShadowMaterial` floor, the camera fitted to the model on load, `OrbitControls` with damping and limits, loading and error states, colour buttons and reduced motion. Its `model.glb` is a procedural speaker written by `make-model.mjs` with `GLTFExporter` in Node. React: `tw new r3f <dir>` and add drei `Stage`/`Environment`/`Bounds`.
 - Author variants in one GLB with `KHR_materials_variants`; three's `GLTFLoader` variants plugin reads them (example `webgl_loader_gltf_variants`), and glTF Transform's `KHRMaterialsVariants` class edits them in a pipeline. Load only the selected variant's textures; do not eagerly fetch every variant's textures on page load.
 - Lighting: an HDR or EXR environment through `PMREMGenerator`, or `RoomEnvironment` for a fast-loading studio look that needs no external file (works offline, in CI, and in sandboxed pages such as Claude artifacts). Use `AgXToneMapping` or `NeutralToneMapping`, not the default, for product color accuracy.
 - Shadows: a contact-shadow plane or a baked shadow texture reads better and costs less than a real-time shadow map for a single hero product.
@@ -47,7 +47,7 @@ template: product-viewer
 - HDR environments of 10 to 30 MB blow the mobile budget; prefer a small prefiltered environment or `RoomEnvironment` unless the brand needs a specific real-world HDRI.
 - Variants that duplicate geometry instead of swapping materials waste memory and bandwidth; check with `gltf-transform inspect` that a "variant" is really a material change, not a second copy of the mesh.
 - The wrong tone mapping shifts brand colors compared to the source render; confirm the exact tone-mapping mode against reference renders before shipping, since `AgXToneMapping` and `NeutralToneMapping` produce visibly different results from each other and from no tone mapping at all.
-- `<model-viewer>`'s peer range is exactly `three ^0.183.0`; you cannot simply point it at a newer `three` install if the rest of the page needs r186 features.
+- `<model-viewer>`'s peer range is exactly `three ^0.183.0`; you cannot simply point it at a newer `three` install if the rest of the page needs current features.
 
 ## Verify
 

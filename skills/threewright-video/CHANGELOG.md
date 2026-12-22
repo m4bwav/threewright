@@ -4,6 +4,12 @@ Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261221-1 · 2026-12-21 · The Budgets section exists; HyperFrames beside Remotion
+- because: R-20261221-1
+- files: kb/scenarios/video-and-turntables.md (Budgets, Stack), RESEARCH.md, LEARNINGS.md (L-20260926-1, a local folder removed)
+
+Step 1 reads upload limits from the entry's Budgets section, which was missing. The skill text did not change apart from its Maintenance line, so evals were not re-run.
+
 ### C-20261204-8 · 2026-12-04 · stable sub-frame sampling patterns
 - because: technique harvest golden-temple (Leonxlnx, MIT, index-only sampling idea, written fresh)
 - files: SKILL.md Step 2 motion blur line; kb/recipes/subframe-motion-blur.md Stable sampling patterns (new), tests/subframe-stable.test.mjs (new)

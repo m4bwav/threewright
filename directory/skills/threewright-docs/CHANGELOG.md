@@ -4,6 +4,12 @@ Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261221-1 · 2026-12-21 · Artifacts carry their models and data inside the page
+- because: R-20261221-1
+- files: SKILL.md (Step 2), RESEARCH.md; kb/scenarios/claude-artifacts-and-chat.md, kb/scenarios/3d-chart-in-docs.md; ../../scripts/lib/palette.mjs
+
+Step 2 says that an artifact may not fetch a model, texture or data file. `tw palette` counted one colour as two when its hue lay on the edge between two bins; the bins are 5 degrees wide now and distances run between mean hues. Triggers unchanged, evals not re-run.
+
 ### C-20261205-2 · 2026-12-05 · Colour lock for explainers: tw palette
 - because: harvest viz-colour-lock (Aaryan1524/Visualize, MIT, method only)
 - files: references/explainers.md (Colour lock), SKILL.md (Steps 3 and 4)

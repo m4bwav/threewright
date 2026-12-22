@@ -4,10 +4,34 @@ Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261221-2 · 2026-12-21 · A blind player on the done checklist, starter on r188
+- because: R-20261221-1
+- files: references/done-checklist.md (line 15c), SKILL.md (Step 1), RESEARCH.md; kb/libraries/rapier.md, kb/scenarios/games.md, kb/recipes/fixed-timestep-loop.md; templates/game-starter
+
+Line 15c lets a fresh agent play the built page without the code. Step 1 no longer repeats version numbers; the template holds them. Triggers unchanged, evals not re-run.
+
+### C-20261221-1 · 2026-12-21 · Generated characters: T-pose first, one skin, simple colliders
+- because: https://blog.comfy.org/p/we-built-a-multiplayer-3d-game-in (a multiplayer game built from photo-to-3D characters)
+- files: references/generated-characters.md
+
+Ask for a T-pose before rigging, export the skin once and the other clips without it, ease toward a target instead of stopping dead, collide with a capsule or a hull.
+
+### C-20261214-1 · 2026-12-14 · Landing page for a solo playtest build
+- because: R-20261214-1
+- files: references/mobile-shell.md (Landing page for a solo playtest), SKILL.md, tests/unit.test.mjs
+
+What a playtest page shows before the game starts: an enter button that starts the download, the build number, saved progress in words, controls and a graphics choice.
+
 ### C-20261213-1 · 2026-12-13 · steered foot placement
 - because: technique harvest patch-wandering-house (patch.gg, blendi, Patch licence, method only)
 - files: references/legged-locomotion.md (pointer paragraph); kb recipe steered-foot-placement
 - Player-steered walkers now aim each step at the predicted mid-stance home point; measured against landing on the current home point.
+
+### C-20261208-1 · 2026-12-08 · Mobile shell for a live match
+- because: R-20261208-1
+- files: references/mobile-shell.md (Live matches, iPhone full screen and the home-screen app), tests/unit.test.mjs
+
+The turn-sideways card does not pause a shared match, iPhone players get a hint to add the page to the home screen, and menus carry a Reload button there.
 
 ### C-20261204-2 · 2026-12-04 · many agents on one world
 - because: technique harvest athenaion (Leonxlnx, MIT, method only)

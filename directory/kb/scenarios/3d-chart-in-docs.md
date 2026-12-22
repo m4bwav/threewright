@@ -7,7 +7,7 @@ tags: [3d chart, scatter, surface, globe, data visualization, documentation, rea
 applies_to: ">=r161"
 status: current
 renderer: webgl
-last_verified: 2026-09-26
+last_verified: 2026-12-21
 sources: [ai-docs/research/2026-09-26-3d-dataviz-and-docs.md, https://clauswilke.com/dataviz/no-3d.html, https://docs.github.com/en/repositories/working-with-files/using-files/working-with-non-code-files, https://support.microsoft.com/en-us/office/graphics-visuals/get-creative-with-3d-models, https://plotly.com/javascript/3d-charts/]
 related: [when-3d-is-justified, capture-stills-and-video, verification-ladder, import-maps-and-builds]
 ---
@@ -28,14 +28,14 @@ related: [when-3d-is-justified, capture-stills-and-video, verification-ladder, i
 | globe with points and arcs | globe.gl or three-globe | a globe that is part of a larger three.js scene |
 | network too dense for 2D | 3d-force-graph | custom layouts or styling |
 | maps and millions of points | deck.gl | three.js-specific effects |
-| hand-rolled | three r186 with WebGLRenderer, OrbitControls, CSS2DRenderer labels, a Raycaster tooltip | templates `chart-3d-scatter`, `surface`, `globe` |
+| hand-rolled | current three.js with WebGLRenderer, OrbitControls, CSS2DRenderer labels, a Raycaster tooltip | templates `chart-3d-scatter`, `surface`, `globe` |
 
 - WebGLRenderer is the default here: widest browser reach, simplest headless capture, and CSS2DRenderer labels work with either renderer (direction research, section 5).
 - Labels: CSS2DRenderer for tens of labels (DOM text, selectable, read by screen readers); troika-three-text for hundreds (WebGL only).
 
 ## Build
 
-- Start from `tw new chart-3d-scatter <dir>`, `tw new surface <dir>` or `tw new globe <dir>` (all three verified 2026-09-26). Each has a legend, a tooltip, keyboard orbit, a pause control for auto-rotation that stays off under reduced motion, and a data table. The scatter and the surface have axes with ticks; the surface adds a viridis colour bar, contour lines and render on demand; the globe has a graticule, great-circle arcs and city labels that hide on the far side.
+- Start from `tw new chart-3d-scatter <dir>`, `tw new surface <dir>` or `tw new globe <dir>` (all three verified 2026-12-21). Each has a legend, a tooltip, keyboard orbit, a pause control for auto-rotation that stays off under reduced motion, and a data table. The scatter and the surface have axes with ticks; the surface adds a viridis colour bar, contour lines and render on demand; the globe has a graticule, great-circle arcs and city labels that hide on the far side.
 - Encode data colour unlit (`MeshBasicMaterial`, `PointsMaterial`) or, on a shaded surface, with a map that varies mostly in hue or saturation (a cool-warm diverging map), because shading changes luminance and competes with a luminance ramp such as viridis (TVCG 2024, colormaps for shaded surfaces; Moreland).
 - Pair the 3D view with an exact-value path: the DOM table below the canvas, a 2D cross-section or small multiples. Never ask a reader to read values off depth.
 - Accessibility: the canvas container has `role="img"`, an `aria-label` and `aria-describedby` pointing at a sentence that states the finding; the table sits in the DOM after the canvas, not inside it; the canvas is focusable with a visible focus ring and arrow keys rotate (OrbitControls arrows only pan); `prefers-reduced-motion` turns auto-rotation off; auto-rotation has a pause button (WCAG 2.2.2).
@@ -51,10 +51,10 @@ What each place can show (the fallback chain is interactive HTML, then `<model-v
 | Confluence Cloud | Marketplace 3D viewer apps | macro if installed, else MP4 or GIF |
 | Google Docs and Slides | none | PNG or GIF, link out |
 | PowerPoint, Word, Excel (Windows, Mac) | Insert 3D Model: GLB (recommended), OBJ, 3MF, PLY, STL; FBX disabled since 2024-01-09 | export GLB with `GLTFExporter` |
-| Jupyter | Plotly 3D, or an anywidget with three.js; pythreejs is unmaintained | Plotly or anywidget, plus a saved PNG for GitHub's static view |
+| Jupyter | Plotly 3D; K3D-jupyter (3.3.1, 2026-12-19, MIT, bundles three ^0.187) for point clouds, meshes and volumes; or an anywidget with three.js; pythreejs is unmaintained | Plotly, K3D or anywidget, plus a saved PNG for GitHub's static view |
 | Quarto, MkDocs, Docusaurus, Astro | HTML output runs scripts or components | a lazy canvas with a poster image; PNG for PDF and DOCX |
 | VS Code markdown preview | scripts disabled | images and GIFs |
-| Claude artifacts | published artifacts load current three.js from jsDelivr | the full page, pinned to `three@0.186.1` |
+| Claude artifacts | published artifacts load current three.js from jsDelivr, but no data or model from a URL (see `claude-artifacts-and-chat`) | the full page with the data inside it, pinned to `three@0.188.0` |
 
 ## Pitfalls
 

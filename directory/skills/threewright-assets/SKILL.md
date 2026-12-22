@@ -20,15 +20,15 @@ Read `evergreen.json` next to this file. If `verify_at_use` is true, re-check th
 ## Step 2: source or make
 
 1. Free and safe: CC0 sources first (Poly Haven for HDRIs, textures and models; ambientCG for materials; Kenney and Quaternius for game assets). Record the URL and licence in a `CREDITS.md` beside the assets, even for CC0.
-2. Other licences (Sketchfab CC-BY, vinish.dev/free-3d-models: 469 GLB models under CC BY 4.0, no login; Poly Pizza low-poly CC0/CC-BY): check the licence per model and credit as it requires. polywright's `references/routes.md` keeps the fuller list of big free libraries.
-3. Generation: AI generators (their CLIs or MCP servers) and Blender (with an MCP bridge) are options the user must approve; always run `TW glb` and a validator on what they produce. Mixamo is unmaintained; prefer rigs and animations that ship with the model.
+2. Other licences (Sketchfab CC-BY, vinish.dev/free-3d-models: 469 GLB models under CC BY 4.0, no login; Poly Pizza low-poly CC0/CC-BY): check the licence per model and credit as it requires. Rigged people: Microsoft's 115 Rocketbox avatars (MIT) come as optimized GLB with 25 shared clips in https://github.com/ch-bas/rocketbox-threejs. polywright's `references/routes.md` keeps the fuller list of big free libraries.
+3. Generation: AI generators (their CLIs or MCP servers) and Blender (with an MCP bridge) are options the user must approve; read the plan's licence first (Meshy: free plan CC BY 4.0 with a credit line, paid plans own the model; checked 2026-12-21), and always run `TW glb` and a validator on what they produce. Mixamo is unmaintained; prefer rigs and animations that ship with the model.
 4. Conversion: FBX, OBJ and STL become glTF in Blender or with a converter; never ship FBX to the web.
 5. With the polywright plugin installed, a model that must be made, found, captured or fixed comes from polywright: ask for it through its asset folder ([contract](https://github.com/m4bwav/polywright/blob/main/skills/polywright/references/contract.md)) with the `web-threejs` target, then load the files in `out/` that `manifest.json` lists. Without polywright, use the steps above.
 6. What the model itself must be (PBR and ORM maps, KTX2, meshopt or Draco, budgets, LODs, lightmaps on `uv1`, styles, scale and pivots, failure modes): `TW kb show models-for-the-web`.
 
 ## Step 3: optimize to budget
 
-`TW kb show optimize-gltf --section Code` has the exact commands. The usual order: dedupe and prune, weld and simplify if triangles are over budget, resize textures to 2048 px or less, compress textures (KTX2 ETC1S for colour, UASTC for normals; or WebP; KTX2 needs KTX-Software's `ktx` and `toktx` on PATH, so if they are missing, say so and offer WebP rather than failing silently), compress geometry (meshopt, or Draco). Then wire the decoders into the loader (`load-gltf-with-decoders`) and `TW glb` again: the warnings should be gone or accepted with a reason.
+`TW kb show optimize-gltf --section Code` has the exact commands. The usual order: dedupe and prune, weld and simplify if triangles are over budget, resize textures to 2048 px or less, compress textures (KTX2 ETC1S for colour, UASTC for normals; or WebP; KTX2 needs KTX-Software's `ktx`, 4.4.0 or newer, on PATH, so if it is missing, say so and offer WebP rather than failing silently), compress geometry (meshopt, or Draco). Then wire the decoders into the loader (`load-gltf-with-decoders`) and `TW glb` again: the warnings should be gone or accepted with a reason.
 
 ## Step 4: verify in a page
 
@@ -44,4 +44,4 @@ If the user corrects you, the same error happens twice, a workaround is found (a
 
 ## Maintenance
 
-This skill is evergreen (topic: glTF tooling and compression, CC0 asset sources and licences, 3D asset generation tools and MCP servers, splat formats; tier `moderate`, currently every 30 days, next due 2026-10-26). Files: `evergreen.json` (state), [RESEARCH.md](RESEARCH.md), [CHANGELOG.md](CHANGELOG.md), [LEARNINGS.md](LEARNINGS.md), [TESTS.md](TESTS.md) and `evals/evals.json`. Protocol: the installed evergreen plugin (`protocol: "plugin"` in evergreen.json). Refresh with `evergreen-refresh`; test with `evergreen-test`; fix a failure with `evergreen-tune`; audit with `evergreen-audit`.
+This skill is evergreen (topic: glTF tooling and compression, CC0 asset sources and licences, 3D asset generation tools and MCP servers, splat formats; tier, interval and next due date are in `evergreen.json`). Files: `evergreen.json` (state), [RESEARCH.md](RESEARCH.md), [CHANGELOG.md](CHANGELOG.md), [LEARNINGS.md](LEARNINGS.md), [TESTS.md](TESTS.md) and `evals/evals.json`. Protocol: the installed evergreen plugin (`protocol: "plugin"` in evergreen.json). Refresh with `evergreen-refresh`; test with `evergreen-test`; fix a failure with `evergreen-tune`; audit with `evergreen-audit`.

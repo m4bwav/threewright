@@ -21,13 +21,13 @@ Check first: `TW kb search <words>` and `TW kb list --kind <kind>`. Something th
 |---|---|---|
 | a gap: a question or task the knowledge base cannot answer | A research, then B add | a findings entry in RESEARCH.md; a new `kb/<folder>/<slug>.md` that validates |
 | a note or correction on an entry | C | `TW kb note <slug> "<text>"`, or an edited section plus a `C-` entry |
-| a new three.js release | D release | new lint rules for every pending `TW deprecations` marker (or a `skipped` reason), templates and `package.json` pinned to the release, `node --test tests/*.test.mjs` green |
+| a new three.js release | D release | new lint rules for every pending `TW deprecations` marker (or a `skipped` reason), templates and `dev/package.json` pinned to the release, `npm test` in `dev/` green, shots compared with the old release |
 | library versions | E versions | `TW versions` with no `BEHIND` rows, each updated entry re-checked |
 | audit | F audit | `TW kb validate --strict` output, re-verified entries with a new `last_verified`, a report |
 
 ## Step 2: prove it
 
-Every path ends with `TW kb validate` (no errors) and `TW kb index`. A change to `scripts/` also runs `npm test` (`node --test tests/*.test.mjs`). A change to lint rules keeps `sample` and `ok` for each rule and `TW deprecations` at zero pending. Log the change as a `C-` entry in this skill's [CHANGELOG.md](CHANGELOG.md) (what, why, the `R-`, `L-` or `T-` it answers). Nothing is reported done until validate and index have run.
+Every path ends with `TW kb validate` (no errors) and `TW kb index`. A change to `scripts/` also runs `npm test` in `dev/`. A change to lint rules keeps `sample` and `ok` for each rule and `TW deprecations` at zero pending. Log the change as a `C-` entry in this skill's [CHANGELOG.md](CHANGELOG.md) (what, why, the `R-`, `L-` or `T-` it answers). Nothing is reported done until validate and index have run.
 
 ## Output
 
@@ -39,4 +39,4 @@ If the user corrects you, the same error happens twice, a workaround is found, o
 
 ## Maintenance
 
-This skill is evergreen (topic: sources for three.js releases, migration notes and ecosystem versions used to keep the knowledge base, lint rules and templates current; tier `moderate`, currently every 30 days, next due 2026-10-26). Files: `evergreen.json` (state), [RESEARCH.md](RESEARCH.md), [CHANGELOG.md](CHANGELOG.md), [LEARNINGS.md](LEARNINGS.md), [TESTS.md](TESTS.md) and `evals/evals.json`; procedures in `references/`. Protocol: the installed evergreen plugin (`protocol: "plugin"` in evergreen.json). Refresh with `evergreen-refresh`; test with `evergreen-test`; fix a failure with `evergreen-tune`; audit with `evergreen-audit`.
+This skill is evergreen (topic: sources for three.js releases, migration notes and ecosystem versions used to keep the knowledge base, lint rules and templates current; tier, interval and next due date are in `evergreen.json`). Files: `evergreen.json` (state), [RESEARCH.md](RESEARCH.md), [CHANGELOG.md](CHANGELOG.md), [LEARNINGS.md](LEARNINGS.md), [TESTS.md](TESTS.md) and `evals/evals.json`; procedures in `references/`. Protocol: the installed evergreen plugin (`protocol: "plugin"` in evergreen.json). Refresh with `evergreen-refresh`; test with `evergreen-test`; fix a failure with `evergreen-tune`; audit with `evergreen-audit`.

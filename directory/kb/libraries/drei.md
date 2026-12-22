@@ -7,7 +7,7 @@ tags: [drei, r3f, react, helpers, environment, scroll-controls, html, webgpu]
 applies_to: ">=r159"
 status: current
 renderer: both
-last_verified: 2026-09-26
+last_verified: 2026-12-21
 sources: [https://github.com/pmndrs/drei, https://www.npmjs.com/package/@react-three/drei, ai-docs/research/2026-09-26-ecosystem-libraries.md]
 related: [react-three-fiber, three-mesh-bvh, stats-gl, troika-three-text]
 template: r3f
@@ -25,16 +25,16 @@ version_checked: "10.7.9"
 
 ## Avoid it when
 
-- The project targets `@react-three/fiber` v10 in production: drei 11 is alpha (`11.0.0-alpha.7`, 2026-09-05) and both cap React below 19.3, so they conflict with the current React 19.3.0. Stay on drei 10 with R3F 9.
+- The project targets `@react-three/fiber` v10 in production: drei 11 is still an alpha (`11.0.0-alpha.8`) while R3F 10 is a beta. Stay on drei 10 with R3F 9.
 - A WebGPU-only path is required today: drei 10's materials and render-target helpers (`Fbo`, `RenderTexture`, `CubeCamera`) are WebGL only, and drei 11's `/webgpu` entry is still being built (its own migration guide warns "implemented" only means a file exists).
 - Vanilla three.js with no React: drei is an R3F package and has no vanilla build.
 
 ## Setup
 
-Versions checked 2026-09-26: `@react-three/drei` 10.7.9 (2026-09-25), peer `three >=0.159`, `@react-three/fiber ^9.0.0`, `react ^19`.
+Versions checked 2026-12-21: `@react-three/drei` 10.7.9 (2026-09-25), peer `three >=0.159`, `@react-three/fiber ^9.0.0`, `react ^19`.
 
 ```sh
-npm install @react-three/drei@10.7.9 @react-three/fiber@9.8.1 three@0.186.1 react@19.3.0 react-dom@19.3.0
+npm install @react-three/drei@10.7.9 @react-three/fiber@9.8.2 three@0.188.0 react@19.3.1 react-dom@19.3.1
 ```
 
 ```jsx
@@ -67,9 +67,9 @@ import { Environment, Lightformer } from '@react-three/drei';
 ## Pitfalls
 
 - `<Environment preset="...">` downloads HDR files from a CDN at request time; it fails on offline, sandboxed or CI pages. Use lights, `Lightformer` panels, or `RoomEnvironment` through PMREM instead.
-- drei 10 depends on `three-stdlib`, `three-mesh-bvh ^0.8.3`, `stats-gl ^2.2.8`, `troika-three-text ^0.52.4`, `meshline`, `maath`, `detect-gpu`, `camera-controls`. Installing `three-mesh-bvh` 0.9.x or `stats-gl` 4.x directly gives two copies; prefer the version drei already pulls unless the project needs the newer one everywhere.
+- drei 10 depends on `three-stdlib`, `three-mesh-bvh ^0.8.3`, `stats-gl ^2.2.8`, `troika-three-text ^0.52.4`, `meshline`, `maath`, `detect-gpu`, `camera-controls`. Installing `three-mesh-bvh` 0.9 or later, `troika-three-text` 0.53 or later or `stats-gl` 4 directly gives two copies; prefer the version drei already pulls unless the project needs the newer one everywhere.
 - `three-stdlib` re-exports old-style addons. Import `three/addons/...` yourself where you can, since drei 11 drops `three-stdlib` entirely.
-- `Text` (troika-backed) has no WebGPU path; on `WebGPURenderer` it errors or silently falls back depending on the drei version. Use `Html` or wait for drei's MSDF text.
+- `Text` (troika-backed) has no WebGPU path; on `WebGPURenderer` it errors or silently falls back depending on the drei version. Use `Html` there. In v11 it moves to the `/legacy` entry.
 - `Stars` and other GLSL-material helpers are WebGL only in drei 11's `/legacy` split; the root import in v11 covers renderer-agnostic helpers only.
 
 ## Notes

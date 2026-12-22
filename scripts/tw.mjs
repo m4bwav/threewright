@@ -92,7 +92,7 @@ Verify a page (file, folder with index.html, or URL); text first, images on requ
                                              npm cache (auto: CDN when absent, npm if the CDN fails)
 Static tools (no browser):
   diff <a.png> <b.png> [--threshold 0.1] [--max 0.001] [--out d.png]   pixel comparison, PASS/FAIL
-  lint <files|dirs> [--target r186] [--md] [--strict]   stale or risky three.js API use, with the
+  lint <files|dirs> [--target r188] [--md] [--strict]   stale or risky three.js API use, with the
                         release that changed it and the fix (rules: kb/rules/lint-rules.json)
   look <render.png> <reference.png> [--min 70] [--sheet s.png] [--fit look.cube] [--grid 4x3]   colour-grade match; --grid flags regions too grey, dark or bright
   loopseam <frames-dir> [--max 2] [--min 0.25] [--json]   does a rendered loop close: wrap step (last to first frame) against the median step; JUMP or DUPLICATE exit 1
@@ -597,7 +597,7 @@ const commands = {
       const { mkdtempSync, writeFileSync, rmSync } = await import('node:fs');
       const { tmpdir } = await import('node:os');
       const dir = mkdtempSync(join(tmpdir(), 'tw-doctor-'));
-      const cdnProbe = 'https://cdn.jsdelivr.net/npm/three@0.186.1/package.json';
+      const cdnProbe = 'https://cdn.jsdelivr.net/npm/three@0.188.0/package.json';
       writeFileSync(join(dir, 'index.html'), `<!doctype html><script>window.__probe = (async () => { const c = document.createElement('canvas'); const g = c.getContext('webgl2'); let gl = 'none'; if (g) { const e = g.getExtension('WEBGL_debug_renderer_info'); gl = e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : g.getParameter(g.RENDERER); } let gpu = 'navigator.gpu missing'; if (navigator.gpu) { try { const ad = await navigator.gpu.requestAdapter(); gpu = ad ? 'adapter ok' + (ad.info ? ' (' + [ad.info.vendor, ad.info.architecture].filter(Boolean).join(' ') + ')' : '') : 'no adapter'; } catch (e) { gpu = String(e); } } const cdn = await Promise.race([fetch('${cdnProbe}').then((r) => 'reachable (' + r.status + ')', () => 'blocked'), new Promise((r) => setTimeout(() => r('timed out'), 8000))]); return { gl, gpu, cdn, ua: navigator.userAgent.match(/Chrom\\w*\\/[\\d.]+/)?.[0] }; })();</script>`);
       const { openPage } = await import('./lib/page.mjs');
       for (const [mode, webgpu] of [['auto', true], ['swiftshader', true]]) {

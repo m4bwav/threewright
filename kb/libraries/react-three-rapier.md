@@ -7,7 +7,7 @@ tags: [rapier, physics, r3f, react, rigidbody, colliders, character controller]
 applies_to: ">=r159"
 status: current
 renderer: none
-last_verified: 2026-09-26
+last_verified: 2026-12-21
 sources: [https://github.com/pmndrs/react-three-rapier, https://www.npmjs.com/package/@react-three/rapier, ai-docs/research/2026-09-26-ecosystem-libraries.md, ai-docs/research/2026-09-26-games.md]
 related: [rapier, react-three-fiber, games]
 template: r3f
@@ -31,10 +31,10 @@ version_checked: "2.2.0"
 
 ## Setup
 
-Versions checked 2026-09-26: `@react-three/rapier` 2.2.0 (2025-11-03), peer `three >=0.159.0`, `@react-three/fiber ^9.0.4`, `react ^19`. It has had no release in almost 11 months, while `@dimforge/rapier3d-compat` reached 0.21.0 on 2026-09-25 (soft bodies, changed method signatures).
+Versions checked 2026-12-21: `@react-three/rapier` 2.2.0 (2025-11-03), peer `three >=0.159.0`, `@react-three/fiber ^9.0.4`, `react ^19`. It has had no release in more than a year, while `@dimforge/rapier3d-compat` reached 0.21.0 on 2026-09-25 (soft bodies, changed method signatures).
 
 ```sh
-npm install @react-three/rapier@2.2.0 @react-three/fiber@9.8.1 three@0.186.1
+npm install @react-three/rapier@2.2.0 @react-three/fiber@9.8.2 three@0.188.0
 ```
 
 ```jsx

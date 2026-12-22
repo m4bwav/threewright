@@ -15,10 +15,10 @@
   <script type="importmap">
   {
     "imports": {
-      "three": "https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.webgpu.js",
-      "three/webgpu": "https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.webgpu.js",
-      "three/tsl": "https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.tsl.js",
-      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/"
+      "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.webgpu.js",
+      "three/webgpu": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.webgpu.js",
+      "three/tsl": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.tsl.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"
     }
   }
   </script>
@@ -36,7 +36,7 @@
     const info = document.getElementById('info');
     const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    // r186 GaussianSplat needs WebGPURenderer: WebGPU, or its WebGL 2 fallback.
+    // GaussianSplat (r186 and later) needs WebGPURenderer: WebGPU, or its WebGL 2 fallback.
     // A plain WebGLRenderer cannot draw it.
     const renderer = new THREE.WebGPURenderer({ antialias: false });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -63,7 +63,9 @@
     // Tell tw (and any test) when the file has loaded: window.__tw.ready.
     const tw = (window.__tw = window.__tw || {});
     tw.ready = new SPLATLoader().loadAsync(SPLAT_URL).then((geometry) => {
-      const splats = new GaussianSplat(geometry);
+      // antialiased: true is only for captures trained with Mip-Splatting. A .splat file
+      // does not say which it is, and three (r188) would assume true.
+      const splats = new GaussianSplat(geometry, { antialiased: false });
       splats.name = 'splats';
       scene.add(splats);
       const count = geometry.getAttribute('position').count;

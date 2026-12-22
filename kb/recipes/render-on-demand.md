@@ -7,7 +7,7 @@ tags: [render on demand, setAnimationLoop, orbitcontrols, performance, frameloop
 applies_to: ">=r175"
 status: current
 renderer: both
-last_verified: 2026-09-26
+last_verified: 2026-12-21
 sources: [ai-docs/research/2026-09-26-scenarios-xr-and-testing.md, ai-docs/HANDOFF.md]
 related: [performance, animation-and-time, resize-and-pixel-ratio]
 template: html-importmap
@@ -35,8 +35,8 @@ A page that mostly sits still (a product viewer, a docs chart, a scroll hero onc
   <script type="importmap">
   {
     "imports": {
-      "three": "https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js",
-      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/"
+      "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"
     }
   }
   </script>
@@ -114,3 +114,4 @@ Extending this: any code path that changes what the frame should look like (an a
 ## Notes
 
 - 2026-09-26: written from the scenarios research (section A1, "render on demand when idle") and checked with `tw check` against this recipe's own page; the WebGPU HANDOFF gotcha (Chromium 141's texture-swizzle failure on the WebGPU backend in this container) does not apply here since this page uses `WebGLRenderer`.
+- 2026-12-21: run again on r188 (0.188.0): `tw check` result OK, the same picture as on r186.

@@ -7,11 +7,11 @@ tags: [deck.gl, maps, geospatial, luma.gl, webgpu, big data]
 applies_to: any
 status: current
 renderer: none
-last_verified: 2026-09-26
+last_verified: 2026-12-21
 sources: [https://deck.gl/docs/whats-new, https://deck.gl/docs/developer-guide/webgpu, ai-docs/research/2026-09-26-ecosystem-libraries.md, ai-docs/research/2026-09-26-scenarios-xr-and-testing.md]
 related: [geospatial-and-globes, globe-gl, 3d-tiles-renderer]
 package: "@deck.gl/core"
-version_checked: "9.4.0"
+version_checked: "9.4.2"
 ---
 
 # deck.gl
@@ -28,10 +28,10 @@ version_checked: "9.4.0"
 
 ## Setup
 
-Versions checked 2026-09-26: `@deck.gl/core` 9.4.0 (2026-09-05). WebGPU support in `luma.gl` (the engine deck.gl runs on) is experimental.
+Versions checked 2026-12-21: `@deck.gl/core` 9.4.2 (2026-11-24). WebGPU support in `luma.gl` (the engine deck.gl runs on) is experimental there. 10.0.0-rc.2 (2026-12-21) is out on the `beta` tag: it prefers WebGPU for a standalone `Deck` and breaks many APIs, so stay on 9.4 until 10.0.0 ships.
 
 ```sh
-npm install deck.gl@9.4.0
+npm install deck.gl@9.4.2
 ```
 
 ```js

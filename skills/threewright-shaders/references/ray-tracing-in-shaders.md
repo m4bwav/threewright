@@ -1,6 +1,6 @@
 # Ray tracing and ray marching in shaders
 
-For a ray tracer, path tracer or ray marcher written by hand in GLSL ES 3.0 (`ShaderMaterial` on `WebGLRenderer`) or TSL/WGSL. three.js has no hardware ray tracing; for a full path tracer of a three.js scene use three-gpu-pathtracer, and for BVH queries in your own shader use three-mesh-bvh (`TW kb show three-mesh-bvh`). Sampling patterns, fireflies and the cost of more samples are in [sampling.md](sampling.md).
+For a ray tracer, path tracer or ray marcher written by hand in GLSL ES 3.0 (`ShaderMaterial` on `WebGLRenderer`) or TSL/WGSL. three.js has no hardware ray tracing; for a full path tracer of a three.js scene use three-gpu-pathtracer (`WebGPUPathTracer`, needs `WebGPURenderer` and real WebGPU; 0.0.28 is the last version with the `WebGLPathTracer`, checked 2026-12-21), and for BVH queries in your own shader use three-mesh-bvh (`TW kb show three-mesh-bvh`). Sampling patterns, fireflies and the cost of more samples are in [sampling.md](sampling.md).
 
 Methods from Ray Tracing Gems (Haines and Akenine-Moller, eds., 2019, open access CC BY-NC-ND 4.0), chapters cited per section. Described in our own words; every block below is written fresh and checked on `tests/fixtures/pages/ray-tracing`.
 

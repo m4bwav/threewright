@@ -2,7 +2,15 @@
 
 Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with the reason. Reasons cite findings in [RESEARCH.md](RESEARCH.md) (`R-`), lessons in [LEARNINGS.md](LEARNINGS.md) (`L-`), and test runs in [TESTS.md](TESTS.md) (`T-`). State in `evergreen.json`. Protocol: the installed evergreen plugin (`protocol: "plugin"` in evergreen.json).
 
-Entry shape: `### C-20261203-1 · 2026-12-03 · tw look --grid in Step 3
+Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
+
+### C-20261221-1 · 2026-12-21 · A symptom row for the r188 look change
+- because: R-20261221-1
+- files: references/symptoms.md, SKILL.md (Step 2), RESEARCH.md; kb/topics/headless-and-ci.md, kb/topics/agent-tooling.md
+
+An upgraded page with paler rough surfaces, lighter creases or metals that are no longer black is expected on r188; the row says how to tune it back. This file's entries of 2026-11-10 and 2026-12-03 had slipped into the entry-shape line and are in their place again. Triggers unchanged, evals not re-run.
+
+### C-20261203-1 · 2026-12-03 · tw look --grid in Step 3
 - because: user request (technique harvest, repo cook)
 - files: SKILL.md Step 3; scripts/lib/look.mjs
 
@@ -14,8 +22,6 @@ Step 3 names `--grid` for per-region brightness and chroma against a reference w
 
 Step 3 names `TW look` for matching a reference mood by OKLab colour statistics, with `--fit` for a LUT.
 
-### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
-
 ### C-20261121-1 · 2026-11-21 · view stamp on shots
 - because: technique harvest, r/ClaudeGameDev 1y26mw1 (location line on every screenshot, reproduce at the exact view)
 - files: SKILL.md Step 3; scripts/tw.mjs; tests/browser.test.mjs
@@ -23,7 +29,7 @@ Step 3 names `TW look` for matching a reference mood by OKLab colour statistics,
 Step 3 takes after-shots at the before shot's view file and reproduces a reported spot at its view first.
 
 ### C-20261120-1 · 2026-11-20 · Three symptom rows from Ray Tracing Gems
-- because: book distillation (Ray Tracing Gems ch. 6, ch. 12), threewright-shaders R-20261120-1
+- because: book distillation (Ray Tracing Gems ch. 6, ch. 12), threewright-shaders:R-20261120-1
 - files: references/symptoms.md
 
 Rows for shadow acne in a custom ray tracer, a hard terminator on strongly bumped surfaces, and jitter far from the world origin, each pointing to the threewright-shaders references that fix it.

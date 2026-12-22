@@ -68,6 +68,8 @@ renderer.setAnimationLoop((time) => {
 
 Read input once per simulation step (`sim.step()`), not once per render frame, if the simulation is deterministic and input timing matters (a platformer's jump buffer, a physics query): sampling input at render-frame granularity ties gameplay feel to the display's refresh rate. Mouse-look and camera-only motion are the exception; read those every render frame for low latency, and only feed the results into the fixed-step simulation.
 
+To cap the picture near 60 fps (to spare a GPU or a battery), skip whole refreshes instead of comparing times. On a 144 Hz display a 1/60 s schedule alternates frames of 13.9 and 20.8 ms, and a timer restarted after each drawn frame falls to 48 fps. Measure the refresh rate `hz` from the median callback interval of the first second, take `k = Math.max(1, Math.round(hz / 60))`, one less if `hz / k` is under 50, and draw on every k-th callback: 60 fps at 120 and 240 Hz, 72 at 144, 55 at 165. The simulation steps stay as they are.
+
 ## Verify
 
 - Count steps, not frames. Give the page a step counter and a function that samples it over a few real seconds, then run `tw check <page> --eval "measure()"`: steps per second must be 60 (1 / STEP) whatever the frame rate, and the largest accumulator seen must stay under STEP. `renderer.info.render.frame` only shows the display rate.
@@ -79,3 +81,4 @@ Read input once per simulation step (`sim.step()`), not once per render frame, i
 
 - 2026-09-26: written from the games research (section 2.1), which documents this exact accumulator/interpolation pattern (citing Glenn Fiedler, "Fix Your Timestep!") built on `THREE.Timer`, cross-checked against `node_modules/three/src/core/Timer.js` in the installed 0.186.1.
 - 2026-09-26: ran it (see Verify). The code was right. Rewrote Verify to measure steps per second with a page hook, since frame count only reflects the display rate.
+- 2026-12-21: the frame cap added after a Codrops article on a WebGPU chess game (2026-12-16). The frame times were recomputed here for ten refresh rates, not tried on such displays.

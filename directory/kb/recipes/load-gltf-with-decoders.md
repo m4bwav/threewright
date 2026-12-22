@@ -35,12 +35,12 @@ const dracoLoader = new DRACOLoader();
 // Since r185 the default decoder URLs resolve next to the DRACOLoader module itself,
 // so setDecoderPath() is only needed when the addons folder is not actually served
 // from where the module import resolved (a different CDN mirror, a custom build).
-// dracoLoader.setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/libs/draco/');
+// dracoLoader.setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/libs/draco/');
 
 const ktx2Loader = new KTX2Loader();
-// The transcoder (libs/basis/) also resolves next to the module in r186; set a path only
+// The transcoder (libs/basis/) also resolves next to the module (since r185); set a path only
 // when that folder is not served, as with the Draco decoder above.
-// ktx2Loader.setTranscoderPath('https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/libs/basis/');
+// ktx2Loader.setTranscoderPath('https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/libs/basis/');
 ktx2Loader.detectSupport(renderer); // needs the renderer to exist (initialized, for WebGPU)
 
 const gltfLoader = new GLTFLoader();
@@ -52,7 +52,7 @@ gltfLoader.load(
   'model.glb',
   (gltf) => {
     scene.add(gltf.scene);
-    // fitCameraToObject(camera, gltf.scene, controls);; see the fit-camera-to-object recipe
+    // fitCameraToObject(camera, gltf.scene, controls); see the fit-camera-to-object recipe
   },
   undefined, // onProgress
   (error) => console.error('GLTFLoader failed:', error)

@@ -7,7 +7,7 @@ tags: [box3, camera, fit, framing, bounding box, orbitcontrols]
 applies_to: any
 status: current
 renderer: both
-last_verified: 2026-09-26
+last_verified: 2026-12-21
 sources: [ai-docs/research/2026-09-26-3d-dataviz-and-docs.md]
 related: [cameras-and-controls, load-gltf-with-decoders]
 template: html-importmap
@@ -35,8 +35,8 @@ Frame a camera to whatever an object's actual size and position turn out to be, 
   <script type="importmap">
   {
     "imports": {
-      "three": "https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js",
-      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/"
+      "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"
     }
   }
   </script>
@@ -143,3 +143,4 @@ For a `GLTFLoader` result, call `fitCameraToObject(camera, gltf.scene, controls)
 ## Notes
 
 - 2026-09-26: written from general `Box3`/`PerspectiveCamera` API in the installed three 0.186.1 and checked with `tw check` against this recipe's own page.
+- 2026-12-21: run again on r188 (0.188.0): `tw check` result OK, the same picture as on r186.

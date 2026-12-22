@@ -13,9 +13,9 @@
   "source": null,
   "topic": "3D data visualization evidence and which document platforms render 3D, GLB or scripts",
   "tier": "moderate",
-  "interval_days": 30,
-  "last_checked": "2026-09-26",
-  "next_due": "2026-10-26",
+  "interval_days": 20.0,
+  "last_checked": "2026-12-21",
+  "next_due": "2027-01-10",
   "verify_at_use": false,
   "volatile_claims": [],
   "contradiction": null,
@@ -32,12 +32,18 @@
       "m": null,
       "interval_after": 30,
       "note": "created"
+    },
+    {
+      "date": "2026-12-21",
+      "m": 0.4,
+      "interval_after": 20.0,
+      "note": "refresh 2026-12-21: documented artifact page limits, K3D-jupyter, GitHub still STL only; cost: shared by the ten units, see threewright"
     }
   ],
   "counts": {
     "learnings": 0,
     "changes": 1,
-    "research": 1,
+    "research": 2,
     "tests": 3
   },
   "consolidate_every": 25,

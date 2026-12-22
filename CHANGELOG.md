@@ -1,6 +1,20 @@
 # Changelog
 
-Plugin versions. Skill-level changes are in each `skills/*/CHANGELOG.md`; the session record is `ai-docs/log.md`.
+Plugin versions. Skill-level changes are in each `skills/*/CHANGELOG.md`; the session record is `ai-docs/log/`.
+
+## 1.45.0 · 2026-12-21
+
+three.js r188 (0.188.0, 2026-12-21) is the current release here; r187 is covered on the way.
+
+- Upgrading from r186: `EffectComposer` has no ambient occlusion or reflection pass any more (`GTAOPass`, `SAOPass`, `SSAOPass`, `SSRPass`), and `Refractor`, `Water2` and other addons are gone. Ambient and hemisphere light now reflect off standard and physical materials, so rough surfaces look paler, and ambient occlusion darkens less. What to do about it: kb `post-processing`, `lighting-and-shadows` and `current-vs-legacy`.
+- `tw lint` has 16 new rules for r187 and r188 (90 in all). `tw deprecations` finds nothing open in 0.188.0.
+- All 12 templates and the 11 recipes that are full pages ran on r186 and on r188, and their shots were compared. None broke. The splats template sets `antialiased: false` to keep its look.
+- Knowledge base: 17 of 30 library entries were behind npm and are current again; the advice changed for React Three Fiber, drei, postprocessing, Spark, IWSDK, three-mesh-bvh, TresJS and Threlte. Corrected: Quest Browser has WebGPU in WebXR since version 156 (WebGLRenderer stays the choice, because three has no multiview there), a Claude artifact may not fetch models or data, Chrome 159 has no software WebGL without a flag, and transitions between two pages work in Safari and Firefox too.
+- New in the knowledge base and skills: upload limits for video (`video-and-turntables`, Budgets), a cap near 60 fps that does not stutter on a 144 Hz display (`fixed-timestep-loop`), and a blind player on the game checklist.
+- threewright-r3f: `@react-three/postprocessing` needs an npm `overrides` line beside three 0.188; the skill and the `react-three-fiber` entry give it.
+- Fixed: `tw palette` counted one colour as two when its hue lay on the edge between two bins.
+- Fixed: the root `plugin.json`, which some hosts read instead of `.claude-plugin/plugin.json`, had stayed at 1.9.0, so those hosts never saw an update. Both now carry the plugin version, and `npm test` fails when they differ. Another new test fails when a file still names an older three.js release.
+- Missing from the notes of the releases they shipped in: the mobile shell for live matches (1.43.0); `tw perf --ab`, which compares two versions of a page in interleaved runs, the recipes `popup-hinge-spring` and `talking-jaw-from-loudness`, a faster step down in `adaptive-quality`, skies for made-up planets in `geospatial-and-globes`, and the landing page for a solo playtest in `references/mobile-shell.md` (all 1.44.0).
 
 ## 1.44.0 · 2026-12-21
 

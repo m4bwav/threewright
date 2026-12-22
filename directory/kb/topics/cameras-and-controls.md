@@ -26,7 +26,7 @@ template: html-importmap
 
 ## Pitfalls
 
-- `new OrbitControls(camera, null)` or building controls before the renderer's canvas exists: nothing responds, with no error, because `domElement` defaults to `null` and `connect()` needs a real element (`tw lint`'s `controls-without-dom-element` rule catches this).
+- `new OrbitControls(camera, null)` or building controls before the renderer's canvas exists: nothing responds, with no error, because `domElement` defaults to `null` and `connect()` needs a real element. No lint rule catches this one.
 - Expecting plain arrow keys to rotate the camera: they pan. This is a frequent source of "keyboard orbit doesn't work" reports; either teach the modifier-key combination or add a custom key handler.
 - `scene.add(transformControls)`: `TransformControls` has been a `Controls` object, not an `Object3D`, since r169. Add `transformControls.getHelper()` instead, or the console logs `Object3D.add: object not an instance of THREE.Object3D.`
 - `PointerLockControls.getObject()`: removed in r168. Use `controls.object`.
@@ -38,7 +38,7 @@ template: html-importmap
 
 - `tw check <page> --eval "camera.position.toArray()"` (or `controls.target.toArray()`) confirms the camera actually sits and orbits where you expect.
 - `tw check <page>` reports a runtime warning when the camera is off the scene bounds or the aspect ratio does not match the canvas.
-- `tw lint <dir>` flags controls built with no DOM element (rule `controls-without-dom-element`) and `scene.add()` on a raw `TransformControls` instance (rule `transform-controls-add`).
+- `tw lint <dir>` flags `scene.add()` on a raw `TransformControls` instance (rule `transform-controls-add`).
 
 ## Notes
 

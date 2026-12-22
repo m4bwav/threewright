@@ -7,7 +7,7 @@ tags: [gui, debug, tweak panel, dat.gui, vanilla, controls]
 applies_to: any
 status: current
 renderer: none
-last_verified: 2026-09-26
+last_verified: 2026-12-21
 sources: [https://github.com/georgealways/lil-gui, ai-docs/research/2026-09-26-ecosystem-libraries.md]
 related: [performance, generative-art]
 package: "lil-gui"
@@ -29,7 +29,7 @@ version_checked: "0.21.0"
 
 ## Setup
 
-Versions checked 2026-09-26: `lil-gui` 0.21.0 (2025-10-12). three r186 still bundles an older 0.17.0 copy in `examples/jsm/libs/lil-gui.module.min.js` for its own examples; install the current version yourself rather than importing three's bundled copy.
+Versions checked 2026-12-21: `lil-gui` 0.21.0 (2025-10-12). three r188 still bundles an older 0.17.0 copy in `examples/jsm/libs/lil-gui.module.min.js` for its own examples; install the current version yourself rather than importing three's bundled copy.
 
 ```sh
 npm install lil-gui@0.21.0
