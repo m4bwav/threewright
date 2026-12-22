@@ -3,17 +3,18 @@ title: Maps and geospatial in 3D
 slug: geospatial-and-globes
 kind: scenario
 summary: 3D Tiles for real-world photogrammetry and terrain, globe.gl for data globes, MapLibre custom layers for maps; rebase coordinates to avoid float jitter at planet scale.
-tags: [spherical polygon, gnomonic, great circle, point in polygon, planet, geospatial, 3d tiles, globe, maplibre, cesium, google photorealistic tiles, deck.gl, terrain]
+tags: [planet sky, atmosphere, rayleigh, mie, scale height, spherical polygon, gnomonic, great circle, point in polygon, planet, geospatial, 3d tiles, globe, maplibre, cesium, google photorealistic tiles, deck.gl, terrain]
 applies_to: ">=r167"
 status: current
 renderer: webgl
 last_verified: 2026-11-28
-sources: [ai-docs/research/2026-09-26-scenarios-xr-and-testing.md, ai-docs/research/2026-09-26-ecosystem-libraries.md, https://github.com/mrdoob/slop-newyork]
+sources: [ai-docs/research/2026-09-26-scenarios-xr-and-testing.md, ai-docs/research/2026-09-26-ecosystem-libraries.md, https://github.com/mrdoob/slop-newyork, https://github.com/takram-design-engineering/three-geospatial/tree/main/packages/atmosphere, https://www.reddit.com/r/proceduralgeneration/comments/1yhf9c0/trying_to_add_more_variance_to_my_planet_generator/]
 related: [3d-tiles-renderer, globe-gl, deck-gl, renderer-choice, 3d-chart-in-docs]
 template: html-importmap
 ---
 
 <!-- harvestwright: mrdoob-slop-newyork https://github.com/mrdoob/slop-newyork tier - 2026-11-28 -->
+<!-- harvestwright: 1yhf9c0 https://www.reddit.com/r/proceduralgeneration/comments/1yhf9c0/trying_to_add_more_variance_to_my_planet_generator/ tier - 2026-12-14 -->
 
 # Maps and geospatial in 3D
 
@@ -51,6 +52,14 @@ template: html-importmap
 - Where two arcs cross: the great circles through a-b and c-d meet at plus or minus `normalize(cross(cross(a, b), cross(c, d)))`; keep the sign that lies between both pairs of end points. Parallel normals mean the arcs share a circle.
 - The `globe` template ships these as `sphereMath.mjs` (`pointInSphericalPolygon`, `arcIntersection`, `gnomonic`), plain arrays with no three.js, covered by a Node test.
 
+### Skies for made-up planets
+
+- `@takram/three-atmosphere` is Eric Bruneton's precomputed scattering. Its README (0.19.1, read 2026-12-14) says custom precomputed textures are possible but the implementation is effectively limited to Earth's atmosphere, and points at Hillaire's 2020 technique (EGSR, https://sebh.github.io/publications/egsr2020.pdf) for other planets. Its lookup tables are cheap enough to rebuild per planet.
+- Its knobs are `AtmosphereParameters` (MIT): `rayleighScattering` per km (default 0.005802, 0.013558, 0.0331 for R, G, B), `rayleighDensity` with exponent scale -1/8 per km (an 8 km scale height), grey `mieScattering` 0.003996 and `mieExtinction` 0.00444 per km, `mieDensity` with scale -1/1.2 per km, `miePhaseFunctionG` 0.8, and an ozone absorption layer. Any atmosphere model takes the same physical inputs.
+- What to vary per planet, from a practitioner's reply in a 2026-12 r/proceduralgeneration planet-generator thread (unmeasured): keep Rayleigh near Earth's values, and vary the haze instead of the sky's hue. That means Mie density, its per-channel colour, and each planet's scale height. Thick, warm Mie reads like Mars or Titan. A short scale height darkens the sky quickly as the camera climbs. Tinting the sky hue directly reads as cartoony.
+- Scale height from a generator's planet data: H = R T / (M g), with R = 8.314 J/(mol K), T the surface temperature in K, M the mean molar mass in kg/mol and g in m/s^2. Earth (288 K, 0.029, 9.81) gives 8.4 km, Mars (210 K, 0.0433, 3.71) 10.9 km, and Venus (737 K, 0.0434, 8.87) 15.9 km. NASA's fact sheets list 8.5, 11.0 and 15.9 km. Scale the density exponents by Earth's H over the planet's H.
+- Unverified in three.js: no page here renders a non-Earth parameter set yet. Run `tw check` and `tw shot` on one before promising a look.
+
 ### A city from OpenStreetMap
 
 - Use one local metric world frame: metres on a flat plane, origin at a named crossing or landmark, axes turned to the street grid bearing (29 degrees for Manhattan), so streets line up with x and z and float32 stays precise.
@@ -72,6 +81,7 @@ template: html-importmap
 
 ## Notes
 
+- 2026-12-14: skies for made-up planets, from a reply in the r/proceduralgeneration thread "Trying to add more variance to my planet generator" (post 1yhf9c0) and the takram atmosphere README and `AtmosphereParameters.ts` (MIT, read on GitHub). The scale-height formula was checked against NASA's planetary fact sheets. No render yet.
 - 2026-11-18: polygons and loops on a sphere, idea from the robinduckett/boo-mas game (no licence; maths and code written fresh). `templates/globe/sphereMath.mjs` passes its Node test (inside, outside, the 10.5N edge case, far hemisphere, arc crossing and no crossing).
 
 - 2026-09-26: written from the 2026-09-26 research (scenarios-xr-and-testing A4, ecosystem-libraries). WebGPU support in `3d-tiles-renderer`'s core loader, `globe.gl`'s `useWebGPU` exposure, and deck.gl/luma.gl's WebGPU status are all unverified and likely to change.
