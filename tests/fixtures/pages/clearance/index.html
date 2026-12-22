@@ -16,6 +16,7 @@
     renderer.setSize(innerWidth, innerHeight);
     document.body.append(renderer.domElement);
     const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.1, 50);
+    camera.position.set(0, 0.4, 8);
     const paint = (color, side = THREE.FrontSide) => new THREE.MeshBasicMaterial({ color, side });
     const add = (name, geometry, material, x, y, z, m = new THREE.Mesh(geometry, material)) => {
       m.name = name;
