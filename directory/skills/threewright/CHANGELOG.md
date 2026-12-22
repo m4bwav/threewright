@@ -4,6 +4,12 @@ Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261222-1 · 2026-12-22 · Checked every three weeks or so, not weekly
+- because: C-20261221-1 (three.js ships a release every five to eight weeks, and nothing in the templates or recipes broke over the ten weeks before this check)
+- files: evergreen.json (tier, interval_days, next_due)
+
+The tier is `moderate` now, like that of the other seven skills. `fast` would have asked for a check every six to nine days.
+
 ### C-20261221-1 · 2026-12-21 · r188 is the current release
 - because: R-20261221-1, R-20261221-2
 - files: SKILL.md (description, outcome line, Step 2), references/build-rules.md, evals/evals.json, RESEARCH.md; ../../kb, ../../templates, ../../tests/fixtures, ../../scripts/lib/palette.mjs, ../../tests/unit.test.mjs
@@ -59,12 +65,12 @@ harvest.json gains the TopologyAI subreddit. RESEARCH.md records touch emulation
 - L-20260929-4 now covers a random seed per run with a URL pin for checks; two lessons added: test the tightest turn of planned routes over a scrolling floor, and pose a bike from both wheels on the path with a windowed lean.
 
 ### C-20260929-3 · 2026-09-29 · Lessons from the vapor3d road cars: background-colour fills for wireframes, models judged in the scene's camera, a scratch showroom
-- because: L-20260929-7, L-20260929-8, L-20260929-9 (the markdavidrogers-web session prompt asked for tw and three.js lessons)
+- because: L-20260929-7, L-20260929-8, L-20260929-9 (a site project's session prompt asked for tw and three.js lessons)
 - files: LEARNINGS.md (Active)
 - Three lessons added: fill a wireframe on a line-drawn floor in the background colour so nothing shows through it; check small models from the ends the fixed camera sees and drive them the way that shows their detail; iterate on models in a git-excluded showroom page served by Vite.
 
 ### C-20260929-2 · 2026-09-29 · Lessons from the vapor3d road clearing and picture match: still-frame poster renders, shader masks for line overlays
-- because: L-20260929-5, L-20260929-6 (the markdavidrogers-web session prompt asked for tw and three.js lessons)
+- because: L-20260929-5, L-20260929-6 (a site project's session prompt asked for tw and three.js lessons)
 - files: LEARNINGS.md (Active)
 - Two lessons added: render a still-image fallback from the scene pinned at its size (captures do not paint past the viewport; dpr 1 matches the live lines), and clear lines under an overlay with a fragment-shader mask mirrored by a tested pure function.
 

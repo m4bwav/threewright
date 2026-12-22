@@ -12,10 +12,10 @@
   "protocol": "plugin",
   "source": null,
   "topic": "React Three Fiber, drei and the pmndrs ecosystem, their versions, WebGPU support and pitfalls",
-  "tier": "fast",
-  "interval_days": 9.33,
+  "tier": "moderate",
+  "interval_days": 20.0,
   "last_checked": "2026-12-21",
-  "next_due": "2026-12-29",
+  "next_due": "2027-01-10",
   "verify_at_use": false,
   "volatile_claims": [],
   "contradiction": null,
@@ -44,11 +44,17 @@
       "m": 0.45,
       "interval_after": 9.33,
       "note": "refresh 2026-12-21: fiber 9.8.2, v10 beta with WebGPURenderer by default, npm override for postprocessing beside three 0.188; cost: shared by the ten units, see threewright"
+    },
+    {
+      "date": "2026-12-22",
+      "m": null,
+      "interval_after": 20.0,
+      "note": "tier fast to moderate by hand: three.js ships a release every five to eight weeks, and nothing in the templates or recipes broke over the ten weeks before this check. The interval is that of the other seven skills after the same check."
     }
   ],
   "counts": {
     "learnings": 0,
-    "changes": 1,
+    "changes": 2,
     "research": 3,
     "tests": 5
   },
