@@ -1,13 +1,11 @@
-// tw clearance: do things in a moving three.js scene pass through each other? Steps the page's clock and measures
-// every pair of named bodies, and every body against every other mesh, so a pair nobody listed cannot hide.
+// tw clearance: do things in a moving three.js scene pass through each other? Measures every pair of named bodies,
+// and every body against every other mesh, so a pair nobody listed cannot hide.
 // harvestwright: luckystrike-duck-down https://www.theluckystrike.co.uk/writing/duck-down blog - 2026-12-22
-// Idea from Mark Jenkins's write-up: clearance minima over a whole loop, sampled finely enough for the fastest
-// move, and the fault its checks missed (a frog sinking into the block under a springboard, a pair nobody had
-// measured). No code was published there; this is written fresh.
-//
-// Per frame and pair: bounding boxes, then the distance between the convex hulls of the mesh parts (GJK, so a
-// hollow shape reads as filled and the gap is a lower bound), then, only where hulls overlap, the triangles.
-// Depth of an overlap = the shortest move along a world axis that frees the body. Measured at the samples only.
+// Idea from Mark Jenkins's write-up: clearance minima over a whole loop, and the fault its checks missed (a frog
+// sinking into the block under a springboard, a pair nobody had measured). Written fresh; no code was published.
+// Per frame and pair: bounding boxes, then the distance between the convex hulls of the parts (GJK: a hollow shape
+// reads as filled, so the gap is a lower bound), then, only where hulls overlap, the triangles. Depth of an
+// overlap = the shortest move along a world axis that frees the body. Measured at the sampled frames only.
 
 import { evalWithTarget, digestLogs, openPage } from './page.mjs';
 import { parseActions } from './actions.mjs';
@@ -34,7 +32,7 @@ export function nearestOnSimplex(W) {
     }
     if (!ok) continue;
     const l = E.map((_, i) => M[i][n] / M[i][i]);
-    if (l.some((v) => !(v >= 0)) || l.reduce((s, v) => s + v, 0) > 1) continue;
+    if (!l.every((v) => v >= 0) || l.reduce((s, v) => s + v, 0) > 1) continue;
     const p = [0, 1, 2].map((k) => o[k] + E.reduce((s, e, i) => s + l[i] * e[k], 0)), d = dot(p, p);
     if (!best || d < best.d) best = { d, p, keep: S };
   }
@@ -102,18 +100,17 @@ export function surfaces(A, B, s = [0, 0, 0]) {
 
 /** In the page: reads the scene once per call and returns { bodies, pairs, rest } for this frame. */
 function makeTracker(names, objects, scene, opts) {
-  const V = scene.position.constructor, tmp = new V(), DIRS = [0, 1, 2].flatMap((k) => [1, -1].map((d) => [0, 1, 2].map((j) => (j === k ? d : 0))));
+  const tmp = new scene.position.constructor(), DIRS = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
   const owner = (o) => { for (; o; o = o.parent) { const i = objects.indexOf(o); if (i >= 0) return i; } return -1; };
-  const label = (o) => { const n = []; for (; o && o !== scene; o = o.parent) if (o.name) n.unshift(o.name); return n.slice(-2).join('/') || 'unnamed mesh'; };
+  const label = (m) => { const n = []; for (let o = m; o && o !== scene; o = o.parent) if (o.name) n.unshift(o.name); return n.slice(-2).join('/') || m.geometry.type; };
   const cache = new Map(), worst = new Map();
   const parts = (m) => { // world-space parts of a mesh, one per instance, rebuilt only when something moved
     const pos = m.geometry.attributes.position, live = m.isSkinnedMesh || (m.morphTargetInfluences || []).some(Boolean);
     const key = [...m.matrixWorld.elements, pos.version, m.isInstancedMesh ? m.instanceMatrix.version + ':' + m.count : 0].join();
-    const old = cache.get(m);
+    const old = cache.get(m), M = m.isInstancedMesh ? new m.matrixWorld.constructor() : null, list = [];
     if (old && !live && old.key === key) return old.list;
     const tri = old ? old.tri : Array.from({ length: m.geometry.index ? m.geometry.index.count : pos.count }, (_, i) => 3 * (m.geometry.index ? m.geometry.index.getX(i) : i));
     if (!old) tri.length -= tri.length % 3;
-    const list = [], M = m.isInstancedMesh ? new m.matrixWorld.constructor() : null;
     for (let n = 0; n < (M ? m.count : 1); n++) {
       if (M) { m.getMatrixAt(n, M); M.premultiply(m.matrixWorld); }
       const v = new Float64Array(pos.count * 3), box = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity];
@@ -133,23 +130,22 @@ function makeTracker(names, objects, scene, opts) {
   const depthOf = (id, A, B, tol) => {
     const free = (r) => DIRS.some((d) => !surfaces(A, B, d.map((x) => x * r)));
     const top = worst.get(id) || tol;
-    if (free(top)) return top === tol ? 0 : free(tol) ? 0 : top;
-    let lo = top, hi = top * 2;
-    while (!free(hi) && hi < 1e6 * tol) { lo = hi; hi *= 2; }
-    for (let i = 0; i < 6; i++) { const mid = (lo + hi) / 2; if (free(mid)) hi = mid; else lo = mid; }
+    if (free(top)) return top === tol || free(tol) ? 0 : top;
+    let hi = top * 2;
+    while (!free(hi) && hi < 1e6 * tol) hi *= 2;
+    for (let i = 0, lo = hi / 2; i < 6; i++) { const mid = (lo + hi) / 2; if (free(mid)) hi = mid; else lo = mid; }
     worst.set(id, hi);
     return hi;
   };
   const compare = (id, As, Bs, tol, cap) => {
-    const r = { gap: Infinity, near: '', depth: 0, with: '', inside: false };
+    const r = { gap: Infinity, depth: 0, inside: false };
     for (const A of As) for (const B of Bs) {
-      if (boxGap(A.box, B.box) >= Math.min(r.gap, cap)) continue;
+      const far = boxGap(A.box, B.box);
+      if (far > r.gap || far >= cap) continue; // a gap of 0 skips nothing: the next part may cross for real
       const g = hullDistance(A.v, B.v);
-      if (g < r.gap) { r.gap = g; r.near = B.label; }
-      const s = g === 0 && surfaces(A, B);
-      if (!s) continue;
-      const d = depthOf(id + '|' + B.label, A, B, tol);
-      if (d > r.depth) { r.depth = d; r.with = B.label; r.inside = s === 'inside'; }
+      r.gap = Math.min(r.gap, g);
+      const s = g === 0 && surfaces(A, B), d = s ? depthOf(id + B.label, A, B, tol) : 0;
+      if (d > r.depth) { r.depth = d; r.inside = s === 'inside'; }
     }
     return r;
   };
@@ -181,11 +177,11 @@ export function summarise(frames, { fps, gap = 0, maxStep = Infinity, allow = []
   frames.forEach((f, i) => {
     for (const [list, listed] of [[f.pairs, true], [f.rest, false]]) for (const p of list) {
       const id = `${p.a}+${p.b}`;
-      if (!pairs.has(id)) pairs.set(id, { a: p.a, b: p.b, listed, gap: Infinity, gapAt: 0, depth: 0, depthAt: 0, frames: 0, from: null, inside: 0 });
+      if (!pairs.has(id)) pairs.set(id, { a: p.a, b: p.b, listed, gap: Infinity, gapAt: 0, depth: 0, depthAt: 0, where: null, frames: 0, from: null, inside: 0 });
       const r = pairs.get(id);
       if (p.gap < r.gap) { r.gap = p.gap; r.gapAt = at(i); }
       if (p.depth > 0) { r.frames++; r.from ??= at(i); if (p.inside) r.inside++; }
-      if (p.depth > r.depth) { r.depth = p.depth; r.depthAt = at(i); }
+      if (p.depth > r.depth) { r.depth = p.depth; r.depthAt = at(i); r.where = f.bodies[p.a].c.map((x) => Math.round(x * 100) / 100); }
     }
     for (const [k, b] of Object.entries(f.bodies)) {
       const was = i && frames[i - 1].bodies[k], s = steps.get(k) || { step: 0, at: 0, size: Infinity };
@@ -212,7 +208,7 @@ export function summarise(frames, { fps, gap = 0, maxStep = Infinity, allow = []
 }
 
 export function formatClearance(r) {
-  const row = (p) => `  ${p.a} + ${p.b}: ${p.depth ? `OVERLAP ${p.depth.toPrecision(3)} deep at ${p.depthAt} s, ${p.frames} frame(s) from ${p.from} s` : `closest ${p.gap === 0 ? '0 (hulls overlap, surfaces do not)' : p.gap.toPrecision(3)} at ${p.gapAt} s`}${p.allowed ? ' (allowed)' : ''}`;
+  const row = (p) => `  ${p.a} + ${p.b}: ${p.depth ? `OVERLAP ${p.depth.toPrecision(3)} deep at ${p.depthAt} s, ${p.frames} frame(s) from ${p.from} s, ${p.a} centred at ${p.where.join(', ')}` : `closest ${p.gap === 0 ? '0 (hulls overlap, surfaces do not)' : p.gap.toPrecision(3)} at ${p.gapAt} s`}${p.allowed ? ' (allowed)' : ''}`;
   const found = r.pairs.filter((p) => !p.listed && p.depth && !p.holds);
   return [
     `clearance: ${r.url} · ${r.names.length} bodies, ${r.others} other parts · ${r.frames} frames at ${r.fps} fps (${r.driver})`,
