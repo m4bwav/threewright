@@ -114,6 +114,13 @@ ffmpeg -hide_banner -i clip.mp4 -vf "blackdetect=d=0.1:pix_th=0.05,freezedetect=
 ```
 
 - Look at `strip.png` (one small image) to confirm motion; no `black_` or `freeze_` lines means no black stretches and no stalls.
+- For a page with `renderFrame`, check that a frame does not depend on the ones before it, with the seconds and fps of the clip:
+
+```sh
+node scripts/tw.mjs purity page/ --seconds 4 --fps 30 --out differ/   # play order against sample frames out of order on a fresh page
+```
+
+  It fails with the frames that differ and writes them, with a difference picture, to `--out`. Then a value is carried over from the last call (smoothing, a trail, `+=` per frame, a flag set once and never cleared): work it out from `i / fps`, or simulate once at a fixed step and read the stored result by time. If the page does not repeat itself in play order either, it says so: seed `Math.random`, or wait for late assets in `__tw.ready`. Only the sampled frames are judged; `--samples` takes more.
 - For stills, `tw shot` reports the pixel size and the image token cost; the default sheet is 960x540 and costs 700 tokens.
 - Alpha: decode one frame and read a corner pixel; `0 0 0 0` means transparent (`ffmpeg -v error -c:v libvpx-vp9 -i clip.webm -frames:v 1 f.png`, then `ffmpeg -v error -i f.png -vf "crop=1:1:0:0,format=rgba" -f rawvideo - | od -An -tu1`).
 
