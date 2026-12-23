@@ -1,0 +1,122 @@
+// tw purity: is a frame of a clip the same picture whatever was rendered before it?
+// harvestwright: rezait00-agent-demos https://github.com/RezAIT00/agent-demos repo - 2026-12-23
+// Idea from the build notes in RezAIT00/agent-demos (no licence: method only, written fresh): render the frames again
+// in another order on a fresh page and compare the pixels.
+//
+// Play order first, every frame up to the last sample, as tw video captures them, so carried state builds up. Then the
+// samples alone, out of order, on a fresh page. A frame that differs depends on its past, or the page does not repeat
+// itself at all; the play order once more on a third page tells which: carried state repeats exactly, noise does not.
+// (Rendering one frame twice in a row cannot tell: a page that adds something per call changes then too.)
+
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { digestLogs, evalMessage, openPage } from './page.mjs';
+import { makeRng } from './play.mjs';
+import { decodePng, diffImages, encodePng } from './png.mjs';
+import { captureFrames, pageDriver } from './video.mjs';
+
+/** One frame from each of n equal parts of the clip, always with the first and the last, in play order. */
+export function pickFrames(frames, n, rng) {
+  const k = Math.min(n, frames), at = (i) => Math.floor((i * frames) / k);
+  return Array.from({ length: k }, (_, i) => (i === 0 ? 0 : i === k - 1 ? frames - 1 : at(i) + Math.floor(rng() * (at(i + 1) - at(i)))));
+}
+
+/** Out of order: the last sample first, so every other one comes after a later frame, and none right after its own predecessor. */
+export function scramble(samples, rng) {
+  const rest = samples.slice(0, -1);
+  for (let t = 0; t < 50; t++) {
+    for (let i = rest.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [rest[i], rest[j]] = [rest[j], rest[i]]; }
+    const order = [samples.at(-1), ...rest];
+    if (!order.some((f, i) => f === order[i - 1] + 1)) return order;
+  }
+  return [...samples].reverse();
+}
+
+/** Two PNGs of one frame: largest channel difference (0 to 255), share of pixels over tol, and a picture of them. */
+export function compare(a, b, tol = 0) {
+  if (a.equals(b)) return { max: 0, share: 0 };
+  const d = diffImages(decodePng(a), decodePng(b), { threshold: (tol + 0.5) / 255 });
+  return { max: Math.round(d.maxDelta * 255), share: d.share, image: d.image };
+}
+
+/** differ: [{ frame, max, repeat }], repeat = the largest difference between two runs in play order. */
+export function judge(differ, { still = false } = {}) {
+  if (!differ.length) return { verdict: still ? 'still' : 'ok', noise: 0, carried: [] };
+  const noise = Math.max(...differ.map((d) => d.repeat));
+  // Two noisy runs differ by about the noise again, so only a clearly larger difference is put down to the order.
+  const carried = differ.filter((d) => d.max > 2 * noise).map((d) => d.frame);
+  return { verdict: carried.length ? 'carried' : 'noise', noise, carried };
+}
+
+export function formatPurity(r) {
+  const n = r.samples.length, of = `${r.differ.length} of ${n} sampled frames`, most = Math.max(...r.differ.map((d) => d.max));
+  const why = {
+    ok: `OK ${n} sampled frames are the same in either order`,
+    still: `NOT JUDGED: all ${n} samples are one and the same picture, in either order`,
+    carried: `FAIL ${r.carried.length} of ${n} sampled frames depend on what was rendered before them: the page carries state from frame to frame`,
+    noise: `FAIL ${of} differ, but the play order does not repeat itself either (up to ${r.noise} of 255): something random, the real clock or an asset that arrives late, not carried state. Seed it, or wait for it in __tw.ready${most <= 8 ? `, or let it pass with --tol ${most}` : ''}; then run again, since noise can hide carried state`,
+  }[r.verdict];
+  return [
+    `purity: ${r.url} · ${n} of ${r.frames} frames at ${r.fps} fps, seed ${r.seed} · in play order, then ${r.order.slice(0, 12).join(' ')}${n > 12 ? ' ...' : ''}`,
+    ...r.differ.slice(0, 20).map((d) => `  frame ${d.frame}: up to ${d.max} of 255 off on ${(d.share * 100).toPrecision(2)}% of the pixels${d.repeat ? ` (${d.repeat} between two runs in play order)` : ''}`),
+    ...(r.verdict === 'carried' && r.noise ? [`note: the play order does not repeat itself exactly either, up to ${r.noise} of 255`] : []),
+    ...r.problems.slice(0, 3).map((s) => `page problem: ${s}`), ...(r.out ? [`wrote both pictures and their difference to ${r.out}`] : []),
+    `result: ${why}`,
+  ].join('\n');
+}
+
+// Render these frames in this order on a page of its own and keep the wanted ones.
+async function shoot(target, opts, { fps, mode, order, keep = order }) {
+  const ctx = await openPage(target, { ...opts, clock: true });
+  try {
+    await ctx.settle({ wait: 0 });
+    const problems = () => { const l = digestLogs(ctx.logs); return [...l.exceptions, ...l.errors, ...l.network].map((s) => s.split('\n')[0]); };
+    const { driver } = await pageDriver(ctx.page, fps), shots = new Map();
+    if (driver !== 'renderFrame') throw new Error(`cannot judge ${ctx.url}: it has no window.__tw.renderFrame(i, fps), and a page driven by ${driver === 'clock' ? 'the clock' : 'advanceTime'} only goes forward${problems().map((s) => `\npage problem: ${s}`).slice(0, 3).join('')}`);
+    let done = 0;
+    await captureFrames(ctx, { fps, mode, order, onFrame: (png, i) => { done++; if (keep.includes(i)) shots.set(i, png); } })
+      .catch((e) => { throw Object.assign(new Error(`frame ${order[done]}: ${evalMessage(e)}`), { inFrame: true }); });
+    return { shots, url: ctx.url, problems: problems() };
+  } finally {
+    await ctx.close().catch(() => {});
+  }
+}
+
+export async function cmdPurity(a, print, pageOpts) {
+  process.exitCode = 2; // until there is a verdict, nothing was judged
+  if (!a._[1]) throw new Error('usage: tw purity <page> [--seconds 5 | --frames N] [--fps 30] [--samples 12] [--seed 1] [--tol 0] [--capture canvas] [--out dir] [--json]');
+  const num = (key, otherwise, ok, what) => {
+    const v = a[key] === undefined ? otherwise : a[key] === true ? NaN : Number(a[key]);
+    if (!ok(v)) throw new Error(`--${key} takes ${what}, not ${a[key]}`);
+    return v;
+  };
+  const over0 = (v) => v > 0 && v < Infinity, from = (lo) => (v) => Number.isInteger(v) && v >= lo;
+  const fps = num('fps', 30, over0, 'a number above 0');
+  const frames = num('frames', Math.round(num('seconds', 5, over0, 'a number above 0') * fps), from(1), 'a whole number of at least 1');
+  const samples = num('samples', 12, from(2), 'a whole number of at least 2'), seed = num('seed', 1, from(0), 'a whole number of at least 0');
+  const tol = num('tol', 0, (v) => v >= 0 && v < 255, 'a channel difference from 0 to 254');
+  if (frames < 2) throw new Error('a clip of one frame has no order to test');
+  const rng = makeRng(seed), picked = pickFrames(frames, samples, rng), order = scramble(picked, rng);
+  const run = (o) => shoot(a._[1], pageOpts(a), { fps, mode: a.capture || 'page', ...o }), upTo = (f) => Array.from({ length: f + 1 }, (_, i) => i);
+
+  const play = await run({ order: upTo(frames - 1), keep: picked });
+  const mixed = await run({ order }).catch((e) => {
+    if (!e.inFrame) throw e;
+    process.exitCode = 1;
+    throw new Error(`FAIL the clip renders in play order but not in the order ${order.slice(0, 12).join(' ')}: ${e.message}`);
+  });
+  const differ = picked.map((frame) => ({ frame, ...compare(play.shots.get(frame), mixed.shots.get(frame), tol) })).filter((d) => d.max > tol);
+  if (differ.length) {
+    const keep = differ.map((d) => d.frame), again = await run({ order: upTo(keep.at(-1)), keep });
+    for (const d of differ) d.repeat = compare(play.shots.get(d.frame), again.shots.get(d.frame)).max;
+  }
+  const out = differ.length && a.out ? String(a.out) : null;
+  if (out) {
+    mkdirSync(out, { recursive: true });
+    for (const d of differ) for (const [name, png] of [['play', play.shots.get(d.frame)], ['mixed', mixed.shots.get(d.frame)], ['diff', encodePng(d.image)]]) writeFileSync(join(out, `frame-${String(d.frame).padStart(5, '0')}-${name}.png`), png);
+  }
+  const still = picked.every((f) => play.shots.get(f).equals(play.shots.get(0)));
+  const r = { url: play.url, frames, fps, seed, tol, samples: picked, order, differ: differ.map(({ image, ...d }) => d), ...judge(differ, { still }), problems: play.problems, out };
+  print(r, a.json, formatPurity);
+  process.exitCode = { ok: 0, still: 2 }[r.verdict] ?? 1;
+}

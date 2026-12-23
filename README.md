@@ -67,6 +67,7 @@ node scripts/tw.mjs sheet page/ --views auto:3 --out s.png  # 3 views chosen by 
 node scripts/tw.mjs sheet page/ --sweep "find('knot').material.roughness=0,0.5,1" --cols 3   # one tile per value
 node scripts/tw.mjs shot "page/?model=a.glb" --color-scheme light --out l.png   # query strings and light/dark palettes
 node scripts/tw.mjs video page/ --out turn.mp4 --seconds 3 --fps 30
+node scripts/tw.mjs purity page/ --seconds 3 --fps 30   # does a frame depend on the ones before it: play order against out of order
 node scripts/tw.mjs video page/ --out clip.mp4 --audio page          # mux the page's offline Web Audio
 node scripts/tw.mjs audio dsp.js --export EngineCore --set rpm=3000,load=1   # measure DSP in Node
 node scripts/tw.mjs perf page/ --cull-report                        # instanced meshes that never cull

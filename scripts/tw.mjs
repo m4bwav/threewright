@@ -89,6 +89,10 @@ Verify a page (file, folder with index.html, or URL); text first, images on requ
                         __tw.renderFrame(i, fps) or advanceTime(ms) drives the frames when defined;
                         --audio file.wav muxes a file, --audio page muxes the page's offline
                         __tw.renderAudio(seconds, sampleRate) WAV [--sample-rate 48000 --keep-wav])
+  purity <page> --seconds 5 --fps 30 [--samples 12] [--seed 1] [--tol 0] [--out dir]
+                        does a frame depend on the ones before it? pages with __tw.renderFrame(i, fps) only: renders the
+                        clip in play order, then sample frames out of order on a fresh page, and compares the pixels;
+                        exits 1 and names the frames that differ, 2 when it could not judge
   --actions "key KeyW 500; click 480,270; drag 100,100 300,120; wheel 480,270 -120; type hi; wait 500"
                         input sent before check, shot, sheet or video measures or captures
       page options: --size 960x540 --dpr 1 --gl auto|gpu|swiftshader --webgpu --wait 1000 --root dir
@@ -153,9 +157,9 @@ export const OPTIONS = `ab accents actions actions-wait against all allow alpha 
   dpr dry-run dump eval eval-wait export fit flash-max floor fly force fps frames frames-dir gap gl grid hdr10 headed help
   hide-max hide-run json keep-wav key keys kind labels look master-display max max-callouts max-cll max-kb max-share max-step
   md metrics min min-share monkey no-check no-vendor offline out pad pixels player probe quality rate ratio reduced-motion rel
-  respond-ms root round rounds safe-area sample-rate save scale seconds section seed set shake-floor sheet shot size skip
+  respond-ms root round rounds safe-area sample-rate samples save scale seconds section seed set shake-floor sheet shot size skip
   softlock sources src start state strict stuck subject subject-depth sweep target target-ms threshold tick ticks tile timeout
-  touch tree view views wait wav webgpu window`.split(/\s+/);
+  tol touch tree view views wait wav webgpu window`.split(/\s+/);
 
 function print(obj, asJson, textFn) {
   if (asJson) console.log(JSON.stringify(obj, null, 2));
@@ -657,6 +661,7 @@ const commands = {
   async play(a) { const m = await import('./lib/play.mjs'); return m.cmdPlay(a, print, pageOpts, list); },
   async feel(a) { const m = await import('./lib/feel.mjs'); return m.cmdFeel(a, print, pageOpts); },
   async clearance(a) { const m = await import('./lib/clearance.mjs'); return m.cmdClearance(a, print, pageOpts); },
+  async purity(a) { const m = await import('./lib/purity.mjs'); return m.cmdPurity(a, print, pageOpts); },
   async audio(a) { const m = await import('./lib/audio.mjs'); return m.cmdAudio(a, print); },
   async score(a) { const m = await import('./lib/score.mjs'); return m.cmdScore(a, print); },
   async size(a) { const m = await import('./lib/size.mjs'); return m.cmdSize(a, print); },
