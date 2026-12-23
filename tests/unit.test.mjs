@@ -43,6 +43,11 @@ test('the directory/ copy is current', { skip: python ? false : 'no Python' }, (
   assert.equal(r.status, 0, r.stdout + r.stderr);
 });
 
+test('headless evals: a time limit ends everything a run started', { skip: python ? false : 'no Python' }, () => {
+  const r = spawnSync(python, [join(ROOT, 'evals/headless/test_limits.py')], { encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+});
+
 test('the plugin version is the same in every manifest and has a changelog heading', () => {
   // Hosts read different manifests: a file left behind hides every update from the hosts that read it.
   const versionOf = (p) => JSON.parse(readFileSync(join(ROOT, p), 'utf8')).version;

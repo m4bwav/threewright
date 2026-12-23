@@ -13,6 +13,8 @@ import re
 import subprocess
 import tempfile
 
+from run_limited import run_limited
+
 REPO = os.path.realpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
 TW = ['node', os.path.join(REPO, 'scripts', 'tw.mjs')]
 with open(os.path.join(REPO, 'templates', 'html-importmap', 'template.json'), encoding='utf-8') as _f:
@@ -21,8 +23,7 @@ with open(os.path.join(REPO, 'templates', 'html-importmap', 'template.json'), en
 
 def sh(cmd, cwd=None, timeout=600):
     try:
-        p = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=timeout,
-                           shell=isinstance(cmd, str))
+        p = run_limited(cmd, timeout, cwd=cwd, capture_output=True, text=True, encoding='utf-8', errors='replace', shell=isinstance(cmd, str))
         return p.returncode, p.stdout + p.stderr
     except subprocess.TimeoutExpired:
         return 'timeout', ''
