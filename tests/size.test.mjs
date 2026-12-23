@@ -93,6 +93,11 @@ test('size: small files and binary types never warn; inline bytes skip external 
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
+test('game-starter test hooks refuse calls they cannot carry out', { skip: !process.features.typescript && 'this Node does not run TypeScript' }, () => {
+  const r = spawnSync(process.execPath, ['--test', join(ROOT, 'templates/game-starter/tests/hooks.test.ts')], { encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+});
+
 test('game-starter quality controller trace tests pass', { skip: !process.features.typescript && 'this Node does not run TypeScript' }, () => {
   const r = spawnSync(process.execPath, ['--test', join(ROOT, 'templates/game-starter/tests/quality.test.ts')], { encoding: 'utf8' });
   assert.equal(r.status, 0, r.stdout + r.stderr);

@@ -3,7 +3,7 @@
 // on blur so nothing sticks, and gamepads are polled because the Gamepad API has
 // no button events. Tests and replays inject frames here, below the devices.
 
-import type { ActionFrame } from '../sim/game.ts';
+import { NO_INPUT, type ActionFrame } from '../sim/game.ts';
 
 export type Action = 'left' | 'right' | 'forward' | 'back' | 'jump';
 
@@ -18,6 +18,33 @@ export const bindings: Record<Action, string[]> = {
 
 const GAME_KEYS = new Set(Object.values(bindings).flat());
 const DEAD_ZONE = 0.15; // radial, on the left stick
+
+// The test hooks are called from strings (`tw check --eval`), where TypeScript cannot help. A call
+// they cannot carry out throws: a wrong name that is quietly ignored, or taken for another action,
+// looks like a bug in the game. NaN and anything that is not a number or a numeric string is refused.
+// harvestwright: openroom https://github.com/MiniMax-AI/OpenRoom tier - 2026-12-22
+export function toNumber(value: unknown, what: string, allowInfinity = false): number {
+  const n = typeof value === 'number' || (typeof value === 'string' && value.trim()) ? Number(value) : NaN;
+  if (Number.isNaN(n) || (!allowInfinity && !Number.isFinite(n))) throw new Error(`${what} needs a number, got ${show(value)}`);
+  return n;
+}
+export function toFlag(value: unknown, what: string): boolean {
+  if (typeof value !== 'boolean' && value !== 0 && value !== 1) throw new Error(`${what} needs true or false, got ${show(value)}`);
+  return !!value;
+}
+// A whole frame from a partial one: missing fields are neutral, unknown fields are refused.
+export function toFrame(frame: Partial<ActionFrame>, what: string): ActionFrame {
+  const fields = Object.keys(NO_INPUT);
+  if (typeof frame !== 'object' || !frame || Array.isArray(frame)) throw new Error(`${what} needs an object with ${fields.join(', ')}, got ${show(frame)}`);
+  const wrong = Object.keys(frame).find((k) => !fields.includes(k));
+  if (wrong !== undefined) throw new Error(`${what}: no field "${wrong}"; use ${fields.join(', ')} (hold() takes action names)`);
+  return {
+    moveX: toNumber(frame.moveX ?? 0, `${what}: moveX`, true),
+    moveY: toNumber(frame.moveY ?? 0, `${what}: moveY`, true),
+    jump: toFlag(frame.jump ?? false, `${what}: jump`),
+  };
+}
+const show = (v: unknown) => (typeof v === 'number' ? String(v) : JSON.stringify(v) ?? String(v));
 
 export class Input {
   private readonly held = new Set<string>();
@@ -45,12 +72,16 @@ export class Input {
 
   // Test hooks: a fixed frame used instead of the devices until clear().
   set(frame: Partial<ActionFrame>): void {
-    this.override = { moveX: frame.moveX ?? 0, moveY: frame.moveY ?? 0, jump: frame.jump ?? false };
+    this.override = toFrame(frame, 'input.set');
   }
 
   // Test hooks: press an action for the next n ticks, on top of any other input.
+  // 0 releases it; Infinity holds it until clear().
   hold(action: Action, ticks: number): void {
-    this.holds.set(action, Math.max(0, Math.floor(ticks)));
+    if (typeof action !== 'string' || !Object.hasOwn(bindings, action)) {
+      throw new Error(`input.hold: no action ${show(action)}; use ${Object.keys(bindings).join(', ')}`);
+    }
+    this.holds.set(action, Math.max(0, Math.floor(toNumber(ticks, `input.hold('${action}', ticks): ticks`, true))));
   }
 
   clear(): void {
@@ -87,7 +118,8 @@ export class Input {
       else if (action === 'right') moveX += 1;
       else if (action === 'forward') moveY += 1;
       else if (action === 'back') moveY -= 1;
-      else jump = true;
+      else if (action === 'jump') jump = true;
+      else { const unmapped: never = action; throw new Error(`no input for action ${unmapped}`); } // a new action fails the typecheck here
       this.holds.set(action, left - 1);
     }
     return { moveX: Math.max(-1, Math.min(1, moveX)), moveY: Math.max(-1, Math.min(1, moveY)), jump };
