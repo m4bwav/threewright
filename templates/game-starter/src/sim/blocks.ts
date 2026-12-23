@@ -1,6 +1,5 @@
-// Breakable blocks for a Rapier world: thousands of bricks that are fixed until something hits them.
-// Not used by the starter's own level. Wiring and measurements: the `rapier` knowledge-base entry
-// (tw kb show rapier --section Examples). Tests: tests/blocks.test.ts.
+// Breakable blocks for a Rapier world: thousands of bricks that are fixed until something hits them. Not used
+// by the starter's own level. Wiring and measurements: tw kb show rapier --section Examples.
 // harvestwright: rezait00-archmage https://github.com/RezAIT00/Archmage tier - 2026-12-23
 // Groups, freezing by replacement, waking ahead and the step budget are that game's ideas; written fresh from notes.
 import type { Collider, EventQueue, RigidBody, World } from '@dimforge/rapier3d-compat';
@@ -9,6 +8,7 @@ import type { Vec3 } from './level.ts';
 
 type Turn = { x: number; y: number; z: number; w: number };
 const UPRIGHT: Turn = { x: 0, y: 0, z: 0, w: 1 };
+const near = (a: Vec3, b: Vec3, d: number) => (a.x - b.x) ** 2 + (a.y - b.y) ** 2 + (a.z - b.z) ** 2 < d * d;
 
 // Rapier 0.21 walks every body and collider in JavaScript after each step, and every collider after
 // each removal, to find pieces that soft bodies made. Without soft bodies: switch it off.
@@ -31,32 +31,25 @@ export interface Block {
   group: Block[] | null;
   debris: boolean; // has left its place at some time
   home: Vec3; // where it was when it last became fixed
-  loose: boolean; // has moved away from home since then
-  light: boolean;
+  loose: boolean; light: boolean; // has moved away from home since then; in the LIGHT group
+  mark: Vec3 | null; // where it was at the last look for groups that go nowhere
 }
 
 export class StaticBlocks {
   maxGroup = 90; // a larger group is cut on a grid of `stretch` metres
   stretch = 14;
   gap = 0.05; // blocks closer than this touch
-  push = 5; // momentum (kg m/s) from which a body wakes what is in its way
+  push = 3; // a body wakes a block ahead when it could give that block this speed, m/s
   targetMs = 6; // for one step; Infinity makes the budget independent of the clock
-  minMoving = 200;
-  maxMoving = 3000;
-  budget = 1000;
-  moving = 0;
-  stepMs = 0;
+  minMoving = 200; maxMoving = 3000; budget = 1000; // blocks
+  moving = 0; stepMs = 0; // blocks awake now, and the smoothed step
   readonly awake = new Set<Block[]>(); // the groups being simulated: draw these again each frame
   readonly watched: { body: RigidBody; radius: number }[] = []; // the game's own fast bodies
   readonly byCollider = new Map<number, Block>();
   private tick = 0;
-  private readonly R: Rapier;
-  private readonly world: World;
+  private readonly R: Rapier; private readonly world: World;
 
-  constructor(R: Rapier, world: World) {
-    this.R = R;
-    this.world = world;
-  }
+  constructor(R: Rapier, world: World) { this.R = R; this.world = world; }
 
   add(half: Vec3, position: Vec3, rotation = UPRIGHT, density = 1): Block {
     const block = { half, density, group: null, debris: false } as unknown as Block;
@@ -82,11 +75,8 @@ export class StaticBlocks {
     }
   }
 
-  // Turn the block's group dynamic, then push the block. Never refused; only chain reactions wait for the budget.
-  hit(block: Block, impulse: Vec3): void {
-    this.thaw(block);
-    block.body.applyImpulse(impulse, true);
-  }
+  // Turn the block's group dynamic, then push the block. Never refused: only chain reactions wait for the budget.
+  hit(block: Block, impulse: Vec3): void { this.thaw(block); block.body.applyImpulse(impulse, true); }
 
   // What stands on a waking block wakes with it, also from another group: a fixed block above would
   // hang in the air and clamp the ones below.
@@ -95,26 +85,30 @@ export class StaticBlocks {
     if (this.awake.has(group)) return;
     this.awake.add(group);
     for (const b of group) { // grows while it runs
-      this.moving++;
+      this.moving++; b.mark = null;
       b.collider.setCollisionGroups(b.debris ? LOOSE : AWAKE);
       b.body.setBodyType(this.R.RigidBodyType.Dynamic, true);
       const above = b.body.translation().y + this.gap;
       this.touching(b, (o) => {
         if (o.group === group || !o.body.isFixed() || o.body.translation().y < above) return;
         o.group?.splice(o.group.indexOf(o), 1);
-        o.group = group;
-        group.push(o);
+        o.group = group; group.push(o);
       });
     }
+  }
+
+  // Take a block out, for example to put smaller pieces in its place. What stands on it wakes.
+  remove(block: Block): void {
+    this.thaw(block);
+    block.group!.splice(block.group!.indexOf(block), 1);
+    this.byCollider.delete(block.collider.handle); this.world.removeRigidBody(block.body);
   }
 
   // In place of world.step(), once per fixed tick.
   step(events?: EventQueue): void {
     this.tick++;
-    for (const { body, radius } of this.watched) this.wakeAhead(body, radius);
-    const start = performance.now();
-    this.world.step(events);
-    this.tune(performance.now() - start);
+    for (const { body, radius } of this.watched) this.wakeAhead(body, radius, true);
+    const start = performance.now(); this.world.step(events); this.tune(performance.now() - start);
     this.settle();
   }
 
@@ -126,21 +120,21 @@ export class StaticBlocks {
   }
 
   private settle(): void {
-    const over = this.moving > this.budget;
+    const over = this.moving > this.budget, look = this.tick % 60 === 0;
     this.moving = 0;
     for (const group of this.awake) {
-      let still = true;
+      let still = true, stuck = look; // stuck: wedged and trembling, never asleep
       for (const b of group) {
         if (b.body.isSleeping()) continue;
-        still = false;
-        this.moving++;
+        still = false; this.moving++;
         const p = b.body.translation();
-        if (!b.loose && (p.x - b.home.x) ** 2 + (p.y - b.home.y) ** 2 + (p.z - b.home.z) ** 2 > 0.1) { b.loose = true; b.collider.setCollisionGroups(LOOSE); }
+        if (look) { stuck = stuck && b.mark !== null && near(p, b.mark, this.gap); b.mark = p; }
+        if (!b.loose && !near(p, b.home, 0.3)) { b.loose = true; b.collider.setCollisionGroups(LOOSE); }
         if (!b.loose) continue;
         if (over && !b.light) { b.light = true; b.collider.setCollisionGroups(LIGHT); }
         if (!b.light && (this.moving + this.tick) % 2) this.wakeAhead(b.body, Math.max(b.half.x, b.half.y, b.half.z));
       }
-      if (still) this.freeze(group);
+      if (still || stuck) this.freeze(group);
     }
   }
 
@@ -150,10 +144,8 @@ export class StaticBlocks {
     for (const b of group) {
       // A fresh body: one switched to fixed while awake stays on Rapier's active list (dimforge/rapier 1049).
       const p = b.body.translation(), q = b.body.rotation();
-      this.byCollider.delete(b.collider.handle);
-      this.world.removeRigidBody(b.body);
-      b.group = b.loose ? [b] : standing;
-      b.debris ||= b.loose;
+      this.byCollider.delete(b.collider.handle); this.world.removeRigidBody(b.body);
+      b.group = b.loose ? [b] : standing; b.debris ||= b.loose;
       this.place(b, p, q);
     }
   }
@@ -163,16 +155,16 @@ export class StaticBlocks {
     b.body = world.createRigidBody(R.RigidBodyDesc.fixed().setTranslation(p.x, p.y, p.z).setRotation(q));
     b.collider = world.createCollider(R.ColliderDesc.cuboid(b.half.x, b.half.y, b.half.z).setDensity(b.density).setCollisionGroups(b.debris ? DEBRIS : SOLID), b.body);
     this.byCollider.set(b.collider.handle, b);
-    b.home = p;
-    b.loose = b.light = false;
+    b.home = p; b.loose = b.light = false;
   }
 
-  // A heavy, fast body is about to arrive: thaw what is in its way (0.05 s ahead) while there is room.
-  private wakeAhead(body: RigidBody, radius: number): void {
+  // A heavy, fast body is about to arrive: thaw what is in its way (0.05 s ahead). Debris does so only while there is room.
+  private wakeAhead(body: RigidBody, radius: number, always = false): void {
     const p = body.translation(), v = body.linvel(), speed = Math.hypot(v.x, v.y, v.z);
-    if (speed < 2.5 || speed * body.mass() < this.push || this.moving > this.budget) return;
+    if (speed < 2.5 || (!always && this.moving > this.budget)) return;
+    const reach = (speed * body.mass()) / this.push; // the heaviest block it can wake
     const x = v.x / 40, y = v.y / 40, z = v.z / 40;
-    this.query({ x: p.x + x, y: p.y + y, z: p.z + z }, UPRIGHT, { x: radius + Math.abs(x), y: radius + Math.abs(y), z: radius + Math.abs(z) }, (o) => this.thaw(o));
+    this.query({ x: p.x + x, y: p.y + y, z: p.z + z }, UPRIGHT, { x: radius + Math.abs(x), y: radius + Math.abs(y), z: radius + Math.abs(z) }, (o) => { if (o.body.mass() < reach) this.thaw(o); });
   }
 
   private touching(b: Block, visit: (other: Block) => void): void {

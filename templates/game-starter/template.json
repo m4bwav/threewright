@@ -7,6 +7,7 @@
   "use_for": ["browser games", "physics toys", "anything an agent must test by driving it (window.__game)"],
   "next": ["npm ci", "npm run dev", "npm test (simulation tests in Node)", "npm run build, then node <threewright>/scripts/tw.mjs check dist --eval \"window.__game.state()\""],
   "verified": [
+    { "date": "2026-12-23", "platform": "Chrome headless, Node 24", "checks": "src/sim/blocks.ts added (not used by the starter's level): typecheck and build, 20 Node tests; a page with a 600 brick wall drawn from it: tw check OK, two tw shots looked at (a ball breaks a hole, the rest stands)" },
     { "date": "2026-12-22", "platform": "Chrome headless, Node 24", "checks": "test hooks refuse unknown actions, fields and numbers: typecheck and build, 15 Node tests, tw check dist with --eval holding right for 30 ticks (x 0 to 2.733, the same as before), then with hold('up'), which now names the five actions" },
     { "date": "2026-12-21", "platform": "Windows 11, Chrome 159 headless, NVIDIA GPU, Node 24.18", "checks": "three 0.188.0: typecheck and build, 12 Node simulation tests, tw check dist OK with --eval \"window.__game.state()\"; tw lint clean; tw shot looked at next to 0.186.1: same picture, animation phase aside" },
     { "date": "2026-09-26", "platform": "Linux container, Chromium 141, SwiftShader, Node 22.22", "checks": "npm ci, typecheck and build, 4 Node simulation tests (determinism, movement, fixed step), tw check dist OK, --eval drove 90 ticks through window.__game (player moved 5.9 m, stable hash), tw shot looked at" },
