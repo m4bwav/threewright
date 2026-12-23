@@ -6,7 +6,7 @@
   "costUsd": 0.6777632,
   "partial": false,
   "suite": {
-    "root": "D:\\m4bwa\\Claude\\Projects\\Ai\\threewright",
+    "root": ".",
     "ablation": "with-without",
     "judgeModel": "sonnet",
     "caseFilter": "decoy-*",
@@ -16,7 +16,7 @@
       {
         "name": "threewright",
         "version": "0.4.0",
-        "path": "D:\\m4bwa\\Claude\\Projects\\Ai\\threewright"
+        "path": "."
       }
     ]
   },
@@ -54,7 +54,7 @@
             "durationSeconds": 5,
             "startedAt": "2026-09-26T21:27:25.962Z",
             "error": null,
-            "tracePath": "C:\\Users\\m4bwa\\AppData\\Local\\Temp\\claude-eval-7oOHSY\\out\\trace.jsonl",
+            "tracePath": "~\\AppData\\Local\\Temp\\claude-eval-7oOHSY\\out\\trace.jsonl",
             "skippedPaidGraders": false,
             "graders": [
               {
@@ -76,7 +76,7 @@
             "durationSeconds": 5,
             "startedAt": "2026-09-26T21:27:25.962Z",
             "error": null,
-            "tracePath": "C:\\Users\\m4bwa\\AppData\\Local\\Temp\\claude-eval-gRCKfB\\out\\trace.jsonl",
+            "tracePath": "~\\AppData\\Local\\Temp\\claude-eval-gRCKfB\\out\\trace.jsonl",
             "skippedPaidGraders": false,
             "graders": [
               {
@@ -98,7 +98,7 @@
             "durationSeconds": 4,
             "startedAt": "2026-09-26T21:27:25.962Z",
             "error": null,
-            "tracePath": "C:\\Users\\m4bwa\\AppData\\Local\\Temp\\claude-eval-G1bhjc\\out\\trace.jsonl",
+            "tracePath": "~\\AppData\\Local\\Temp\\claude-eval-G1bhjc\\out\\trace.jsonl",
             "skippedPaidGraders": false,
             "graders": [
               {
@@ -122,7 +122,7 @@
             "durationSeconds": 5,
             "startedAt": "2026-09-26T21:27:25.962Z",
             "error": null,
-            "tracePath": "C:\\Users\\m4bwa\\AppData\\Local\\Temp\\claude-eval-Um2Xvb\\out\\trace.jsonl",
+            "tracePath": "~\\AppData\\Local\\Temp\\claude-eval-Um2Xvb\\out\\trace.jsonl",
             "skippedPaidGraders": false,
             "graders": [
               {
@@ -144,7 +144,7 @@
             "durationSeconds": 6,
             "startedAt": "2026-09-26T21:27:30.395Z",
             "error": null,
-            "tracePath": "C:\\Users\\m4bwa\\AppData\\Local\\Temp\\claude-eval-WBlMat\\out\\trace.jsonl",
+            "tracePath": "~\\AppData\\Local\\Temp\\claude-eval-WBlMat\\out\\trace.jsonl",
             "skippedPaidGraders": false,
             "graders": [
               {
@@ -166,7 +166,7 @@
             "durationSeconds": 5,
             "startedAt": "2026-09-26T21:27:30.869Z",
             "error": null,
-            "tracePath": "C:\\Users\\m4bwa\\AppData\\Local\\Temp\\claude-eval-PBgeut\\out\\trace.jsonl",
+            "tracePath": "~\\AppData\\Local\\Temp\\claude-eval-PBgeut\\out\\trace.jsonl",
             "skippedPaidGraders": false,
             "graders": [
               {
@@ -222,7 +222,7 @@
             "durationSeconds": 5,
             "startedAt": "2026-09-26T21:27:30.979Z",
             "error": null,
-            "tracePath": "C:\\Users\\m4bwa\\AppData\\Local\\Temp\\claude-eval-Mo9IDY\\out\\trace.jsonl",
+            "tracePath": "~\\AppData\\Local\\Temp\\claude-eval-Mo9IDY\\out\\trace.jsonl",
             "skippedPaidGraders": false,
             "graders": [
               {
@@ -244,7 +244,7 @@
             "durationSeconds": 5,
             "startedAt": "2026-09-26T21:27:31.282Z",
             "error": null,
-            "tracePath": "C:\\Users\\m4bwa\\AppData\\Local\\Temp\\claude-eval-J8lFjg\\out\\trace.jsonl",
+            "tracePath": "~\\AppData\\Local\\Temp\\claude-eval-J8lFjg\\out\\trace.jsonl",
             "skippedPaidGraders": false,
             "graders": [
               {
@@ -266,7 +266,7 @@
             "durationSeconds": 4,
             "startedAt": "2026-09-26T21:27:35.615Z",
             "error": null,
-            "tracePath": "C:\\Users\\m4bwa\\AppData\\Local\\Temp\\claude-eval-DQXD8q\\out\\trace.jsonl",
+            "tracePath": "~\\AppData\\Local\\Temp\\claude-eval-DQXD8q\\out\\trace.jsonl",
             "skippedPaidGraders": false,
             "graders": [
               {
@@ -290,7 +290,7 @@
             "durationSeconds": 8,
             "startedAt": "2026-09-26T21:27:35.944Z",
             "error": null,
-            "tracePath": "C:\\Users\\m4bwa\\AppData\\Local\\Temp\\claude-eval-pfQYm0\\out\\trace.jsonl",
+            "tracePath": "~\\AppData\\Local\\Temp\\claude-eval-pfQYm0\\out\\trace.jsonl",
             "skippedPaidGraders": false,
             "graders": [
               {
@@ -312,7 +312,7 @@
             "durationSeconds": 6,
             "startedAt": "2026-09-26T21:27:36.115Z",
             "error": null,
-            "tracePath": "C:\\Users\\m4bwa\\AppData\\Local\\Temp\\claude-eval-01qNzr\\out\\trace.jsonl",
+            "tracePath": "~\\AppData\\Local\\Temp\\claude-eval-01qNzr\\out\\trace.jsonl",
             "skippedPaidGraders": false,
             "graders": [
               {
@@ -334,7 +334,7 @@
             "durationSeconds": 5,
             "startedAt": "2026-09-26T21:27:36.385Z",
             "error": null,
-            "tracePath": "C:\\Users\\m4bwa\\AppData\\Local\\Temp\\claude-eval-IhjO6l\\out\\trace.jsonl",
+            "tracePath": "~\\AppData\\Local\\Temp\\claude-eval-IhjO6l\\out\\trace.jsonl",
             "skippedPaidGraders": false,
             "graders": [
               {
