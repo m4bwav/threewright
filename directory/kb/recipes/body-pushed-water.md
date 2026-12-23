@@ -2,7 +2,7 @@
 title: Water pushed by a moving body, live or baked for film
 slug: body-pushed-water
 kind: recipe
-summary: A shallow-water sheet that a hull, a creature or a falling rock really pushes aside: bow waves, rings, run-up on a beach. Live in a game, or baked once so a film reads any frame in any order.
+summary: Water that a hull, creature or rock pushes aside: bow waves, rings, run-up. Live in a game, or baked so a film reads frames in any order. Long waves only; beside a wading leg they stand too high.
 tags: [water, wake, splash, shallow water, simulation, bake]
 applies_to: ">=r152"
 status: current
