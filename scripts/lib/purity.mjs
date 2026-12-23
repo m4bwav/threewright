@@ -39,10 +39,9 @@ export function compare(a, b, tol = 0) {
   return { max: Math.round(d.maxDelta * 255), share: d.share, image: d.image };
 }
 
-/** differ: [{ frame, max, repeat }], repeat = the largest difference between two runs in play order. */
-export function judge(differ, { still = false } = {}) {
-  if (!differ.length) return { verdict: still ? 'still' : 'ok', noise: 0, carried: [] };
-  const noise = Math.max(...differ.map((d) => d.repeat));
+/** differ: [{ frame, max }]; noise = the largest difference between two runs in play order, over all samples. */
+export function judge(differ, { noise = 0, still = false } = {}) {
+  if (!differ.length) return { verdict: still ? 'still' : 'ok', noise, carried: [] };
   // Two noisy runs differ by about the noise again, so only a clearly larger difference is put down to the order.
   const carried = differ.filter((d) => d.max > 2 * noise).map((d) => d.frame);
   return { verdict: carried.length ? 'carried' : 'noise', noise, carried };
@@ -75,7 +74,7 @@ async function shoot(target, opts, { fps, mode, order, keep = order }) {
     if (driver !== 'renderFrame') throw new Error(`cannot judge ${ctx.url}: it has no window.__tw.renderFrame(i, fps), and a page driven by ${driver === 'clock' ? 'the clock' : 'advanceTime'} only goes forward${problems().map((s) => `\npage problem: ${s}`).slice(0, 3).join('')}`);
     let done = 0;
     await captureFrames(ctx, { fps, mode, order, onFrame: (png, i) => { done++; if (keep.includes(i)) shots.set(i, png); } })
-      .catch((e) => { throw Object.assign(new Error(`frame ${order[done]}: ${evalMessage(e)}`), { inFrame: true }); });
+      .catch((e) => { throw Object.assign(new Error(`frame ${order[done]}: ${evalMessage(e)}`), { byPage: /^page eval failed/.test(e.message) }); });
     return { shots, url: ctx.url, problems: problems() };
   } finally {
     await ctx.close().catch(() => {});
@@ -101,14 +100,16 @@ export async function cmdPurity(a, print, pageOpts) {
 
   const play = await run({ order: upTo(frames - 1), keep: picked });
   const mixed = await run({ order }).catch((e) => {
-    if (!e.inFrame) throw e;
+    if (!e.byPage) throw e;
     process.exitCode = 1;
     throw new Error(`FAIL the clip renders in play order but not in the order ${order.slice(0, 12).join(' ')}: ${e.message}`);
   });
   const differ = picked.map((frame) => ({ frame, ...compare(play.shots.get(frame), mixed.shots.get(frame), tol) })).filter((d) => d.max > tol);
+  let noise = 0;
   if (differ.length) {
-    const keep = differ.map((d) => d.frame), again = await run({ order: upTo(keep.at(-1)), keep });
-    for (const d of differ) d.repeat = compare(play.shots.get(d.frame), again.shots.get(d.frame)).max;
+    const again = await run({ order: upTo(frames - 1), keep: picked }), repeat = (f) => compare(play.shots.get(f), again.shots.get(f)).max;
+    for (const d of differ) d.repeat = repeat(d.frame);
+    noise = Math.max(...picked.map(repeat));
   }
   const out = differ.length && a.out ? String(a.out) : null;
   if (out) {
@@ -116,7 +117,7 @@ export async function cmdPurity(a, print, pageOpts) {
     for (const d of differ) for (const [name, png] of [['play', play.shots.get(d.frame)], ['mixed', mixed.shots.get(d.frame)], ['diff', encodePng(d.image)]]) writeFileSync(join(out, `frame-${String(d.frame).padStart(5, '0')}-${name}.png`), png);
   }
   const still = picked.every((f) => play.shots.get(f).equals(play.shots.get(0)));
-  const r = { url: play.url, frames, fps, seed, tol, samples: picked, order, differ: differ.map(({ image, ...d }) => d), ...judge(differ, { still }), problems: play.problems, out };
+  const r = { url: play.url, frames, fps, seed, tol, samples: picked, order, differ: differ.map(({ image, ...d }) => d), ...judge(differ, { noise, still }), problems: play.problems, out };
   print(r, a.json, formatPurity);
   process.exitCode = { ok: 0, still: 2 }[r.verdict] ?? 1;
 }

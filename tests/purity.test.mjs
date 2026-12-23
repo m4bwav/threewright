@@ -31,9 +31,9 @@ test('pickFrames and scramble: first and last frame in, last one rendered first,
 test('judge: carried state, noise, noise over carried state, a clip that stands still', () => {
   assert.equal(judge([]).verdict, 'ok');
   assert.equal(judge([], { still: true }).verdict, 'still');
-  assert.deepEqual(judge([{ frame: 4, max: 1, repeat: 0 }]), { verdict: 'carried', noise: 0, carried: [4] });
-  assert.equal(judge([{ frame: 4, max: 3, repeat: 2 }, { frame: 9, max: 4, repeat: 1 }]).verdict, 'noise');
-  assert.deepEqual(judge([{ frame: 4, max: 3, repeat: 2 }, { frame: 9, max: 90, repeat: 3 }]), { verdict: 'carried', noise: 3, carried: [9] });
+  assert.deepEqual(judge([{ frame: 4, max: 1 }]), { verdict: 'carried', noise: 0, carried: [4] });
+  assert.equal(judge([{ frame: 4, max: 3 }, { frame: 9, max: 4 }], { noise: 2 }).verdict, 'noise');
+  assert.deepEqual(judge([{ frame: 4, max: 3 }, { frame: 9, max: 90 }], { noise: 3 }), { verdict: 'carried', noise: 3, carried: [9] });
   const png = (v) => encodePng({ width: 2, height: 1, data: Buffer.from([10, 10, 10, 255, 10, v, 10, 255]) });
   assert.deepEqual(compare(png(10), png(10)), { max: 0, share: 0 });
   for (const [tol, share] of [[0, 0.5], [2, 0.5], [3, 0]]) { const d = compare(png(10), png(13), tol); assert.equal(d.max, 3); assert.equal(d.share, share, `tol ${tol}`); }
