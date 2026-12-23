@@ -24,14 +24,6 @@ Write an entry the moment a real signal happens: a user correction, the same err
 - Scope: skill (tw shot and check usage)
 - Status: active · helpful 0 · harmful 0 · last_confirmed 2026-09-27
 
-### L-20260927-4 · 2026-09-27 · On the real production page tw check misses a bundled three.js; judge the clicked state by the shot
-- Trigger: after integrating the vapor3d island into a site project, `tw check http://localhost:5080/ --eval "document.querySelector('.hero button').click()" --wait 4000` printed "three: not detected ... no three.js scene observed ... PROBLEMS FOUND", while `tw shot` with the same --eval showed the live scene drawn and the button reading "Picture".
-- Hypothesis: tw finds scenes through hooks that a bundled, minified three.js on a page it does not control never exposes (the harness in L-20260927-2 sets `window.__tw.ready`); the pixel statistics of `shot` still see the canvas.
-- Rule: on a production page, prove an opt-in scene with `tw shot` plus `--eval` for the click and read the picture and its pixel line; keep `tw check` for the harness. Candidate tw change: when no scene is hooked but a WebGL canvas exists and is painting, say so instead of "not loaded".
-- Evidence: site project, `docs/screenshots/home-3d-dark.png`, PR #14.
-- Scope: skill (verification on real sites) and scripts/tw.mjs
-- Status: active · helpful 0 · harmful 0 · last_confirmed 2026-09-27
-
 ### L-20260927-1 · 2026-09-27 · A perspective floor grid needs rows faded early and columns late, or the horizon turns into a moire band
 - Trigger: 2026-09-27, a site project's vapor3d hero (synthwave floor grid, eye height 1, square 0.3 cells, linear Fog 6 to 58): the first two `tw shot`s showed a solid magenta crosshatch band 40 to 60 px tall under the horizon, and a dark empty strip between the sun and where the fogged grid began.
 - Hypothesis: on screen, row spacing shrinks with the square of depth (eye * row / d^2) while column spacing shrinks only linearly (col / d), so rows go sub-pixel from about 13 units out while columns stay readable to about 50. One fog fades both kinds equally, so it either leaves the row band or wipes out the columns, and it hides the far floor so the horizon no longer meets the sun.
@@ -161,14 +153,6 @@ Write an entry the moment a real signal happens: a user correction, the same err
 - Scope: skill (verification of interactive scenes)
 - Status: active · helpful 2 · harmful 0 · last_confirmed 2026-10-04
 
-### L-20261004-1 · 2026-10-04 · Float32BufferAttribute copies the array you pass it; write later updates into attribute.array
-- Trigger: 2026-10-04, a site project's PR #37. The road's lines and the lamps were built in `Float32Array`s handed to `new Float32BufferAttribute(positions, 3)`, then rewritten every frame with `positions.set(...)` and `needsUpdate = true`. Nothing drew: no road, no lamps. Tests and typecheck were green, the console had no errors, and a whole round of contact sheets was shot before the pixels showed it. `tw check --eval` read the attribute's array and found zeros where the lines should be.
-- Hypothesis: the typed subclasses (`Float32BufferAttribute`, `Uint16BufferAttribute` and the rest) call `new Float32Array(array)` in their constructor, so they always copy. Only the base `BufferAttribute(typedArray, itemSize)` keeps the array you give it. Code that writes to its own variable afterwards updates a copy the GPU never sees, and nothing fails.
-- Rule: for any buffer you rewrite after creation, build the attribute first and take `const positions = attribute.array as Float32Array`, or use `new BufferAttribute(typedArray, n)`, which does not copy. When something dynamic does not draw but the scene runs cleanly, read the attribute's own array with `tw check --eval` before anything else.
-- Evidence: PR #37 commit 1e0d849, `createRoadLines` and `createLamps` in `vapor3d-scene.ts`; the eval showed `first: [0,0,0,0,0,0]` and `alpha: [0,0,0,0]` with a draw range of 804. Fixed, the road and lamps draw. Confirmed 2026-10-04.
-- Scope: global (three.js buffer geometry)
-- Status: active · helpful 1 · harmful 0 · last_confirmed 2026-10-04
-
 ### L-20261004-2 · 2026-10-04 · Physics a test can check: replay from the event at a fixed step, snap resting bodies to the floor, use Coulomb friction
 - Trigger: 2026-10-04, PR #37, the old man's death (`vapor3d-hit.ts`). The first version left the thrown body tilted at -8.05 rad after three seconds instead of lying flat. It also never quite reached the moving floor's speed, so a "comes to rest" test failed by 0.06 to 0.2 units a second.
 - Hypothesis: a body settling flatter needs less height above the floor, so on most steps it hung just above it, in "flight". Friction and settling only applied on the steps it touched. And exponential drag only halves a slide, it never ends one.
@@ -199,4 +183,12 @@ Write an entry the moment a real signal happens: a user correction, the same err
 - Rule: give a tool that names a winner a test with two identical inputs, at the smallest number of runs it allows and at a large one: wrong winners in 5% or fewer at both, and more runs must see smaller gaps. Judge by the interval of the difference (Student's t with the runs to spare), and count in the step of the clock.
 - Evidence: tests/unit.test.mjs, "two identical pages get a winner in 1 of 20 comparisons or fewer"; three real comparisons of one page with itself after the change, all "within noise". Confirmed 2026-12-23.
 - Scope: global (any A/B verdict)
+- Status: active · helpful 1 · harmful 0 · last_confirmed 2026-12-23
+
+### L-20261223-2 · 2026-12-23 · A check that did not run must not look like a check that passed
+- Trigger: 2026-12-23, writing the wiki. Three documented limits (`palette --max-share`, `--min-share`, `explain --max-callouts`) had never been read: the parser hands out `maxShare`, the code asked for `a['max-share']`. `size --bugdet 1` passed. `check --eval "find('nobody').material"` printed nothing and said OK, because the second try ran outside the wrapper, where `find` is the browser's own `window.find` and answers false. `feel --player` left its check out when it found nobody.
+- Hypothesis: each was tested by its function or by a page that has everything. Nobody ran the command with a limit that must fail, a name that is not there, or a typing error. The missing value fell back to a default, and a default looks like a result.
+- Rule: for every option of a check, one test through the command line with a value that must change the verdict. For every expression or name the user passes, one test with something that is not there. Refuse options the program does not know. Try again after an error only when the error says that the second way can be right (here: a syntax error).
+- Evidence: tests/unit.test.mjs, "options: help, list and code agree"; five planted faults, each caught. Confirmed 2026-12-23.
+- Scope: global (any command-line check)
 - Status: active · helpful 1 · harmful 0 · last_confirmed 2026-12-23

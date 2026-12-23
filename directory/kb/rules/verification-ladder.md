@@ -29,6 +29,8 @@ Climb only as far as the question needs, and never report a page as working from
 | 7 | `tw video <page>` then a frame strip | motion, loops, timing | one strip image, never the video |
 
 - Rung 2 is the default proof that a page works: `result: OK` means no exceptions, no console errors, no failed requests and no scene warnings. Report its lines, not "it looks fine".
+- `tw check --eval` prints a value and does not judge it: `false` still ends in `result: OK`. To make a claim part of the check, let the expression throw when it is wrong: `--eval "scene.children.length > 3 || (() => { throw new Error('level not loaded') })()"`.
+- A scene that starts on a click needs the click first (`--actions "click 480,270; wait 2000"`), or the check says that it found no three.js.
 - Go to an image (rungs 5 to 7) only when the question is visual (composition, colour, framing, style) or when text says OK but the user reports something wrong.
 - Keep images small: 640x360 or the default sheet. A 1280x720 shot costs 1196 tokens and a 1920x1080 one 2691, and every image stays in the conversation for later turns.
 - Never read binary assets (GLB, HDR, EXR, KTX2, PLY, SPZ, base64 data URIs) into context; `tw glb` and file sizes answer the questions.
@@ -42,4 +44,5 @@ Climb only as far as the question needs, and never report a page as working from
 
 ## Notes
 
+- 2026-12-23: the lines on `--eval` and on scenes that start on a click. An expression that throws fails the check since tw 1.47.0; before, it was printed as the value and the result was OK. Run on the test page `input`.
 - 2026-09-26: written from the scenarios and testing research (B5, B6), the vision docs formula (tw's imageFit reproduces the docs table exactly) and the tw commands as built and tested this day.

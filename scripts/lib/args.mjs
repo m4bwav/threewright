@@ -19,6 +19,21 @@ export function parseArgs(argv, { booleans = [] } = {}) {
   return out;
 }
 
+/** The known name closest to a mistyped one, or null when nothing is close (a third of the letters may be wrong). */
+export function nearest(name, names) {
+  const distance = (a, b) => {
+    let row = Array.from({ length: b.length + 1 }, (_, j) => j);
+    for (let i = 1; i <= a.length; i++) {
+      const next = [i];
+      for (let j = 1; j <= b.length; j++) next[j] = Math.min(next[j - 1] + 1, row[j] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      row = next;
+    }
+    return row[b.length];
+  };
+  const best = names.map((n) => [distance(name, n), n]).sort((x, y) => x[0] - y[0])[0];
+  return best && best[0] <= Math.max(1, Math.floor(name.length / 3)) ? best[1] : null;
+}
+
 export function list(v) {
   if (v === undefined || v === true) return [];
   return [].concat(v).flatMap((s) => String(s).split(',')).map((s) => s.trim()).filter(Boolean);

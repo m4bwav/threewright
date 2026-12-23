@@ -145,6 +145,29 @@ test('--actions sends trusted keys, clicks and wheel; --cycles passes a leak-fre
   assert.ok(r.json.cycles.leaks.some((l) => l.startsWith('geometries grow')), JSON.stringify(r.json.cycles));
 });
 
+test('check fails when the --eval expression or the page\'s own text hook throws', { skip, timeout: 300000 }, () => {
+  const page = join(ROOT, 'tests/fixtures/pages/input');
+  const run = (js) => tw('check', page, '--size', '320x180', '--eval', js);
+  // a name the scene does not have: window.find used to answer false here, and the check passed without a word
+  let r = run("find('nothere').material");
+  assert.equal(r.code, 1, r.out + r.err);
+  assert.match(r.out, /CHECK \(1\):\r?\n  --eval failed: TypeError: Cannot read properties of undefined \(reading 'material'\)\r?\n/);
+  assert.match(r.out, /result: PROBLEMS FOUND/);
+  assert.doesNotMatch(r.out, /^eval:/m);
+  r = run("(() => { throw new Error('level not loaded') })()");
+  assert.equal(r.code, 1);
+  assert.match(r.out, /--eval failed: Error: level not loaded\r?\n/);
+  // a value is printed and not judged; a list of statements still runs
+  r = run('scene.children.length > 99');
+  assert.equal(r.code, 0, r.out + r.err);
+  assert.match(r.out, /^eval: false\r?$/m);
+  assert.match(run('let a = 2; a * 3').out, /^eval: 6\r?$/m);
+  assert.match(run('window.nothing').out, /^eval: null\r?$/m);
+  r = run('(window.render_game_to_text = () => { throw new Error("no state yet") }, 1)');
+  assert.equal(r.code, 1);
+  assert.match(r.out, /render_game_to_text\(\) failed: Error: no state yet/);
+});
+
 test('check writes a shot, a labelled sheet and the tree from one launch', { skip, timeout: 300000 }, () => {
   const dir = mkdtempSync(join(tmpdir(), 'tw-multi-'));
   try {
@@ -222,6 +245,22 @@ test('perf prints frame percentiles', { skip, timeout: 300000 }, () => {
   const p = tw('perf', join(ROOT, 'templates/html-importmap'), '--seconds', '1', '--json', '--size', '480x270');
   assert.equal(p.code, 0, p.err || p.out);
   assert.ok(p.json.frames > 10 && p.json.p95 > 0, p.out);
+});
+
+test('an expression that fails says so at once: perf --fly, feel --player', { skip, timeout: 300000 }, () => {
+  const page = join(ROOT, 'tests/fixtures/pages/feel-3d');
+  // it used to wait for 151 s and blame Chrome
+  let t0 = Date.now(), r = tw('perf', page, '--seconds', '1', '--size', '320x180', '--fly', 'nothing.here = u');
+  assert.equal(r.code, 1, r.out);
+  assert.match(r.err, /--fly failed: nothing is not defined/);
+  assert.ok(Date.now() - t0 < 60000, `${Date.now() - t0} ms`);
+  r = tw('perf', page, '--seconds', '1', '--size', '320x180', '--fly');
+  assert.equal(r.code, 1, r.out);
+  assert.match(r.err, /the page has no window\.flyThrough\(u\)/);
+  // a name the scene does not have: the camera check was left out and the result was OK
+  r = tw('feel', page, '--seconds', '0.5', '--size', '320x180', '--player', "find('nobody')");
+  assert.equal(r.code, 1, r.out);
+  assert.match(r.out, /result: FAIL --player found nothing in any frame/);
 });
 
 test('perf --fly moves the camera and --target-ms gates p95', { skip, timeout: 300000 }, () => {

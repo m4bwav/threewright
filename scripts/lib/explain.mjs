@@ -104,7 +104,7 @@ const SNAPSHOT = `(() => {
 export async function cmdExplain(a, print, pageOpts) {
   const target = a._[1];
   if (!target) throw new Error('usage: tw explain <page> [--max-callouts 2] [--pad 0] [--rel 0] [--json]');
-  const max = Number(a['max-callouts'] ?? 2), pad = Number(a.pad ?? 0), rel = Number(a.rel ?? 0);
+  const max = Number(a.maxCallouts ?? 2), pad = Number(a.pad ?? 0), rel = Number(a.rel ?? 0);
   const ctx = await openPage(target, pageOpts(a));
   const report = { page: target, steps: 0, variants: [], checked: 0, readouts: 0, problems: [] };
   try {

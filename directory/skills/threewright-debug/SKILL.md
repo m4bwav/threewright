@@ -22,7 +22,7 @@ Read `evergreen.json` next to this file. If `verify_at_use` is true, re-check th
 - Structure: `TW scene <page>` (tree of the main scene: hidden objects, zero scale, missing materials, instance counts).
 - A model: `TW glb <file>` (decoders needed, scale, texture sizes, missing normals).
 - Stale APIs: `TW lint <dir>` (against the project's release; `--target r188` when upgrading).
-- A value at runtime: `TW check <page> --eval "<expression>"` (for example the camera position, a material's `colorSpace`, `renderer.info.memory`).
+- A value at runtime: `TW check <page> --eval "<expression>"` (for example the camera position, a material's `colorSpace`, `renderer.info.memory`). The value is printed, not judged; an expression that throws fails the check.
 - A shader that does not compile: `TW shaders <page>` (each WebGL program, its materials, and the failing line with source context; `--dump dir` writes the sources).
 - A leak: `TW check <page> --cycles 5 --cycle "<js that builds and removes one thing>"` fails when geometries, textures or programs grow every cycle.
 - A bug that needs input first: `TW check <page> --actions "click 480,270; key KeyW 500"` (also on shot, sheet and video). Phone input: open with `--touch` (coarse pointer, mobile metrics, `--safe-area t,r,b,l`) and use `tap x,y [ms]`, `swipe x,y x2,y2 [ms]`, `pinch cx,cy fromGap toGap`, `rotate WxH`.

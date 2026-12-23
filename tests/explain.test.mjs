@@ -60,6 +60,8 @@ test('tw explain finds drift, over-budget and overlap in the drift fixture', { s
   assert.equal(r.status, 1);
   const kinds = JSON.parse(r.stdout).problems.map((p) => `${p.step}:${p.problem}`).sort();
   assert.deepEqual(kinds, ['1:over-budget', '1:overlap', '2:drift']);
+  const three = tw('explain', join(ROOT, 'tests/fixtures/pages/explain-drift'), '--json', '--max-callouts', '3');
+  assert.deepEqual(JSON.parse(three.stdout).problems.map((p) => p.problem).sort(), ['drift', 'overlap']);
 });
 
 test('tw explain walks variants: held-out projectile fixture', { skip }, () => {
