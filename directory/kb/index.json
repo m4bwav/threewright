@@ -865,7 +865,7 @@
     "Verify",
     "Notes"
    ],
-   "bytes": 7636
+   "bytes": 7790
   },
   {
    "slug": "generative-art",
@@ -1646,12 +1646,14 @@
     "rigidbody",
     "character controller",
     "determinism",
-    "snapshot"
+    "snapshot",
+    "destructible",
+    "breakable"
    ],
    "applies_to": ">=r159",
    "status": "current",
    "renderer": "none",
-   "last_verified": "2026-12-21",
+   "last_verified": "2026-12-23",
    "package": "@dimforge/rapier3d-compat",
    "version_checked": "0.21.0",
    "template": "game-starter",
@@ -1660,9 +1662,10 @@
     "Avoid it when",
     "Setup",
     "Pitfalls",
+    "Examples",
     "Notes"
    ],
-   "bytes": 4933
+   "bytes": 9723
   },
   {
    "slug": "react-three-a11y",
