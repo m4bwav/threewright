@@ -865,7 +865,7 @@
     "Verify",
     "Notes"
    ],
-   "bytes": 7761
+   "bytes": 7790
   },
   {
    "slug": "generative-art",
@@ -1665,7 +1665,7 @@
     "Examples",
     "Notes"
    ],
-   "bytes": 8675
+   "bytes": 9723
   },
   {
    "slug": "react-three-a11y",
