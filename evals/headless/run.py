@@ -27,6 +27,8 @@ import sys
 import tempfile
 import time
 
+from run_limited import run_limited
+
 REPO = os.path.realpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
 SKIP = {'.git', 'node_modules', 'dist', 'evals', 'ai-docs', 'results'}
 SEED = {  # outcome cases that start from an existing project
@@ -35,6 +37,7 @@ SEED = {  # outcome cases that start from an existing project
     ('threewright-web', 'outcome-1'): ('scroll-hero', 'out/hero'),
 }
 TOOLS = ['Bash', 'PowerShell', 'Read', 'Write', 'Edit', 'Glob', 'Grep', 'Skill']
+RUN_SECONDS = 1500
 
 
 def copytree(src, dst):
@@ -84,6 +87,15 @@ def denials(trace):
     return None
 
 
+def session(cmd, ws, trace):
+    """One claude run, its output in the trace file: the exit code, or 'timeout'."""
+    with open(trace, 'w', encoding='utf-8') as f:
+        try:
+            return run_limited(cmd, RUN_SECONDS, cwd=ws, stdout=f, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL).returncode
+        except subprocess.TimeoutExpired:
+            return 'timeout'
+
+
 def run(root, job):
     skill, case, arm, r = job
     jid = f'{skill}__{case}__{arm}__{r}'
@@ -100,11 +112,7 @@ def run(root, job):
         cmd += ['--plugin-dir', os.path.join(root, 'plugin')]  # built once in main()
     t0 = time.time()
     trace = os.path.join(rd, 'trace.jsonl')
-    with open(trace, 'w', encoding='utf-8') as f:
-        try:
-            code = subprocess.run(cmd, cwd=ws, stdout=f, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, timeout=1500).returncode
-        except subprocess.TimeoutExpired:
-            code = 'timeout'
+    code = session(cmd, ws, trace)
     meta = {'skill': skill, 'case': case, 'arm': arm, 'run': r, 'ws': ws, 'exit': code,
             'seconds': round(time.time() - t0), 'denials': denials(trace)}
     json.dump(meta, open(os.path.join(rd, 'meta.json'), 'w'), indent=1)
