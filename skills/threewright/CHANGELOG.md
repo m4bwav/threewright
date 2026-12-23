@@ -4,6 +4,18 @@ Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261223-2 · 2026-12-23 · `tw` no longer passes what it did not check
+- because: L-20261223-2
+- files: ../../scripts/tw.mjs (`OPTIONS`, `check`, `perf`), ../../scripts/lib/args.mjs (`nearest`), page.mjs (`evalInPage`), feel.mjs, palette.mjs, explain.mjs, pack.mjs, ../../kb/rules/verification-ladder.md, LEARNINGS.md, LEARNINGS-ARCHIVE.md, ../../tests/unit.test.mjs, browser.test.mjs, palette.test.mjs, explain.test.mjs, ../../README.md
+
+An unknown option is an error with exit 2. `--max-share`, `--min-share` and `--max-callouts` work; they never had. `check --eval`, `feel --player` and `perf --fly` name an expression that failed, and the command fails with it. `shot` and `sheet` read `--eval` the way `check` does. The verification ladder says what `--eval` judges and how to check a scene that starts on a click. L-20261004-1 (a lint rule covers it) and L-20260927-4 (superseded) went to the archive.
+
+### C-20261223-1 · 2026-12-23 · `tw perf --ab` no longer names a winner between identical pages; `tw size` names code from other hosts
+- because: L-20261223-1
+- files: ../../scripts/lib/runs.mjs (`abCompare`), size.mjs (`remoteCode`), pack.mjs, ../../scripts/tw.mjs (help), ../../tests/unit.test.mjs, size.test.mjs, ../../kb/topics/performance.md, bundle-size.md
+
+The noise floor is half the 95% confidence interval of the gap now. In 4,000 seeded comparisons of a page with itself the old floor named a winner in 39% at 2 rounds, 10% at 3 and 2% at 4; the new one in 1 to 5%. With the old floor more rounds saw less: a real 1 ms gap in 83% at 4 rounds and 58% at 8; now 96% and 100%. `tw size` warned about nothing when the import map points at a CDN and called the budget kept; it names the hosts now. Both were found while running every command for the wiki.
+
 ### C-20261222-1 · 2026-12-22 · Checked every three weeks or so, not weekly
 - because: C-20261221-1 (three.js ships a release every five to eight weeks, and nothing in the templates or recipes broke over the ten weeks before this check)
 - files: evergreen.json (tier, interval_days, next_due)

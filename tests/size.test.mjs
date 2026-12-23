@@ -58,6 +58,7 @@ test('size --budget: exit 1 at or over the budget, 0 under it, by the chosen mea
     assert.match(under.stdout, /budget: .* by gzip: OK/);
     // The same number is far under the raw size.
     assert.equal(tw('size', dir, '--budget', String((total.gzip + 1) / 1000), '--by', 'raw').status, 1);
+    assert.equal(sizeReport(dir, { budget: 128.895 }).budget.bytes, 128895, 'no rounding error in the limit');
     const j = JSON.parse(tw('size', dir, '--json', '--budget', '1', '--by', 'brotli').stdout);
     assert.equal(j.budget.ok, false);
     assert.equal(j.total.brotli, total.brotli);
@@ -91,6 +92,27 @@ test('size: small files and binary types never warn; inline bytes skip external 
     writeFileSync(join(dir, 'tiny.js'), noise.subarray(0, 1000).toString('base64'));
     assert.deepEqual(sizeReport(dir).warn, []);
   } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('size: code from other hosts is named, since its bytes are not in the folder', async () => {
+  const { remoteCode } = await import('../scripts/lib/size.mjs');
+  const dir = mkdtempSync(join(tmpdir(), 'tw-size-'));
+  const map = '<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/", "own": "./own.js" } }</script>';
+  try {
+    writeFileSync(join(dir, 'index.html'), `<!doctype html><link rel="canonical" href="https://example.org/"><link rel="preconnect" href="https://fonts.example.org">${map}<script type="module">import * as T from 'three'; const home = "https://example.net/";</script><a href="https://example.com/x.js">x</a>`);
+    writeFileSync(join(dir, 'app.js'), 'import { gsap } from "https://esm.sh/gsap@3.15.1";\nconst lazy = () => import("https://esm.sh/lenis@1.3.32");');
+    const r = sizeReport(dir, { budget: 300 });
+    assert.deepEqual(r.remote.map((h) => [h.host, h.addresses.length, h.files]).sort(), [['cdn.jsdelivr.net', 2, ['index.html']], ['esm.sh', 2, ['app.js']]]);
+    assert.ok(r.budget.ok, 'the budget still judges the files that are here');
+    assert.match(formatSize(r), /warning: code from other hosts is not counted: esm\.sh \(2 address\(es\) in app\.js\); cdn\.jsdelivr\.net \(2 address/);
+    assert.match(formatSize(r), /OK \([\d,]+ of 300,000 bytes, without the code from other hosts\)/);
+    rmSync(join(dir, 'app.js'));
+    writeFileSync(join(dir, 'index.html'), map.replaceAll('https://cdn.jsdelivr.net/npm', './vendor') + '<script src="vendor/three.js"></script>');
+    const own = sizeReport(dir, { budget: 300 });
+    assert.deepEqual([own.remote, own.warn], [[], []]);
+    assert.doesNotMatch(formatSize(own), /other hosts/);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+  assert.deepEqual(remoteCode('<script defer src=//cdn.example.org/a.js></script><link href="https://cdn.example.org/a.css" rel="stylesheet"><script data-src="https://no.example.org/b.js"></script>'), ['//cdn.example.org/a.js', 'https://cdn.example.org/a.css']);
 });
 
 test('game-starter test hooks refuse calls they cannot carry out', { skip: !process.features.typescript && 'this Node does not run TypeScript' }, () => {

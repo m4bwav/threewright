@@ -196,6 +196,19 @@ export function evalWithTarget(expr) {
     + `(window.__tw && window.__tw.target && window.__tw.target()) || {}, { ${g('renderer')}, ${g('scene')}, ${g('camera')} })`;
 }
 
+// Evaluate an expression with renderer, scene, camera and find bound. Only text that does not parse that way (a list
+// of statements) runs again as it stands: a second try after any other error could hide it, because outside the
+// wrapper find is the browser's own window.find, which answers false for a name the scene does not have.
+export async function evalInPage(page, expr) {
+  try { return await page.eval(evalWithTarget(expr)); } catch (e) {
+    if (!/^page eval failed: SyntaxError/.test(e.message)) throw e;
+    return page.eval(expr);
+  }
+}
+
+// The message of a failed evaluation in one line; of its stack only the lines that point into the page's own files.
+export const evalMessage = (e) => String(e.message).replace(/^page eval failed: /, '').split(' | ').filter((l, i) => !i || l.includes('://')).map((l) => l.trim()).join(' ');
+
 export function writeDataUrl(dataUrl, out) {
   const b64 = dataUrl.slice(dataUrl.indexOf(',') + 1);
   mkdirSync(dirname(resolve(out)), { recursive: true });

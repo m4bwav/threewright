@@ -4,6 +4,15 @@ Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261223-1 · 2026-12-23 · Says what `--eval` judges
+- because: `tw check` passed when the expression threw (fixed in 1.47.0)
+- files: SKILL.md (a value at runtime)
+
+### C-20261222-1 · 2026-12-22 · A symptom row for a loop that one exception ended
+- because: a page that froze this way in its own loop, https://www.theluckystrike.co.uk/writing/marks-place
+- files: references/symptoms.md
+- Up to r185 one uncaught exception in the `setAnimationLoop` callback ends the loop; the row says how to start it again. Read in the published builds, not run.
+
 ### C-20261221-1 · 2026-12-21 · A symptom row for the r188 look change
 - because: R-20261221-1
 - files: references/symptoms.md, SKILL.md (Step 2), RESEARCH.md; kb/topics/headless-and-ci.md, kb/topics/agent-tooling.md

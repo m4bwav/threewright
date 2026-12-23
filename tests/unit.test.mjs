@@ -8,7 +8,8 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawn, spawnSync } from 'node:child_process';
 
-import { parseArgs, list, parseSweep } from '../scripts/lib/args.mjs';
+import { parseArgs, list, nearest, parseSweep } from '../scripts/lib/args.mjs';
+import { OPTIONS } from '../scripts/tw.mjs';
 import { imageFit, parseSize, evalWithTarget, digestLogs, resolveTarget, deviceMetrics, parseInsets } from '../scripts/lib/page.mjs';
 import { cmdSpec, quoteWin } from '../scripts/lib/proc.mjs';
 import vm from 'node:vm';
@@ -87,6 +88,34 @@ test('args: flags, values, repeats, camelCase', () => {
   assert.deepEqual(list(a.views), ['front', 'top']);
   assert.deepEqual(parseSize('1280x720'), [1280, 720]);
   assert.throws(() => parseSize('big'));
+});
+
+// Three documented options (--max-share, --min-share, --max-callouts) had no effect from the day they were added: the
+// parser hands out maxShare, and the code asked for a['max-share']. A mistyped option passed without a word as well.
+test('options: help, list and code agree, the docs name real ones, a mistyped one is refused', () => {
+  const files = ['scripts/tw.mjs', ...readdirSync(join(ROOT, 'scripts/lib')).map((f) => 'scripts/lib/' + f)].map((f) => readFileSync(join(ROOT, f), 'utf8'));
+  const [tw] = files, help = tw.slice(tw.indexOf('const HELP'), tw.indexOf('`;', tw.indexOf('const HELP')));
+  const code = files.join('\n').replace(help, '').replace(/export const OPTIONS = `[^`]*`/, '').replace(/const BOOLS = \[[^\]]*\]/, '');
+  const camel = (k) => k.replace(/-([a-z])/g, (_, c) => c.toUpperCase());
+  assert.equal(new Set(OPTIONS).size, OPTIONS.length, 'an option is listed twice');
+  for (const o of OPTIONS) assert.match(code, new RegExp(`\\ba\\.${camel(o)}\\b|['"]${camel(o)}['"]`), `no command reads --${o}`);
+  assert.deepEqual([...help.matchAll(/--([a-z][a-z0-9-]*)/g)].map((m) => m[1]).filter((o) => !OPTIONS.includes(o)), [], 'in the help, not in OPTIONS');
+  assert.doesNotMatch(code, /\ba\['[a-z0-9]+-[a-z0-9-]+'\]/, "the parser turns --max-share into maxShare: read a.maxShare");
+  // `tw check dist --strict` in a text for agents: every option it names has to exist
+  const docs = readdirSync(ROOT, { recursive: true }).map((f) => String(f).replaceAll('\\', '/')).filter((f) => /^(kb|skills|templates|README\.md)/.test(f) && f.endsWith('.md') && !/node_modules|(CHANGELOG|LEARNINGS|RESEARCH|TESTS)[\w-]*\.md$/.test(f));
+  assert.ok(docs.length > 100, String(docs.length));
+  const wrong = [];
+  for (const f of docs) for (const [cmd] of readFileSync(join(ROOT, f), 'utf8').matchAll(/(?:\b(?:tw|TW)|tw\.mjs"?) [a-z][a-z-]+(?: [^`\n|;&]*)?/g)) {
+    for (const [, o] of cmd.matchAll(/ --([a-z][a-z0-9-]*)/g)) if (!OPTIONS.includes(o)) wrong.push(`${f}: ${cmd}`);
+  }
+  assert.deepEqual(wrong, []);
+  assert.equal(nearest('bugdet', OPTIONS), 'budget');
+  assert.equal(nearest('max-shares', OPTIONS), 'max-share');
+  assert.equal(nearest('nonsense-word', OPTIONS), null);
+  const r = spawnSync(process.execPath, [join(ROOT, 'scripts/tw.mjs'), 'size', join(ROOT, 'tests/fixtures/pages/input'), '--bugdet', '1'], { encoding: 'utf8' });
+  assert.equal(r.status, 2);
+  assert.equal(r.stderr.trim(), 'tw size: unknown option --bugdet; did you mean --budget?');
+  assert.equal(r.stdout, '');
 });
 
 test('image tokens match the table in Claude vision docs (2026-09-26)', () => {
@@ -395,7 +424,7 @@ test('runs: perf --ab order alternates A B, B A and the fit takes a straight dri
   // Same page, frame time rising 0.3 ms a run: one A then one B would read as "B slower".
   const order = abOrder(4);
   const same = abCompare(order, order.map((_, i) => ({ p95: 12 + 0.3 * i })));
-  assert.deepEqual([same.delta, same.noise, same.drift, same.verdict], [0, 0, 0.3, 'within noise']);
+  assert.deepEqual([same.delta, same.noise, same.drift, same.verdict], [0, 0.05, 0.3, 'within noise'], 'nothing left over: the clock step alone sets the floor');
   assert.deepEqual(same.a.values, [12, 12.9, 13.2, 14.1]);
   // B really 2 ms slower under a 0.5 ms a run drift, with some run-to-run noise.
   const jitter = [0.1, -0.1, 0.05, -0.05, 0.1, 0, -0.1, 0.05];
@@ -403,14 +432,33 @@ test('runs: perf --ab order alternates A B, B A and the fit takes a straight dri
   assert.deepEqual([slow.delta, slow.noise, slow.drift, slow.verdict], [1.91, 0.15, 0.5, 'B slower']);
 });
 
+test('runs: two identical pages get a winner in 1 of 20 comparisons or fewer, and more rounds see smaller gaps', () => {
+  let s = 12345;
+  const rnd = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
+  const gauss = () => Math.sqrt(-2 * Math.log(1 - rnd())) * Math.cos(2 * Math.PI * rnd());
+  // Runs of 18 ms with 0.3 ms of run-to-run noise and a drift of up to 0.3 ms a run, read to 0.1 ms.
+  const share = (rounds, gap, n = 1500) => {
+    let named = 0;
+    for (let k = 0; k < n; k++) {
+      const order = abOrder(rounds), drift = rnd() * 0.3;
+      const r = abCompare(order, order.map((p, i) => ({ p95: Math.round((18 + drift * i + (p === 'B' ? gap : 0) + 0.3 * gauss()) * 10) / 10 })));
+      if (r.verdict !== 'within noise') named++;
+    }
+    return named / n;
+  };
+  for (const rounds of [2, 3, 4, 8]) assert.ok(share(rounds, 0) < 0.065, `identical pages, ${rounds} rounds`);
+  const seen = [3, 4, 8].map((rounds) => share(rounds, 0.5));
+  assert.ok(seen[0] < seen[1] && seen[1] < seen[2] && seen[2] > 0.75, `a 0.5 ms gap is seen in ${seen}`);
+});
+
 test('runs: abCompare calls a gap only past the noise floor, and needs two runs a page for one', () => {
   const order = abOrder(2); // A B B A
   const runs = (a1, b1, b2, a2) => [a1, b1, b2, a2].map((p95) => ({ p95, p50: p95 / 2 }));
   const slower = abCompare(order, runs(10, 13, 13.4, 10.2));
-  assert.deepEqual([slower.a.median, slower.b.median, slower.delta, slower.noise, slower.verdict], [10.1, 13.2, 3.1, 0.3, 'B slower']);
+  assert.deepEqual([slower.a.median, slower.b.median, slower.delta, slower.noise, slower.verdict], [10.1, 13.2, 3.1, 2.86, 'B slower']);
   assert.equal(abCompare(order, runs(10, 8, 8.2, 10.1)).verdict, 'B faster');
   const tie = abCompare(order, runs(10, 10.5, 9.4, 11));
-  assert.deepEqual([tie.delta, tie.noise, tie.verdict], [-0.55, 1.29, 'within noise'], 'a 0.55 ms gap inside a 1.29 ms noise floor');
+  assert.deepEqual([tie.delta, tie.noise, tie.verdict], [-0.55, 12.22, 'within noise'], 'four runs that differ by 1.6 ms say nothing about a 0.55 ms gap');
   const p50 = abCompare(order, runs(10, 13, 13.4, 10.2), 'p50');
   assert.deepEqual([p50.key, p50.delta], ['p50', 1.55]);
   const one = abCompare(abOrder(1), [{ p95: 10 }, { p95: 12 }]);
