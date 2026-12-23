@@ -80,7 +80,7 @@
     "Verify",
     "Notes"
    ],
-   "bytes": 4284
+   "bytes": 5154
   },
   {
    "slug": "bundle-size",
@@ -418,7 +418,7 @@
     "Verify",
     "Notes"
    ],
-   "bytes": 13392
+   "bytes": 14081
   },
   {
    "slug": "performance",
