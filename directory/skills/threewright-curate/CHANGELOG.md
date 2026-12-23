@@ -4,6 +4,12 @@ Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261222-1 · 2026-12-22 · Audio recipe: an echo whose repeats stay on the beat
+- because: technique harvest of Mark Jenkins's write-up of a browser DJ trainer (https://www.theluckystrike.co.uk/writing/dj-trainer)
+- files: kb/recipes/procedural-game-audio.md (Echo on the beat, Verify, Notes)
+
+The recipe measures the samples a browser adds to each trip round a feedback loop and corrects the echo for them. SKILL.md is unchanged.
+
 ### C-20261221-1 · 2026-12-21 · Release procedure: deleted addons, side-by-side shots, the right folders
 - because: R-20261221-1
 - files: SKILL.md (Step 1 table, Step 2), references/procedures.md (B, D), RESEARCH.md

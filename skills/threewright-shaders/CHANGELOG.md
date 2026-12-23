@@ -4,6 +4,12 @@ Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261222-2 · 2026-12-22 · Dissolve one image into another from the tap
+- because: technique harvest m1ckc3s/ripple (MIT, https://github.com/m1ckc3s/ripple); the knowledge base had no image transition
+- files: SKILL.md (Step 2), kb/recipes/tap-ripple-image-transition.md (new)
+
+SKILL.md points to the new recipe and names its three rules: normalise by the farthest corner from the tap, keep the push shorter than the distance to the tap, and make both end frames exact. Triggers unchanged, evals not re-run.
+
 ### C-20261222-1 · 2026-12-22 · Checked every three weeks or so, not weekly
 - because: C-20261221-1 (three.js ships a release every five to eight weeks, and nothing in the templates or recipes broke over the ten weeks before this check)
 - files: evergreen.json (tier, interval_days, next_due)
