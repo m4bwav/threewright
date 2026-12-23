@@ -192,3 +192,11 @@ Write an entry the moment a real signal happens: a user correction, the same err
 - Evidence: PR #37: nine sheets covered every requirement; `hero-shots.py` SEED:MS and `--pre`; `hero-find-seed.mts --kinds`. Confirmed 2026-10-04.
 - Scope: skill (verification, efficiency)
 - Status: active · helpful 1 · harmful 0 · last_confirmed 2026-10-04
+
+### L-20261223-1 · 2026-12-23 · Run a comparison on two identical things first; a verdict rule is wrong until it calls that a tie
+- Trigger: 2026-12-23, `tw perf --ab fast/ fast/ --rounds 2`, run as an example for the wiki, answered "B faster" by 0.1 ms with a noise floor of 0. A seeded simulation of `abCompare` then named a winner between identical pages in 39% of 4,000 comparisons at 2 rounds and 10% at 3, and found fewer real gaps at 8 rounds than at 4. The trials made when the command was written used 4 rounds only.
+- Hypothesis: the spread (largest minus smallest) of what a fit leaves over is not an estimate of the error of the gap. With one value to spare it is often near zero, and it grows with every run added. An interval counts both: how much is left over, and from how many runs.
+- Rule: give a tool that names a winner a test with two identical inputs, at the smallest number of runs it allows and at a large one: wrong winners in 5% or fewer at both, and more runs must see smaller gaps. Judge by the interval of the difference (Student's t with the runs to spare), and count in the step of the clock.
+- Evidence: tests/unit.test.mjs, "two identical pages get a winner in 1 of 20 comparisons or fewer"; three real comparisons of one page with itself after the change, all "within noise". Confirmed 2026-12-23.
+- Scope: global (any A/B verdict)
+- Status: active · helpful 1 · harmful 0 · last_confirmed 2026-12-23
