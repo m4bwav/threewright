@@ -2130,6 +2130,32 @@
    "bytes": 6427
   },
   {
+   "slug": "body-pushed-water",
+   "kind": "recipe",
+   "path": "recipes/body-pushed-water.md",
+   "title": "Water pushed by a moving body, live or baked for film",
+   "summary": "A shallow-water sheet that a hull, a creature or a falling rock really pushes aside: bow waves, rings, run-up on a beach. Live in a game, or baked once so a film reads any frame in any order.",
+   "tags": [
+    "water",
+    "wake",
+    "splash",
+    "shallow water",
+    "simulation",
+    "bake"
+   ],
+   "applies_to": ">=r152",
+   "status": "current",
+   "renderer": "both",
+   "last_verified": "2026-12-23",
+   "sections": [
+    "Goal",
+    "Code",
+    "Verify",
+    "Notes"
+   ],
+   "bytes": 9708
+  },
+  {
    "slug": "capture-stills-and-video",
    "kind": "recipe",
    "path": "recipes/capture-stills-and-video.md",
