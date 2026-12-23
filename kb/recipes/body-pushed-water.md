@@ -20,7 +20,7 @@ related: [fft-ocean, fixed-timestep-loop, subframe-motion-blur]
 
 `fft-ocean` floats a boat on waves but the boat leaves no mark. Here the water reacts: each grid column holds a depth of water, and the body takes room in it. The idea (a sea whose moving floor is the creature's own body, baked for the film and live in the game) is from RezAIT00/the-city-stands-up, which has no licence; the code is written fresh.
 
-- The body is a list of spheres `[x, y, z, radius]`, for a character a few per bone, moved by the bone's `matrixWorld`. What they fill of a column below the still level lifts that column's floor; overlaps count once, and an arm above the water does nothing.
+- The body is a list of spheres `[x, y, z, radius]`, for a character a few per bone, moved by the bone's `matrixWorld`. What they fill of a column below the still level is added to that column, so the surface bulges and runs off, and it is taken out again as they leave. Overlaps count once, in any order; an arm above the water does nothing.
 - A cell never gives away more water than it holds and dry ground is a wall, so no water is made, lost or pushed under a beach.
 - A simulation remembers, so a film cannot ask it for frame 200 first. `bakeSheet` runs it once at a fixed step, stores the surface, and returns a function of time that a stepped capture, a scrub bar or `subframe-motion-blur` can call in any order.
 
@@ -28,70 +28,66 @@ related: [fft-ocean, fixed-timestep-loop, subframe-motion-blur]
 
 ```js
 // water-sheet.js: units are metres and seconds; cell (i, k) has its centre at ((i + 0.5) * dx, (k + 0.5) * dx).
-export function makeSheet({ nx, nz, dx, bed, level = 0, g = 9.81, drag = 0.05, soften = 1, rim = 0 }) {
+export function makeSheet({ nx, nz, dx, bed, level = 0, g = 9.81, drag = 0.05, soften = 1, rim = 0, lag = 0.1 }) {
   const n = nx * nz, row = nx + 1, F = (size) => new Float32Array(size), DRY = 1e-3;
-  const h = F(n), eta = F(n), floor = F(n), solid = F(n), want = F(n), reach = F(n), keep = F(n);
+  const h = F(n), eta = F(n), solid = F(n), want = F(n), keep = F(n); // h: bed to surface, with `solid` metres of body in it
   const u = F(row * nz), v = F(nx * (nz + 1)), qu = F(row * nz), qv = F(nx * (nz + 1)); // speeds and flows at the cell faces
-  function displace(spheres) { // thickness of the body in each column, below the still level
-    want.fill(0); reach.set(bed);
-    for (const [x, y, z, r] of [...spheres].sort((a, b) => a[1] - b[1])) {
-      const i1 = Math.min(nx - 1, Math.floor((x + r) / dx)), k1 = Math.min(nz - 1, Math.floor((z + r) / dx));
-      for (let k = Math.max(0, Math.floor((z - r) / dx)); k <= k1; k++) for (let i = Math.max(0, Math.floor((x - r) / dx)); i <= i1; i++) {
-        const half = Math.sqrt(Math.max(0, r * r - ((i + 0.5) * dx - x) ** 2 - ((k + 0.5) * dx - z) ** 2)), c = k * nx + i;
-        const top = Math.min(y + half, level), low = Math.max(y - half, reach[c]);
-        if (half > 0 && top > low) { want[c] += top - low; reach[c] = top; }
+  function displace(spheres) { // metres of body in each column below the still level: 4 x 4 samples a cell, overlaps count once
+    const cuts = new Map(), m = nx * 4, q = dx / 4; want.fill(0);
+    for (const [x, y, z, r] of spheres) {
+      const i1 = Math.min(m - 1, Math.floor((x + r) / q)), k1 = Math.min(nz * 4 - 1, Math.floor((z + r) / q));
+      for (let k = Math.max(0, Math.floor((z - r) / q)); k <= k1; k++) for (let i = Math.max(0, Math.floor((x - r) / q)); i <= i1; i++) {
+        const half = Math.sqrt(Math.max(0, r * r - ((i + 0.5) * q - x) ** 2 - ((k + 0.5) * q - z) ** 2)), at = k * m + i;
+        if (half > 0 && y - half < level) cuts.has(at) ? cuts.get(at).push([y - half, y + half]) : cuts.set(at, [[y - half, y + half]]);
       }
+    }
+    for (const [at, cut] of cuts) { // up through one sample, from the lowest cut
+      const c = Math.floor(at / m / 4) * nx + Math.floor(at % m / 4); let reach = bed[c];
+      for (const [low, top] of cut.sort((a, b) => a[0] - b[0])) { want[c] += Math.max(0, Math.min(top, level) - Math.max(low, reach)) / 16; reach = Math.max(reach, top); }
     }
   }
   function face(speed, flow, f, a, b, dt) { // water crossing one face, taken from the cell it leaves
     let w = 0, even = 0;
-    if (!((h[a] < DRY && eta[b] <= floor[a]) || (h[b] < DRY && eta[a] <= floor[b]))) {
-      const most = 0.5 * dx / dt;
-      w = Math.max(-most, Math.min(most, (speed[f] - g * dt / dx * (eta[b] - eta[a])) / (1 + drag * dt)));
+    if (!((h[a] < DRY && eta[b] <= bed[a]) || (h[b] < DRY && eta[a] <= bed[b]))) {
+      w = Math.max(-0.5 * dx / dt, Math.min(0.5 * dx / dt, (speed[f] - g * dt / dx * (eta[b] - eta[a])) / (1 + drag * dt)));
       if (h[a] > DRY && h[b] > DRY) even = Math.min(0.2, soften * dt) * (eta[a] - eta[b]); // calms one-cell ripples
     }
     speed[f] = w; flow[f] = w * (w > 0 ? h[a] : h[b]) * dt / dx + even;
   }
   function substep(dt, follow) {
-    for (let c = 0; c < n; c++) { solid[c] += (want[c] - solid[c]) * follow; floor[c] = bed[c] + solid[c]; eta[c] = floor[c] + h[c]; }
-    for (let k = 0; k < nz; k++) for (let i = 0; i < nx; i++) {
-      const c = k * nx + i;
-      if (i) face(u, qu, k * row + i, c - 1, c, dt);
-      if (k) face(v, qv, c, c - nx, c, dt);
-    }
+    for (let c = 0; c < n; c++) { const d = Math.max(-h[c], (want[c] - solid[c]) * follow); solid[c] += d; h[c] += d; eta[c] = bed[c] + h[c]; }
+    for (let k = 0; k < nz; k++) for (let i = 0; i < nx; i++) { const c = k * nx + i; if (i) face(u, qu, k * row + i, c - 1, c, dt); if (k) face(v, qv, c, c - nx, c, dt); }
     for (let k = 0; k < nz; k++) for (let i = 0; i < nx; i++) { // a cell cannot give more than it holds
-      const c = k * nx + i, f = k * row + i;
-      const out = Math.max(0, -qu[f]) + Math.max(0, qu[f + 1]) + Math.max(0, -qv[c]) + Math.max(0, qv[c + nx]);
+      const c = k * nx + i, f = k * row + i, out = Math.max(0, -qu[f]) + Math.max(0, qu[f + 1]) + Math.max(0, -qv[c]) + Math.max(0, qv[c + nx]);
       keep[c] = out > h[c] ? h[c] / out : 1;
     }
     const got = (q, from, to) => (q ? q * keep[q > 0 ? from : to] : 0);
     for (let k = 0; k < nz; k++) for (let i = 0; i < nx; i++) {
       const c = k * nx + i, f = k * row + i, edge = Math.min(i, k, nx - 1 - i, nz - 1 - k);
       h[c] = Math.max(0, h[c] + got(qu[f], c - 1, c) - got(qu[f + 1], c, c + 1) + got(qv[c], c - nx, c) - got(qv[c + nx], c, c + nx));
-      if (edge < rim) h[c] = Math.max(0, h[c] + (level - floor[c] - h[c]) * (1 - edge / rim) ** 2 * Math.min(1, 5 * dt)); // open sea
-      eta[c] = floor[c] + h[c];
+      if (edge < rim) h[c] = Math.max(0, h[c] + (level - bed[c] - h[c]) * (1 - edge / rim) ** 2 * Math.min(1, 5 * dt)); // open sea
+      eta[c] = bed[c] + h[c];
     }
   }
   return {
-    nx, nz, dx, level, h, eta, floor, u, v,
+    nx, nz, dx, level, h, eta, solid, u, v,
     place(spheres = []) { // flat water with the body already in it: no splash at the start
-      displace(spheres); u.fill(0); v.fill(0);
-      for (let c = 0; c < n; c++) { solid[c] = want[c]; floor[c] = bed[c] + solid[c]; h[c] = Math.max(0, level - floor[c]); eta[c] = floor[c] + h[c]; }
+      displace(spheres); solid.set(want); u.fill(0); v.fill(0);
+      for (let c = 0; c < n; c++) { h[c] = Math.max(0, level - bed[c]); eta[c] = bed[c] + h[c]; }
       return this;
     },
     step(dt, spheres = []) {
-      displace(spheres);
-      let deep = 0; for (const d of h) if (d > deep) deep = d;
+      if (!(dt > 0)) return;
+      displace(spheres); let deep = 0; for (const d of h) if (d > deep) deep = d;
       const parts = Math.max(1, Math.ceil(dt * Math.sqrt(g * deep) / (0.5 * dx))); // a wave may cross half a cell per step
-      for (let p = 0; p < parts; p++) substep(dt / parts, 1 / (parts - p));
+      for (let p = 0; p < parts; p++) substep(dt / parts, Math.min(1, dt / parts / lag)); // the water makes way within about `lag` seconds
     },
     surface(out) { // a dry cell carries its wet neighbour's level on under the ground: no staircase at the shore
       for (let k = 0; k < nz; k++) for (let i = 0; i < nx; i++) {
-        const c = k * nx + i;
+        const c = k * nx + i; let near = -Infinity;
         if (h[c] > DRY) { out[c] = eta[c]; continue; }
-        let near = -Infinity;
         for (const o of [i ? c - 1 : c, i < nx - 1 ? c + 1 : c, k ? c - nx : c, k < nz - 1 ? c + nx : c]) if (h[o] > DRY) near = Math.max(near, eta[o]);
-        out[c] = Math.min(near > -Infinity ? near : floor[c] - 0.3, floor[c] - 0.01);
+        out[c] = Math.min(near > -Infinity ? near : bed[c] - 0.3, bed[c] - 0.01);
       }
       return out;
     },
@@ -101,8 +97,7 @@ export function makeSheet({ nx, nz, dx, bed, level = 0, g = 9.81, drag = 0.05, s
 // Run once, then read any time in any order. `body(t)` must depend on t alone. `range`: highest wave it can store.
 export function bakeSheet(sheet, { seconds, body, fps = 30, rate = 60, range = 32 }) {
   const n = sheet.nx * sheet.nz, last = Math.ceil(seconds * fps), steps = Math.max(1, Math.round(rate / fps));
-  const now = new Float32Array(n), keys = new Int16Array((last + 1) * n);
-  sheet.place(body(0));
+  const now = new Float32Array(n), keys = new Int16Array((last + 1) * n); sheet.place(body(0));
   for (let f = 0; f <= last; f++) {
     for (let s = 1; f && s <= steps; s++) sheet.step(1 / fps / steps, body((f - 1 + s / steps) / fps));
     sheet.surface(now);
@@ -131,12 +126,11 @@ function show(surface) { // one vertex per cell
 
 ## Verify
 
-- `node --test tests/body-pushed-water.test.mjs` runs the first fence in Node; `node tests/body-pushed-water.test.mjs --report` prints these numbers. Water at rest over bumps and an island keeps speed 0. A 6 m ball rising through 8 m of water changes the volume by less than one part in a million, and a sunk 3 m ball lifts the level by its own volume, within 5 %. A crest takes 6.73 s for 60 m in 8 m of water and 8.08 s up a slope from 8 to 2 m; `sqrt(g * depth)` gives 6.77 and 8.20 s.
-- Film: 241 baked frames read in shuffled order equal the same frames read forward. Against a run stored at 60 a second they are 0.0001 m off on average and 0.21 m at worst, where the ball leaves the water.
-- In the page: `tw check` is `result: OK`; on a `tw video` strip look for the ring, the V behind the hull and a smooth line on the beach.
+- `node --test tests/body-pushed-water.test.mjs` runs the first fence in Node; `node tests/body-pushed-water.test.mjs --report` prints these numbers. Water at rest keeps speed 0. Waves over a reef change the volume by less than one part in a million. A crest takes 6.72 s for 60 m in 8 m of water and 8.08 s up a slope from 8 to 2 m; `sqrt(g * depth)` gives 6.77 and 8.20 s. 241 baked frames read in shuffled order equal the same frames read forward, and are at worst 0.005 m off a run stored at 60 a second. In the page, `tw check` is `result: OK`; on a `tw video` strip look for the ring, the V behind the hull and a smooth line on the beach.
 
 ## Notes
 
 - 2026-12-23: written from RezAIT00/the-city-stands-up at b301e25, whose creature is about 500 m tall. Left out: its torn skin of water over the rising body, the falls, the foam and the boats.
-- Shallow water means long waves only: they do not curl over, and short ripples run as fast as long ones. Spray and foam are yours to add where `u` and `v` are high. Give each sphere at least four cells across: the volume it pushes then stays within 10 % as it glides over the grid, and at two cells it swings from 0.72 to 1.35 of the true one. `rim: 6` is open sea (a ring in 8 m of water came back from the edge at 0.06 m); 0 is a closed basin (0.24 m).
-- A bake holds 2 bytes per cell and stored frame: 128 x 128 cells at 30 a second is 1 MB per second of film. Debris, cloth and crowds in a film need the same treatment: run once, store, read by time.
+- Long waves only: they do not curl over, and short ripples run as fast as long ones. Spray and foam are yours to add where `u` and `v` are high. `rim: 6` is open sea (in a 48 m square, 0.15 m of a ring came back to its middle); 0 is a closed basin (0.61 m).
+- The body pushes water but does not stop it: waves run on through it, so a pier or a rock that stands still belongs in `bed`. A leg that stands on the bed gets too high a wave: beside legs of 0.8 to 3.5 m radius at 1 to 2.5 m/s the water stood 0.1 to 0.6 m up typically and 1.3 m at worst, where a real one piles up `v * v / (2 * g)`, 0.05 to 0.3 m. A higher `lag` calms it, and the bow wave then trails a hull by speed x `lag`.
+- A sphere pushes its true volume within 1 % at four cells across and 3 % at two. A step with `dt` of 0 or less and a sphere with a NaN in it are skipped; a NaN in `bed` is not caught. Cost, on the CPU: roughly 1 ms per 1/60 s step for 64 x 64 cells, 3 ms for 128 x 128, 10 ms for 256 x 256. A bake holds 2 bytes per cell and stored frame: 128 x 128 cells at 30 a second is 1 MB per second of film. Debris, cloth and crowds need the same treatment: run once, store, read by time.
