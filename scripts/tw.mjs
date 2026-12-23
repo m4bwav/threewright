@@ -9,7 +9,7 @@
 import { existsSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parseArgs, list } from './lib/args.mjs';
+import { parseArgs, list, nearest } from './lib/args.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const ROOT = resolve(HERE, '..');
@@ -21,7 +21,8 @@ Verify a page (file, folder with index.html, or URL); text first, images on requ
                         pixel evidence (coverage, bounds, brightness of what the canvas shows)
   scene <page>          compact scene-graph tree (--depth 6 --max 80)
   check <page> --eval "<js>"   also print the value of an expression after the page settles
-                        (renderer, scene and camera are bound to the main ones tw observed)
+                        (renderer, scene and camera are bound to the main ones tw observed); an expression
+                        that throws fails the check
   check <page> --strict        also fail on any console warning (three's own deprecation warnings always fail)
   check <page> --save run.json ; check <page> --against run.json   what changed since a saved run:
                         renderer and scene counts, object types, new or gone problems, changed frame region
@@ -107,7 +108,7 @@ Static tools (no browser):
                         window.__explain, fails when a [data-readout] number differs from model(), or callouts
                         go over budget, overlap or leave the viewport
   palette <page|shot.png> [--accents 2] [--max-share 0.25] [--json]   colour lock: counts saturated hue families
-                        (OKLCh chroma 0.08 and up); FAIL when more than the accent budget or when colour covers
+                        (OKLCh --chroma 0.08 and up, over --min-share 0.003 of the frame); FAIL when more than the accent budget or when colour covers
                         the structure; structure stays grey, colour marks only the focus part and the forces
   pops <frames-dir> [--ratio 2] [--floor 0.004] [--skip a-b] [--json]   single-frame pops: a frame unlike both neighbours while they agree; POP exits 1
   score <scores.json> [--look shot.json] [--min premium|showcase]   visual scorecard: ten categories
@@ -140,10 +141,21 @@ Static tools (no browser):
   versions [--check]    latest npm versions vs the knowledge base and templates
   deprecations [--src node_modules/three] [--all]   @deprecated markers no lint rule covers yet
   doctor                node, chrome, ffmpeg, npm, CDN reach, WebGL and WebGPU in headless Chrome
-Global: --json for machine output. Image costs use Claude's 28 px patches (TW_IMAGE_TIER=standard
+Global: --json for machine output; an option tw does not know is an error (exit 2). Image costs use Claude's 28 px patches (TW_IMAGE_TIER=standard
 for models before Claude 4.7).`;
 
-const BOOLS = ['json', 'hdr10', 'canvas', 'webgpu', 'headed', 'strict', 'reducedMotion', 'reduced-motion', 'touch', 'alpha', 'check', 'all', 'help', 'fix', 'keepFrames', 'force', 'md', 'tree', 'labels', 'sources', 'offline', 'dry-run', 'no-vendor', 'no-check', 'monkey', 'pixels', 'metrics', 'cull-report', 'cullReport'];
+const BOOLS = ['json', 'hdr10', 'canvas', 'webgpu', 'headed', 'strict', 'reducedMotion', 'reduced-motion', 'touch', 'alpha', 'check', 'all', 'help', 'force', 'md', 'tree', 'labels', 'sources', 'offline', 'dry-run', 'no-vendor', 'no-check', 'monkey', 'pixels', 'metrics', 'cull-report', 'cullReport'];
+
+// Every option some command reads. A name that is not here was mistyped, and to go on without it would report a check
+// that was never made. tests/unit.test.mjs keeps this list, the help and the code together.
+export const OPTIONS = `ab accents actions actions-wait against all allow alpha audio band body bot box budget bundler-dir by
+  canvas capture cdn check chroma code color-scheme cols cpu-throttle crf cull-report cycle cycle-wait cycles delays depth
+  dpr dry-run dump eval eval-wait export fit flash-max floor fly force fps frames frames-dir gap gl grid hdr10 headed help
+  hide-max hide-run json keep-wav key keys kind labels look master-display max max-callouts max-cll max-kb max-share max-step
+  md metrics min min-share monkey no-check no-vendor offline out pad pixels player probe quality rate ratio reduced-motion rel
+  respond-ms root round rounds safe-area sample-rate save scale seconds section seed set shake-floor sheet shot size skip
+  softlock sources src start state strict stuck subject subject-depth sweep target target-ms threshold tick ticks tile timeout
+  touch tree view views wait wav webgpu window`.split(/\s+/);
 
 function print(obj, asJson, textFn) {
   if (asJson) console.log(JSON.stringify(obj, null, 2));
@@ -151,7 +163,7 @@ function print(obj, asJson, textFn) {
 }
 
 function pageOpts(a) {
-  return { size: a.size, dpr: a.dpr, gl: a.gl, webgpu: !!a.webgpu, root: a.root, headed: !!a.headed, reducedMotion: !!(a.reducedMotion || a['reduced-motion']), colorScheme: a.colorScheme || a['color-scheme'], touch: !!a.touch, safeArea: a.safeArea || a['safe-area'], timeout: a.timeout ? Number(a.timeout) : undefined, cdn: a.cdn };
+  return { size: a.size, dpr: a.dpr, gl: a.gl, webgpu: !!a.webgpu, root: a.root, headed: !!a.headed, reducedMotion: !!a.reducedMotion, colorScheme: a.colorScheme, touch: !!a.touch, safeArea: a.safeArea, timeout: a.timeout ? Number(a.timeout) : undefined, cdn: a.cdn };
 }
 
 function formatCheck(r) {
@@ -175,7 +187,7 @@ function formatCheck(r) {
   if (r.summary.post) L.push(`post: ${r.summary.post} full-screen pass(es) per frame`);
   if (r.summary.camera) { const c = r.summary.camera; L.push(`camera: ${c.type} pos ${c.pos}${c.fov ? ' fov ' + c.fov : ''} near ${c.near} far ${c.far}${c.aspect ? ' aspect ' + c.aspect : ''}`); }
   if (r.pixels) L.push(formatPixels(r.pixels));
-  if (r.eval !== undefined) L.push('eval: ' + JSON.stringify(r.eval).slice(0, 2000));
+  if (r.eval !== undefined && !(r.failed || []).some((f) => f.startsWith('--eval'))) L.push('eval: ' + JSON.stringify(r.eval).slice(0, 2000));
   if (r.game) L.push('game: ' + r.game.replace(/\n/g, '\n  '));
   if (r.against) {
     L.push(`against ${r.against.file} (${r.against.date}): ${r.against.changes.length ? r.against.changes.length + ' change(s)' : 'no changes'}`);
@@ -190,7 +202,7 @@ function formatCheck(r) {
   sec('FAILED REQUESTS', d.network);
   sec('THREE DEPRECATIONS', d.deprecations || []);
   sec('warnings', d.warnings.filter((w) => !(d.deprecations || []).includes(w)));
-  sec('CHECK', [...(r.summary.warn || []), ...((r.pixels && r.pixels.warn) || []), ...((r.cycles && r.cycles.leaks) || [])]);
+  sec('CHECK', [...(r.failed || []), ...(r.summary.warn || []), ...((r.pixels && r.pixels.warn) || []), ...((r.cycles && r.cycles.leaks) || [])]);
   sec('fix hints', r.hints);
   if (r.tree) L.push('tree:\n' + r.tree);
   if (r.shot) L.push(formatShot(r.shot));
@@ -226,8 +238,8 @@ async function preCapture(ctx, a) {
   await doActions(ctx, a);
   if (a.view) await applyView(ctx, a);
   if (!a.eval) return;
-  const { evalWithTarget } = await import('./lib/page.mjs');
-  await ctx.page.eval(evalWithTarget(String(a.eval)));
+  const { evalInPage } = await import('./lib/page.mjs');
+  await evalInPage(ctx.page, String(a.eval));
   await ctx.settle({ wait: Number(a.evalWait || 300) });
 }
 
@@ -409,16 +421,17 @@ const commands = {
       const { digestLogs } = await import('./lib/page.mjs');
       const summary = await ctx.page.eval('window.__tw.summary()');
       const pixels = await canvasPixels(ctx);
-      const { evalWithTarget } = await import('./lib/page.mjs');
-      const evaluated = a.eval ? await ctx.page.eval(evalWithTarget(String(a.eval))).catch(() => ctx.page.eval(String(a.eval))).catch((e) => 'eval failed: ' + e.message) : undefined;
+      const { evalInPage, evalMessage } = await import('./lib/page.mjs');
+      const failed = []; // what the caller or the page's own hook asked to run, and could not
+      const evaluated = a.eval ? await evalInPage(ctx.page, String(a.eval)).catch((e) => { failed.push('--eval failed: ' + evalMessage(e)); }) : undefined;
       // Pages that follow the render_game_to_text() convention describe their state in text.
-      const game = await ctx.page.eval('typeof window.render_game_to_text === "function" ? String(window.render_game_to_text()).slice(0, 4000) : null').catch((e) => 'render_game_to_text failed: ' + e.message);
+      const game = await ctx.page.eval('typeof window.render_game_to_text === "function" ? String(window.render_game_to_text()).slice(0, 4000) : null').catch((e) => { failed.push('render_game_to_text() failed: ' + evalMessage(e)); });
       const logs = digestLogs(ctx.logs);
       const gl = await glString(ctx.page);
-      const ok = !logs.exceptions.length && !logs.errors.length && !logs.network.length && !logs.deprecations.length && !(a.strict && logs.warnings.length) && !(summary.errors || []).length && !(summary.warn || []).length && !(pixels && pixels.warn.length) && !(cycles && cycles.leaks.length);
+      const ok = !logs.exceptions.length && !logs.errors.length && !logs.network.length && !logs.deprecations.length && !(a.strict && logs.warnings.length) && !(summary.errors || []).length && !(summary.warn || []).length && !(pixels && pixels.warn.length) && !(cycles && cycles.leaks.length) && !failed.length;
       const { hintsFor } = await import('./lib/hints.mjs');
       const hints = hintsFor([...logs.exceptions, ...logs.errors, ...logs.network, ...logs.warnings, ...(summary.errors || [])]);
-      const r = { url: ctx.url, ok, gl, cdn: ctx.cdn.stats(), summary, pixels, logs, hints, ...(a.eval ? { eval: evaluated } : {}), ...(game ? { game } : {}), ...(cycles ? { cycles } : {}) };
+      const r = { url: ctx.url, ok, gl, cdn: ctx.cdn.stats(), summary, pixels, logs, hints, ...(a.eval ? { eval: evaluated === undefined ? null : evaluated } : {}), ...(failed.length ? { failed } : {}), ...(game ? { game } : {}), ...(cycles ? { cycles } : {}) };
       if (a.save || a.against) {
         const { snapshotRun, compareRuns } = await import('./lib/runs.mjs');
         const { readFileSync, writeFileSync } = await import('node:fs');
@@ -442,13 +455,13 @@ const commands = {
     const seconds = Number(a.seconds || 5), throttle = Number(a.cpuThrottle || 1);
     // --fly: a fixed camera path, so every run measures the same views.
     const fly = a.fly === undefined ? 'null'
-      : a.fly === true ? '(u) => { if (typeof window.flyThrough === "function") window.flyThrough(u); }'
+      : a.fly === true ? '(u) => { if (typeof window.flyThrough !== "function") throw new Error("the page has no window.flyThrough(u); give --fly an expression that uses u"); window.flyThrough(u); }'
       : `new Function('u', 't', ${JSON.stringify('const camera = t.camera, scene = t.scene; ' + a.fly)})`;
     const targetMs = a.targetMs ? Number(a.targetMs) : null;
     const measure = async (ctx) => {
       if (throttle > 1) await ctx.page.send('Emulation.setCPUThrottlingRate', { rate: throttle });
       // Frame times from requestAnimationFrame, with renderer counters per frame.
-      const raw = await ctx.page.eval(`new Promise((done) => {
+      const raw = await ctx.page.eval(`new Promise((done, failed) => {
         const t = window.__tw && window.__tw.target ? window.__tw.target() : {};
         const fly = ${fly};
         const info = () => { const r = t.renderer && t.renderer.info; const d = r && window.__tw.frameDraw ? window.__tw.frameDraw(t.renderer) : null; return r ? [d ? d[0] : r.render.drawCalls ?? r.render.calls ?? 0, d ? d[1] : r.render.triangles ?? 0, r.memory.geometries ?? 0, r.memory.textures ?? 0] : null; };
@@ -458,7 +471,7 @@ const commands = {
         const t0 = last, end = last + ${seconds * 1000};
         const step = (now) => {
           frames.push(now - last); last = now;
-          if (fly) fly(Math.min(1, (now - t0) / ${seconds * 1000}), t);
+          if (fly) { try { fly(Math.min(1, (now - t0) / ${seconds * 1000}), t); } catch (e) { return failed(new Error('--fly failed: ' + (e && e.message || e))); } }
           const c = info(); if (c) counts.push(c);
           if (now < end) requestAnimationFrame(step);
           else done({ frames: frames.slice(1), counts, start, end: { info: info(), heap: heap() } });
@@ -678,6 +691,12 @@ async function main() {
   if (!cmd || a.help || cmd === 'help') { console.log(HELP); return; }
   const fn = commands[cmd];
   if (!fn) { console.error(`unknown command "${cmd}"\n\n${HELP}`); process.exitCode = 2; return; }
+  const unknown = Object.keys(a).filter((k) => k !== '_').map((k) => k.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase())).filter((k) => !OPTIONS.includes(k));
+  if (unknown.length) {
+    for (const k of unknown) { const near = nearest(k, OPTIONS); console.error(`tw ${cmd}: unknown option --${k}${near ? `; did you mean --${near}?` : ' (tw --help lists them)'}`); }
+    process.exitCode = 2;
+    return;
+  }
   try { await fn(a); } catch (e) {
     console.error('tw ' + cmd + ': ' + (e && e.message ? e.message : e));
     if (process.env.TW_DEBUG) console.error(e.stack);

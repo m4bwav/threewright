@@ -78,8 +78,8 @@ export async function cmdPalette(a, print, shoot) {
   if (!target) throw new Error('usage: tw palette <page|shot.png> [--accents 2] [--max-share 0.25] [--chroma 0.08] [--min-share 0.003] [--json]');
   const png = /\.png$/i.test(target) ? readFileSync(target) : await shoot(target);
   const report = { file: target, ...colourLock(decodePng(png), {
-    accents: Number(a.accents ?? 2), maxShare: Number(a['max-share'] ?? 0.25),
-    chroma: Number(a.chroma ?? 0.08), minShare: Number(a['min-share'] ?? 0.003),
+    accents: Number(a.accents ?? 2), maxShare: Number(a.maxShare ?? 0.25),
+    chroma: Number(a.chroma ?? 0.08), minShare: Number(a.minShare ?? 0.003),
   }) };
   if (a.json) print(JSON.stringify(report, null, 2));
   else {

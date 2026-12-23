@@ -646,6 +646,8 @@ export function analyse(rec, eventFrames, { dt, fps, boxes, hasCamera, opts = {}
     const maxShare = Number(opts.hideMax ?? 0.02), maxRun = Number(opts.hideRun ?? 1) * 1000;
     if (share > maxShare) out.fail.push(`camera hides the player ${Math.round(share * 1000) / 10}% of frames (limit ${maxShare * 100}%)`);
     if (longest * dt > maxRun + dt / 2) out.fail.push(`camera hides the player for ${ms(longest, dt)} ms in one run (limit ${maxRun} ms)`);
+  } else if (opts.player) {
+    out.fail.push('--player found nothing in any frame: the expression gave no object with a position');
   } else if (hasCamera) {
     // no --player: frames mostly one flat colour and still for over 0.5 s (advisory)
     const flags = rec.map((f, i) => f.uniform >= 0.6 && i > 0 && f.diff < 0.5);

@@ -57,6 +57,14 @@ test('specks under --min-share are ignored', () => {
   assert.equal(colourLock(stripes([...GREYS, ['#e05a1e', 8], ['#2563eb', 1], ['#0d9488', 1], ['#9b4dca', 1]]), { minShare: 0.02 }).result, 'OK');
 });
 
+test('--max-share, --min-share and --accents reach the check', { skip }, () => {
+  const run = (...args) => spawnSync(process.execPath, [TW, 'palette', join(ROOT, 'tests/fixtures/pages/colour-heldout-locked'), '--json', ...args], { encoding: 'utf8', timeout: 120000 });
+  const strict = run('--max-share', '0.001'); // the page has 1.3% of colour
+  assert.equal(strict.status, 1, strict.stdout + strict.stderr);
+  assert.deepEqual(JSON.parse(strict.stdout).problems, [{ problem: 'saturated-structure', share: JSON.parse(strict.stdout).saturatedShare, max: 0.001 }]);
+  assert.equal(JSON.parse(run('--min-share', '0.5').stdout).families.length, 0);
+});
+
 test('held-out pages: locked passes, rainbow and four-accent pages fail', { skip }, () => {
   const run = (p) => spawnSync(process.execPath, [TW, 'palette', join(ROOT, 'tests/fixtures/pages', p), '--json'], { encoding: 'utf8', timeout: 120000 });
   const ok = run('colour-heldout-locked');
