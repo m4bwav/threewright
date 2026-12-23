@@ -67,6 +67,7 @@ node scripts/tw.mjs play dist/ --bot bot.mjs --out run1   # a bot's decide(state
 node scripts/tw.mjs play dist/ --bot bot.mjs --delays 0,300 --softlock 2   # two-speed difficulty read, softlock and first-score step
 node scripts/tw.mjs feel dist/ --actions "wait 1000; key Space 50" --player "find('player')"   # response, hit-stop, flashes, shake, FOV, camera hiding the player
 node scripts/tw.mjs feel canvas-game/ --pixels --box hud=400,8,60,20 --probe "#toast"   # Canvas 2D: phase-correlation shake, box rise/decay, update periods, class spans
+node scripts/tw.mjs clearance page/ --body frog --body duck="find('ducks').children[0]" --seconds 40 --allow water   # do moving things pass through each other: closest gap, overlap depth, largest step
 node scripts/tw.mjs shaders page/ --dump shaders/   # WebGL programs, materials, failing lines with context
 node scripts/tw.mjs shot page/ --eval "__tw.setProgress(0.5)" --out mid.png   # set a state, then capture
 node scripts/tw.mjs sheet page/ --out s.png  # four angles in one image, prints its token cost
