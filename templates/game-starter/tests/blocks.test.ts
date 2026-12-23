@@ -74,7 +74,7 @@ test('what stands on a block wakes with it, debris and blocks of the next group 
   assert.ok(left.group !== right.group && right.group === lintel.group);
   const top = blocks.add(HALF, { x: 14, y: 2.5, z: 0 }); // added after build: a group of its own
   blocks.thaw(top);
-  for (let i = 0; i < 300; i++) blocks.step();
+  for (let i = 0; i < 300; i++) { if (top.body.isDynamic()) top.body.wakeUp(); blocks.step(); } // never asleep, yet it is fixed again
   assert.ok(top.debris && top.body.isFixed() && Math.abs(top.body.translation().y - 1.75) < 0.02);
   blocks.remove(left);
   assert.ok(lintel.body.isDynamic() && top.body.isDynamic() && right.body.isFixed());
