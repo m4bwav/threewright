@@ -134,7 +134,7 @@ export async function packPage(target, { out, bundlerDir, offline = false } = {}
 
   const outFile = resolve(out || join(dir, 'packed.html'));
   if (!problems.some((p) => p.startsWith('the bundle'))) writeFileSync(outFile, html);
-  const bytes = Buffer.byteLength(html), gzip = gzipSync(html).length;
+  const bytes = Buffer.byteLength(html), gzip = gzipSync(html, { level: 9 }).length; // the level tw size counts with
   return { page: file, out: outFile, bundler: `${bundler.name} (${bundler.file})`, ms, bytes, gzip, modules: modules.length, problems };
 }
 
