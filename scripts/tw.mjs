@@ -43,7 +43,8 @@ Verify a page (file, folder with index.html, or URL); text first, images on requ
                         bare --fly calls the page's window.flyThrough(u); --target-ms 16.7 fails when p95 is over
   perf <pageA> --ab <pageB> [--rounds 4] [--key p95]   A/B frame time: runs A B, B A, ... in fresh
                         browsers; per-run p95, the gap with a steady drift fitted out, a noise floor
-                        (same-page spread left after the fit), and B faster, B slower or within noise
+                        (half the gap's 95% interval), and B faster, B slower or within noise;
+                        more rounds see smaller gaps, 2 rounds only large ones
   perf <page> --cull-report [--strict]   instanced and batched meshes whose bounds span the scene
                         or the far plane, so frustum culling never drops them (chunk them into cells)
   audio <module.js> --export <Class> --set k=v,... [--set ...] [--seconds 1] [--rate 48000] [--wav f.wav]
@@ -97,7 +98,10 @@ Static tools (no browser):
   diff <a.png> <b.png> [--threshold 0.1] [--max 0.001] [--out d.png]   pixel comparison, PASS/FAIL
   lint <files|dirs> [--target r188] [--md] [--strict]   stale or risky three.js API use, with the
                         release that changed it and the fix (rules: kb/rules/lint-rules.json)
-  look <render.png> <reference.png> [--min 70] [--sheet s.png] [--fit look.cube] [--grid 4x3]   colour-grade match; --grid flags regions too grey, dark or bright
+  look <render.png> <reference.png> [--min 70] [--sheet s.png] [--fit look.cube] [--grid 4x3]   colour-grade match
+                        0-100 from OKLab statistics (brightness, tint, chroma, hue, contrast, detail);
+                        camera need not match; --fit writes a .cube LUT for LUTPass and re-scores;
+                        --grid flags regions too grey, dark or bright
   loopseam <frames-dir> [--max 2] [--min 0.25] [--json]   does a rendered loop close: wrap step (last to first frame) against the median step; JUMP or DUPLICATE exit 1
   explain <page> [--max-callouts 2] [--pad 0] [--rel 0] [--json]   interactive explainer: seeks every step (and variant) of
                         window.__explain, fails when a [data-readout] number differs from model(), or callouts
@@ -106,8 +110,6 @@ Static tools (no browser):
                         (OKLCh chroma 0.08 and up); FAIL when more than the accent budget or when colour covers
                         the structure; structure stays grey, colour marks only the focus part and the forces
   pops <frames-dir> [--ratio 2] [--floor 0.004] [--skip a-b] [--json]   single-frame pops: a frame unlike both neighbours while they agree; POP exits 1
-                        0-100 from OKLab statistics (brightness, tint, chroma, hue, contrast, detail);
-                        camera need not match; --fit writes a .cube LUT for LUTPass and re-scores
   score <scores.json> [--look shot.json] [--min premium|showcase]   visual scorecard: ten categories
                         0-3 from active-play shots, automatic failures, tier (below-premium, premium,
                         showcase), what blocks the next tier, and scores above 2 that the look numbers
@@ -302,7 +304,7 @@ async function perfAb(a, measure) {
     `  B ${x.pages.B}: ${x.b.values.join(' ')} · median ${x.b.median}`,
     `B - A: ${x.delta > 0 ? '+' : ''}${x.delta} ms (drift taken out) · noise floor ${x.noise ?? 'n/a'} ms · drift ${x.drift > 0 ? '+' : ''}${x.drift ?? 'n/a'} ms a run`,
     `verdict: ${x.verdict}`,
-    ...(x.verdict === 'within noise' && x.noise != null ? ['a tie needs a gap you care about to be larger than the noise floor; if it is not, add rounds or let the machine settle'] : []),
+    ...(x.verdict === 'within noise' && x.noise != null ? ['no gap larger than the noise floor was seen; to look for a smaller one, add rounds or let the machine settle'] : []),
     ...(x.problems ? [`${x.problems} error(s) during the runs: tw check shows them`] : []),
   ].join('\n'));
 }

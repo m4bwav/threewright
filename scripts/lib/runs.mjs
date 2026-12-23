@@ -91,8 +91,15 @@ export function abOrder(rounds) {
 
 // order: 'A' or 'B' per run, as run; runs: frameStats of each run in the same order.
 // Fits value = c + drift * run + gap * isB by least squares, so a steady drift across the
-// session does not bias the gap. The noise floor is the widest spread of one page's runs
-// once the fitted drift and gap are taken out: a gap inside it is no difference.
+// session does not bias the gap. The noise floor is half the 95% confidence interval of the
+// gap, from what the fit leaves over (Student's t, 2 * rounds - 3 degrees of freedom), with
+// the 0.1 ms steps of the browser's clock counted in: a gap inside it is no difference. Two
+// identical pages get a winner in 5% of comparisons or fewer, at any number of rounds, and
+// more rounds see smaller gaps. (Until 1.46.0 the floor was the widest spread of one page's
+// runs: 39% wrong winners at 2 rounds, and more rounds saw less.)
+const T95 = [NaN, 12.706, 4.303, 3.182, 2.776, 2.571, 2.447, 2.365, 2.306, 2.262, 2.228];
+const t95 = (df) => T95[df] || 1.96 + 2.4 / df;
+const CLOCK_STEP = 0.1; // ms: frameStats rounds to this, as the browser's timer does
 export function abCompare(order, runs, key = 'p95') {
   const r2 = (v) => Math.round(v * 100) / 100;
   const median = (xs) => {
@@ -116,9 +123,11 @@ export function abCompare(order, runs, key = 'p95') {
     const D = det(M);
     if (Math.abs(D) > 1e-9) {
       const [c, d, g] = [0, 1, 2].map((j) => det(M.map((row, r) => row.map((x, k) => (k === j ? v[r] : x)))) / D);
-      const res = y.map((yi, i) => yi - (c + d * i + g * isB[i]));
-      const spread = (p) => { const rs = res.filter((_, i) => isB[i] === p); return Math.max(...rs) - Math.min(...rs); };
-      gap = g; drift = r2(d); noise = r2(Math.max(spread(0), spread(1)));
+      const left = y.reduce((s, yi, i) => s + (yi - (c + d * i + g * isB[i])) ** 2, 0), df = y.length - 3;
+      const variance = left / df + CLOCK_STEP ** 2 / 12;
+      // the gap's own share of the variance: the last diagonal cell of the inverse of M
+      const share = (M[0][0] * M[1][1] - M[0][1] * M[1][0]) / D;
+      gap = g; drift = r2(d); noise = r2(t95(df) * Math.sqrt(variance * share));
     }
   }
   const delta = r2(gap);

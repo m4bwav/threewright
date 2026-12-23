@@ -2,6 +2,13 @@
 
 Plugin versions. Skill-level changes are in each `skills/*/CHANGELOG.md`; the session record is `ai-docs/log/`.
 
+## 1.46.1 · 2026-12-23
+
+- Fixed: `tw perf --ab` could name a winner between two identical pages, in 39% of comparisons with `--rounds 2` and 10% with 3. Its noise floor was the widest spread of one page's runs, which says little after two runs and grows with every round added, so more rounds also found fewer real gaps. The floor is half the 95% confidence interval of the gap now: a wrong winner in 5% or fewer at any number of rounds, and with 0.3 ms between runs of one page a real gap of 1 ms is found in 96% of comparisons at 4 rounds (83% before) and in 100% at 8 (58% before).
+- `tw size` names the hosts a page takes code from. A page whose import map points at a CDN passed any budget, because three.js itself was never counted and nothing said so.
+- Fixed: `tw size --budget` could pass a page of exactly the budget's size, by a rounding error (128.895 kB).
+- Fixed: `tw --help` had the explanation of the `look` score under `pops`. `tw pack` counts gzip bytes at the level `tw size` uses, so the two agree.
+
 ## 1.46.0 · 2026-12-22
 
 - Recipe `procedural-game-audio` gains "Echo on the beat". Chrome and Edge add 128 samples to every trip round a Web Audio feedback loop, so each echo repeat after the first comes a little later than the one before; Firefox adds none. `loopExtra` measures what the browser adds, once at start, and `createEcho` corrects for it, so every repeat lands on time. An echo shorter than 128 samples throws a `RangeError`, because Chrome, Edge and Firefox all hold a shorter loop at 128. Not tried in Safari. New `tests/echo-recipe.test.mjs`. The drifting echo was described by Mark Jenkins in https://www.theluckystrike.co.uk/writing/dj-trainer.
