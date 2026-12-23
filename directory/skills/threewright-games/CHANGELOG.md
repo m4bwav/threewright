@@ -4,6 +4,10 @@ Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261222-2 · 2026-12-22 · checklist line 14d, nothing passes through
+- because: `tw check` and `tw feel` pass a character that sinks into a prop; idea from https://www.theluckystrike.co.uk/writing/duck-down
+- files: references/done-checklist.md
+
 ### C-20261221-2 · 2026-12-21 · A blind player on the done checklist, starter on r188
 - because: R-20261221-1
 - files: references/done-checklist.md (line 15c), SKILL.md (Step 1), RESEARCH.md; kb/libraries/rapier.md, kb/scenarios/games.md, kb/recipes/fixed-timestep-loop.md; templates/game-starter

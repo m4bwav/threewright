@@ -4,11 +4,21 @@ Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261222-1 · 2026-12-22 · tw clearance pass-through check
+- because: no check looked at whether moving things overlap; idea from https://www.theluckystrike.co.uk/writing/duck-down (method only, written fresh)
+- files: SKILL.md Step 4; scripts/lib/clearance.mjs (new), tests/clearance.test.mjs (new)
+- Step 4 adds `tw clearance` for scenes where two or more things move. Triggers unchanged, so evals were not re-run.
+
 ### C-20261221-1 · 2026-12-21 · The Budgets section exists; HyperFrames beside Remotion
 - because: R-20261221-1
 - files: kb/scenarios/video-and-turntables.md (Budgets, Stack), RESEARCH.md, LEARNINGS.md (L-20260926-1, a local folder removed)
 
 Step 1 reads upload limits from the entry's Budgets section, which was missing. The skill text did not change apart from its Maintenance line, so evals were not re-run.
+
+### C-20261215-1 · 2026-12-15 · pop-up hinge spring recipe (1.44.0)
+- because: https://github.com/xikhar/papercraft (MIT): a hinge spring with two regimes and its acceptance bands, written fresh
+- files: SKILL.md Step 2 (pop-up cards line); kb/recipes/popup-hinge-spring.md (new), tests/popup-hinge-recipe.test.mjs (new)
+- Step 2 points pop-up card folds to the new recipe. Triggers unchanged, so evals were not re-run.
 
 ### C-20261204-8 · 2026-12-04 · stable sub-frame sampling patterns
 - because: technique harvest golden-temple (Leonxlnx, MIT, index-only sampling idea, written fresh)
