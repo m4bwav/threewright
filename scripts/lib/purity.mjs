@@ -57,8 +57,8 @@ export function formatPurity(r) {
   }[r.verdict];
   return [
     `purity: ${r.url} · ${n} of ${r.frames} frames at ${r.fps} fps, seed ${r.seed} · in play order, then ${r.order.slice(0, 12).join(' ')}${n > 12 ? ' ...' : ''}`,
-    ...r.differ.slice(0, 20).map((d) => `  frame ${d.frame}: up to ${d.max} of 255 off on ${(d.share * 100).toPrecision(2)}% of the pixels${d.repeat ? ` (${d.repeat} between two runs in play order)` : ''}`),
-    ...(r.verdict === 'carried' && r.noise ? [`note: the play order does not repeat itself exactly either, up to ${r.noise} of 255`] : []),
+    ...r.differ.slice(0, 20).map((d) => `  frame ${d.frame}: up to ${d.max} of 255 off on ${(d.share * 100).toPrecision(2)}% of the pixels${d.repeat > r.tol ? ` (${d.repeat} between two runs in play order)` : ''}`),
+    ...(r.verdict === 'carried' && r.noise > r.tol ? [`note: the play order does not repeat itself exactly either, up to ${r.noise} of 255`] : []),
     ...r.problems.slice(0, 3).map((s) => `page problem: ${s}`), ...(r.out ? [`wrote both pictures and their difference to ${r.out}`] : []),
     `result: ${why}`,
   ].join('\n');
@@ -83,7 +83,7 @@ async function shoot(target, opts, { fps, mode, order, keep = order }) {
 
 export async function cmdPurity(a, print, pageOpts) {
   process.exitCode = 2; // until there is a verdict, nothing was judged
-  if (!a._[1]) throw new Error('usage: tw purity <page> [--seconds 5 | --frames N] [--fps 30] [--samples 12] [--seed 1] [--tol 0] [--capture canvas] [--out dir] [--json]');
+  if (!a._[1]) throw new Error('usage: tw purity <page> [--seconds 5 | --frames N] [--fps 30] [--samples 12] [--seed 1] [--tol 1] [--capture canvas] [--out dir] [--json]');
   const num = (key, otherwise, ok, what) => {
     const v = a[key] === undefined ? otherwise : a[key] === true ? NaN : Number(a[key]);
     if (!ok(v)) throw new Error(`--${key} takes ${what}, not ${a[key]}`);
@@ -93,7 +93,8 @@ export async function cmdPurity(a, print, pageOpts) {
   const fps = num('fps', 30, over0, 'a number above 0');
   const frames = num('frames', Math.round(num('seconds', 5, over0, 'a number above 0') * fps), from(1), 'a whole number of at least 1');
   const samples = num('samples', 12, from(2), 'a whole number of at least 2'), seed = num('seed', 1, from(0), 'a whole number of at least 0');
-  const tol = num('tol', 0, (v) => v >= 0 && v < 255, 'a channel difference from 0 to 254');
+  // One step of 255 on a stray pixel is rounding on the GPU: a page that carries nothing showed it between two equal runs.
+  const tol = num('tol', 1, (v) => v >= 0 && v < 255, 'a channel difference from 0 to 254');
   if (frames < 2) throw new Error('a clip of one frame has no order to test');
   const rng = makeRng(seed), picked = pickFrames(frames, samples, rng), order = scramble(picked, rng);
   const run = (o) => shoot(a._[1], pageOpts(a), { fps, mode: a.capture || 'page', ...o }), upTo = (f) => Array.from({ length: f + 1 }, (_, i) => i);

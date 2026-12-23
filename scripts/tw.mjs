@@ -89,7 +89,7 @@ Verify a page (file, folder with index.html, or URL); text first, images on requ
                         __tw.renderFrame(i, fps) or advanceTime(ms) drives the frames when defined;
                         --audio file.wav muxes a file, --audio page muxes the page's offline
                         __tw.renderAudio(seconds, sampleRate) WAV [--sample-rate 48000 --keep-wav])
-  purity <page> --seconds 5 --fps 30 [--samples 12] [--seed 1] [--tol 0] [--out dir]
+  purity <page> --seconds 5 --fps 30 [--samples 12] [--seed 1] [--tol 1] [--out dir]
                         does a frame depend on the ones before it? pages with __tw.renderFrame(i, fps) only: renders the
                         clip in play order, then sample frames out of order on a fresh page, and compares the pixels;
                         exits 1 and names the frames that differ, 2 when it could not judge

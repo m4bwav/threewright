@@ -67,8 +67,8 @@ for (const [mode, code, say, frames] of [
   });
 }
 
-test('tw purity: --tol lets noise pass, and what it could not judge is never a pass', { skip, timeout: 900000 }, () => {
-  assert.equal(run('noise', '--samples', '3', '--tol', '4').status, 0);
+test('tw purity: --tol lets noise pass, one step of 255 passes unless it is 0, and what it could not judge is never a pass', { skip, timeout: 900000 }, () => {
+  for (const [mode, tol, code] of [['noise', ['--tol', '4'], 0], ['step', [], 0], ['step', ['--tol', '0'], 1]]) assert.equal(run(mode, '--samples', '3', ...tol).status, code, `${mode} ${tol}`);
   for (const [mode, code, say] of [['still', 2, /NOT JUDGED/], ['nohook', 2, /cannot judge .*no window\.__tw\.renderFrame/], ['broken', 2, /page problem: TypeError/], ['order', 1, /renders in play order but not in the order 19 .*frame 0 has to come first/]]) {
     const r = run(mode, '--samples', '3');
     assert.equal(r.status, code, `${mode}: ${r.stdout}${r.stderr}`);
