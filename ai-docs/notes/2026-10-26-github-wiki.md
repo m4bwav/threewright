@@ -1,14 +1,32 @@
 ---
-title: GitHub wiki provenance for 0.6.6 and 0.6.7
+title: GitHub wiki provenance, 0.6.6 to 1.47.0
 kind: note
 date: 2026-10-26
-verified: 2026-10-26
-stale_after: 2027-04-26
+verified: 2026-12-23
+stale_after: 2027-06-23
 tags: [wiki, docs, 0.6.6, 0.6.7, github]
-summary: "the published 0.6.7 wiki commit and passing gates, original 0.6.6 evidence, released-tag archive verification, sources and rebuild procedure, and unresolved findings"
+summary: "how to rebuild the wiki from a release tag (1.47.0, 2026-12-23), the published 0.6.7 wiki commit and passing gates, original 0.6.6 evidence, released-tag archive verification, sources and rebuild procedure, and unresolved findings"
 ---
 
-# GitHub wiki for 0.6.6 and 0.6.7
+# GitHub wiki: how each version was written and checked
+
+## 1.47.0 update (2026-12-23)
+
+Wiki commit `0279774`, footer 1.47.0, 19 pages, 0 failures on the live check. The program [2026-12-23-wiki-verify.py](2026-12-23-wiki-verify.py) (default 1.47.0) ran against the v1.47.0 archive with exit 0 in about six minutes; output [2026-12-23-wiki-verify.out.txt](2026-12-23-wiki-verify.out.txt). The builder [2026-12-23-wiki-build-pages.py](2026-12-23-wiki-build-pages.py) writes ten pages from [2026-12-23-wiki-pages-src](2026-12-23-wiki-pages-src/).
+
+New pages: Testing a game (`play`, `feel`, `clearance`, `score`, `review`), Videos and loops (`video`, `loopseam`, `pops`, `audio`), Command list (written by `wikiwright.py commands`). Home, Getting started, The skills, Install Chrome, Troubleshooting, the sidebar and the footer were edited by hand.
+
+To rebuild after a release, from the repository root:
+
+```sh
+python ai-docs/notes/2026-12-23-wiki-verify.py 1.47.0 > out.txt
+python ai-docs/notes/2026-12-23-wiki-build-pages.py out.txt ai-docs/notes/2026-12-23-wiki-pages-src ../threewright.wiki ai-docs/notes/2026-12-23-wiki-verify.py
+wikiwright.py commands ../threewright.wiki --write --version 1.47.0 -- node scripts/tw.mjs
+```
+
+What the builder knows: `{{label}}` inserts a recorded output, `{{label|lines=REGEX}}` only the lines that match. A label listed in `recorded(...)` holds times that change between runs; its section says "recorded".
+
+Findings while writing: `perf --ab` could name a winner between equal pages (1.46.1), three limits had never worked and `check --eval` passed a failing expression (1.47.0). `wikiwright.py commands` reads `tw` as a tool without commands and reports `video --seconds` and `--fps` as unknown; the page is right.
 
 ## 1.6.0 update (2026-11-18)
 
