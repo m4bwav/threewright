@@ -152,9 +152,9 @@ export function checkFromFile(outFile, tw) {
 export async function cmdPack(a, print) {
   const target = a._[1];
   if (!target) throw new Error('usage: tw pack <page|dir> [--out one.html] [--bundler-dir dir] [--no-check]');
-  const r = await packPage(target, { out: a.out, bundlerDir: a.bundlerDir || a['bundler-dir'], offline: !!a.offline });
+  const r = await packPage(target, { out: a.out, bundlerDir: a.bundlerDir, offline: !!a.offline });
   const tooBig = a.maxKb && r.bytes > Number(a.maxKb) * 1024;
-  if (!r.problems.length && !a['no-check'] && !a.noCheck) r.fileCheck = checkFromFile(r.out, join(ROOT, 'scripts/tw.mjs'));
+  if (!r.problems.length && !a.noCheck) r.fileCheck = checkFromFile(r.out, join(ROOT, 'scripts/tw.mjs'));
   r.ok = !r.problems.length && !tooBig && (!r.fileCheck || r.fileCheck.ok);
   print(r, a.json, (x) => [
     `packed ${x.modules} module script(s) with ${x.bundler.split(' ')[0]} in ${x.ms} ms -> ${x.out}`,

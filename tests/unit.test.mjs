@@ -8,7 +8,8 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawn, spawnSync } from 'node:child_process';
 
-import { parseArgs, list, parseSweep } from '../scripts/lib/args.mjs';
+import { parseArgs, list, nearest, parseSweep } from '../scripts/lib/args.mjs';
+import { OPTIONS } from '../scripts/tw.mjs';
 import { imageFit, parseSize, evalWithTarget, digestLogs, resolveTarget, deviceMetrics, parseInsets } from '../scripts/lib/page.mjs';
 import { cmdSpec, quoteWin } from '../scripts/lib/proc.mjs';
 import vm from 'node:vm';
@@ -92,6 +93,34 @@ test('args: flags, values, repeats, camelCase', () => {
   assert.deepEqual(list(a.views), ['front', 'top']);
   assert.deepEqual(parseSize('1280x720'), [1280, 720]);
   assert.throws(() => parseSize('big'));
+});
+
+// Three documented options (--max-share, --min-share, --max-callouts) had no effect from the day they were added: the
+// parser hands out maxShare, and the code asked for a['max-share']. A mistyped option passed without a word as well.
+test('options: help, list and code agree, the docs name real ones, a mistyped one is refused', () => {
+  const files = ['scripts/tw.mjs', ...readdirSync(join(ROOT, 'scripts/lib')).map((f) => 'scripts/lib/' + f)].map((f) => readFileSync(join(ROOT, f), 'utf8'));
+  const [tw] = files, help = tw.slice(tw.indexOf('const HELP'), tw.indexOf('`;', tw.indexOf('const HELP')));
+  const code = files.join('\n').replace(help, '').replace(/export const OPTIONS = `[^`]*`/, '').replace(/const BOOLS = \[[^\]]*\]/, '');
+  const camel = (k) => k.replace(/-([a-z])/g, (_, c) => c.toUpperCase());
+  assert.equal(new Set(OPTIONS).size, OPTIONS.length, 'an option is listed twice');
+  for (const o of OPTIONS) assert.match(code, new RegExp(`\\ba\\.${camel(o)}\\b|['"]${camel(o)}['"]`), `no command reads --${o}`);
+  assert.deepEqual([...help.matchAll(/--([a-z][a-z0-9-]*)/g)].map((m) => m[1]).filter((o) => !OPTIONS.includes(o)), [], 'in the help, not in OPTIONS');
+  assert.doesNotMatch(code, /\ba\['[a-z0-9]+-[a-z0-9-]+'\]/, "the parser turns --max-share into maxShare: read a.maxShare");
+  // `tw check dist --strict` in a text for agents: every option it names has to exist
+  const docs = readdirSync(ROOT, { recursive: true }).map((f) => String(f).replaceAll('\\', '/')).filter((f) => /^(kb|skills|templates|README\.md)/.test(f) && f.endsWith('.md') && !/node_modules|(CHANGELOG|LEARNINGS|RESEARCH|TESTS)[\w-]*\.md$/.test(f));
+  assert.ok(docs.length > 100, String(docs.length));
+  const wrong = [];
+  for (const f of docs) for (const [cmd] of readFileSync(join(ROOT, f), 'utf8').matchAll(/(?:\b(?:tw|TW)|tw\.mjs"?) [a-z][a-z-]+(?: [^`\n|;&]*)?/g)) {
+    for (const [, o] of cmd.matchAll(/ --([a-z][a-z0-9-]*)/g)) if (!OPTIONS.includes(o)) wrong.push(`${f}: ${cmd}`);
+  }
+  assert.deepEqual(wrong, []);
+  assert.equal(nearest('bugdet', OPTIONS), 'budget');
+  assert.equal(nearest('max-shares', OPTIONS), 'max-share');
+  assert.equal(nearest('nonsense-word', OPTIONS), null);
+  const r = spawnSync(process.execPath, [join(ROOT, 'scripts/tw.mjs'), 'size', join(ROOT, 'tests/fixtures/pages/input'), '--bugdet', '1'], { encoding: 'utf8' });
+  assert.equal(r.status, 2);
+  assert.equal(r.stderr.trim(), 'tw size: unknown option --bugdet; did you mean --budget?');
+  assert.equal(r.stdout, '');
 });
 
 test('image tokens match the table in Claude vision docs (2026-09-26)', () => {

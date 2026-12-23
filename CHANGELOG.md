@@ -2,6 +2,17 @@
 
 Plugin versions. Skill-level changes are in each `skills/*/CHANGELOG.md`; the session record is `ai-docs/log/`.
 
+## 1.47.0 · 2026-12-23
+
+`tw` could report a pass for something it had not checked. Found by running every documented command for the wiki.
+
+- An option that `tw` does not know is an error now (exit 2), and the message names the closest one that exists. Before, `tw size page --bugdet 300` left the budget out and passed.
+- Fixed: `--max-share` and `--min-share` of `tw palette` and `--max-callouts` of `tw explain` had no effect since the day they were added (1.42.0, 1.41.0). `tw palette` also lists `--chroma` and `--min-share` in the help.
+- Fixed: `tw check --eval` said `OK`, with exit 0, when the expression threw an error, and could print nothing at all for an object the scene does not have (`find('nobody').material`). The check fails now and names the error. A value is still only printed, never judged: `false` passes; the knowledge base (`verification-ladder`) shows how to make a claim part of the check. The same goes for a page whose `render_game_to_text()` throws.
+- Fixed: `tw feel --player` passed without its camera check when the expression found no object in any frame.
+- Fixed: `tw perf --fly` with a faulty expression waited for 151 seconds and then blamed Chrome; it names the error at once. A bare `--fly` on a page without `window.flyThrough` measured a still camera; it is an error now.
+- `npm test` fails when an option is in the help but not in the code, when one has no effect, or when a page of the knowledge base or a skill names one that does not exist.
+
 ## 1.46.1 · 2026-12-23
 
 - Fixed: `tw perf --ab` could name a winner between two identical pages, in 39% of comparisons with `--rounds 2` and 10% with 3. Its noise floor was the widest spread of one page's runs, which says little after two runs and grows with every round added, so more rounds also found fewer real gaps. The floor is half the 95% confidence interval of the gap now: a wrong winner in 5% or fewer at any number of rounds, and with 0.3 ms between runs of one page a real gap of 1 ms is found in 96% of comparisons at 4 rounds (83% before) and in 100% at 8 (58% before).

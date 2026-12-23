@@ -56,7 +56,7 @@ Each one passes `tw check`; `node scripts/tw.mjs templates` lists where and how 
 
 ```
 node scripts/tw.mjs check page/              # errors, failed requests, renderer, scene numbers, pixel evidence
-node scripts/tw.mjs check page/ --eval "renderer.info.render.calls"   # renderer, scene, camera, find(name) in scope
+node scripts/tw.mjs check page/ --eval "renderer.info.render.calls"   # renderer, scene, camera, find(name) in scope; prints the value, fails when it throws
 node scripts/tw.mjs check page/ --save before.json   # later: --against before.json lists what changed
 node scripts/tw.mjs perf page/ --seconds 5   # frame time p50/p95/p99/max, draw calls, memory growth
 node scripts/tw.mjs perf old/ --ab new/ --rounds 4   # A B, B A runs: per-run p95, gap with drift fitted out, noise floor, verdict
