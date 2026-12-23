@@ -88,18 +88,23 @@ export class StaticBlocks {
     block.body.applyImpulse(impulse, true);
   }
 
+  // What stands on a waking block wakes with it, also from another group: a fixed block above would
+  // hang in the air and clamp the ones below.
   thaw(block: Block): void {
     const group = (block.group ??= [block]);
     if (this.awake.has(group)) return;
     this.awake.add(group);
-    this.moving += group.length;
-    for (const b of group) {
+    for (const b of group) { // grows while it runs
+      this.moving++;
       b.collider.setCollisionGroups(b.debris ? LOOSE : AWAKE);
       b.body.setBodyType(this.R.RigidBodyType.Dynamic, true);
-    }
-    for (const b of group) { // debris that lay on it loses its support
-      const y = b.body.translation().y;
-      this.touching(b, (o) => { if (o.debris && o.body.translation().y > y) this.thaw(o); });
+      const above = b.body.translation().y + this.gap;
+      this.touching(b, (o) => {
+        if (o.group === group || !o.body.isFixed() || o.body.translation().y < above) return;
+        o.group?.splice(o.group.indexOf(o), 1);
+        o.group = group;
+        group.push(o);
+      });
     }
   }
 

@@ -75,16 +75,21 @@ test('one shot wakes a stretch of a long wall, not all of it, and everything is 
   assert.equal(world.bodies.len(), 601); // bricks and the ball: replaced bodies are gone
 });
 
-test('debris falls when the block under it is knocked away', () => {
-  const { blocks } = makeBlocks(), base = blocks.add(HALF, { x: 0, y: 0.25, z: 0 });
+test('what stands on a block wakes with it, debris and blocks of the next group alike', () => {
+  const { blocks } = makeBlocks();
+  blocks.maxGroup = 1; // so that the cut at x = 14 runs between the pillars, and the lintel belongs to the right one
+  const [left, right] = [13.4, 14.6].map((x) => blocks.add({ x: 0.2, y: 0.5, z: 0.3 }, { x, y: 0.5, z: 0 }));
+  const lintel = blocks.add({ x: 0.9, y: 0.25, z: 0.3 }, { x: 14.01, y: 1.25, z: 0 });
   blocks.build();
-  const top = blocks.add(HALF, { x: 0, y: 2, z: 0 }); // added after build: a group of its own
+  assert.ok(left.group !== right.group && right.group === lintel.group);
+  const top = blocks.add(HALF, { x: 14, y: 2.5, z: 0 }); // added after build: a group of its own
   blocks.thaw(top);
   for (let i = 0; i < 300; i++) blocks.step();
-  assert.ok(top.debris && top.body.isFixed() && Math.abs(top.body.translation().y - 0.75) < 0.02);
-  blocks.hit(base, { x: 0, y: 0, z: 1.4 }); // too light a push to wake what is ahead
+  assert.ok(top.debris && top.body.isFixed() && Math.abs(top.body.translation().y - 1.75) < 0.02);
+  blocks.hit(left, { x: -2, y: 0, z: 0 });
+  assert.ok(lintel.body.isDynamic() && top.body.isDynamic() && right.body.isFixed());
   for (let i = 0; i < 300; i++) blocks.step();
-  assert.ok(top.body.translation().y < 0.3, `still at ${top.body.translation().y}`);
+  assert.ok(lintel.body.translation().y < 1.2 && top.body.translation().y < 1.6, `lintel at ${lintel.body.translation().y}, top at ${top.body.translation().y}`);
 });
 
 test('over the budget, a loose brick still holds up what stands on it', () => {
