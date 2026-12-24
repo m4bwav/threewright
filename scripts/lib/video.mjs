@@ -54,13 +54,13 @@ export async function pageDriver(page, fps) {
   return { driver, dt, stepJs };
 }
 
-export async function captureFrames(ctx, { frames, fps, mode = 'page', onFrame, start = 0 }) {
+export async function captureFrames(ctx, { frames, fps, mode = 'page', onFrame, start = 0, order = Array.from({ length: frames }, (_, i) => i) }) {
   const { page } = ctx;
   const { driver, dt, stepJs } = await pageDriver(page, fps);
   // Frame 0 is the state at t = start; the settle step already ran one frame.
   if (start > 0 && driver === 'clock') await page.eval(`window.__tw.advance(${start * 1000}), true`);
   if (start > 0 && driver === 'advanceTime') await page.eval(`Promise.resolve(window.advanceTime(${start * 1000})).then(() => true)`);
-  for (let i = 0; i < frames; i++) {
+  for (const i of order) {
     let png;
     if (mode === 'canvas') {
       const url = await page.eval(`(async () => { const n = window.__tw.screenRenders; ${stepJs(i)} return window.__tw.capture('image/png', undefined, n); })()`);
