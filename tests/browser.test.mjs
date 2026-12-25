@@ -37,7 +37,8 @@ if (!skip) for (const t of pageTemplates) await generateAssets(t, join(ROOT, t.p
 
 for (const t of pageTemplates) {
   test(`template ${t.name} passes tw check`, { skip, timeout: 300000 }, () => {
-    const r = tw('check', join(ROOT, t.path), '--json', '--size', '640x360');
+    // On r188 the first WebGPU frame takes longer than the usual second while the other test files run beside this one.
+    const r = tw('check', join(ROOT, t.path), '--json', '--size', '640x360', ...(t.name === 'html-webgpu' ? ['--wait', '6000'] : []));
     assert.ok(r.json, r.err || r.out);
     const problems = [...r.json.logs.exceptions, ...r.json.logs.errors, ...r.json.logs.network, ...(r.json.summary.warn || [])];
     assert.equal(r.json.ok, true, problems.join('\n'));
