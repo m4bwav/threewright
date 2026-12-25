@@ -1,6 +1,6 @@
 # HANDOFF
 
-Updated 2026-12-21 for 1.45.0. Read this first, then `ai-docs/INDEX.md` and the newest files in `ai-docs/log/`. What each release brought is in `CHANGELOG.md`.
+Updated 2026-12-25 for 1.48.0. Read this first, then `ai-docs/INDEX.md` and the newest files in `ai-docs/log/`. What each release brought is in `CHANGELOG.md`.
 
 ## Goal (from the owner)
 
@@ -15,7 +15,7 @@ An evergreen three.js plugin: skills, a knowledge base and token-saving scripts 
 ## Owed
 
 1. Skill evals. All ten `SKILL.md` files got small edits on 2026-12-21 (triggers unchanged), and the paid suites were not run: `python evals/headless/run.py --filter <skill>`, then `python evals/headless/grade.py`, about $0.50 a run.
-2. The GitHub wiki describes 1.47.0 (2026-12-23). `ai-docs/notes/2026-10-26-github-wiki.md` says how to rebuild it from a tag.
+2. The GitHub wiki describes 1.48.0 (2026-12-25). `ai-docs/notes/2026-10-26-github-wiki.md` says how to rebuild it from a tag.
 3. `postprocessing` 6.39.6 allows three below 0.188.0. When a release allows it, remove the npm override from threewright-r3f (rule 5) and from the entries `react-three-fiber` and `postprocessing`.
 4. Spark 2.4.0 misreads SOG version 3. When a release has the fix (issue 520), remove `--sog-version 2` from `spark`, `gaussian-splats` and `splat-scenes`.
 5. vite 8.4.4 and deck.gl 9.4.2 were kept on purpose, because the newer versions were hours old. `tw versions --check` lists them.

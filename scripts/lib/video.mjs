@@ -46,17 +46,17 @@ export function ffmpegArgs({ fps, out, crf = 18, scale, audio, alpha = false, lo
 
 // Drivers, first found wins: the page's __tw.renderFrame(i, fps), then the
 // advanceTime(ms) game convention (it steps the simulation and draws), then tw's virtual clock.
-export async function pageDriver(page, fps) {
+export async function pageDriver(page, fps, start = 0) {
   const driver = await page.eval('typeof (window.__tw && window.__tw.renderFrame) === "function" ? "renderFrame" : typeof window.advanceTime === "function" ? "advanceTime" : "clock"');
   const dt = 1000 / fps;
-  const stepJs = (i) => (driver === 'renderFrame' ? `await window.__tw.renderFrame(${i}, ${fps});`
-    : driver === 'advanceTime' ? `await window.advanceTime(${dt});` : `window.__tw.advance(${dt});`);
+  const stepJs = (i) => (driver === 'renderFrame' ? `window.__tw.sideTo(${i * dt}); await window.__tw.renderFrame(${i}, ${fps});`
+    : driver === 'advanceTime' ? `window.__tw.sideTo(${start * 1000 + (i + 1) * dt}); await window.advanceTime(${dt});` : `window.__tw.advance(${dt});`);
   return { driver, dt, stepJs };
 }
 
 export async function captureFrames(ctx, { frames, fps, mode = 'page', onFrame, start = 0, order = Array.from({ length: frames }, (_, i) => i) }) {
   const { page } = ctx;
-  const { driver, dt, stepJs } = await pageDriver(page, fps);
+  const { driver, dt, stepJs } = await pageDriver(page, fps, start);
   // Frame 0 is the state at t = start; the settle step already ran one frame.
   if (start > 0 && driver === 'clock') await page.eval(`window.__tw.advance(${start * 1000}), true`);
   if (start > 0 && driver === 'advanceTime') await page.eval(`Promise.resolve(window.advanceTime(${start * 1000})).then(() => true)`);

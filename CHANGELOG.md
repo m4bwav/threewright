@@ -2,6 +2,16 @@
 
 Plugin versions. Skill-level changes are in each `skills/*/CHANGELOG.md`; the session record is `ai-docs/log/`.
 
+## 1.48.0 · 2026-12-25
+
+`tw video` records CSS animations and timers on the stepped clock too, so two takes of a page are the same files.
+
+- Until now only `requestAnimationFrame`, `performance.now()` and `Date.now()` were stepped. A caption that faded in by CSS, a counter on `setInterval` or a page that read `new Date()` ran on real time: their speed in the film depended on the machine, and in a test page 0 of 30 frames were equal in two takes. Now all 30 are.
+- A page's time starts with its first frame. Timers and CSS animations wait while it loads (`setTimeout(f, 0)` still runs), so an intro that was over before the first frame is now in the film.
+- With `renderFrame()` or `advanceTime()`, timers and CSS follow the frame's time.
+- `tw feel`, `tw purity` and `tw clearance` use the same clock. Pages that move by frame callbacks alone give the same result as before.
+- Not reached: `<video>`, `<audio>`, SVG `<animate>`, workers, iframes and `Math.random()`.
+
 ## 1.47.0 · 2026-12-23
 
 `tw` could report a pass for something it had not checked. Found by running every documented command for the wiki.

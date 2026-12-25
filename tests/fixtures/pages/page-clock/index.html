@@ -1,0 +1,35 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>page clock</title>
+<style>
+  body { margin: 0; background: #223; }
+  div { width: 30px; height: 30px; background: #fa0; }
+  @keyframes go { to { transform: translateX(200px); } }
+  @keyframes fade { from { opacity: 0; } }
+  #css { animation: go 2s linear infinite; }
+  #fade { animation: fade 0.8s linear; }
+  #paused { animation: go 2s linear infinite paused; }
+</style>
+<div id="css"></div><div id="waapi"></div><div id="fade"></div><div id="paused"></div>
+<canvas id="c" width="320" height="50"></canvas>
+<script>
+  // Every way a page can move apart from a frame callback. state() reads them back.
+  const $ = (id) => document.getElementById(id), x = (id) => new DOMMatrix(getComputedStyle($(id)).transform).m41;
+  const t0 = new Date(), p0 = performance.now(), order = [];
+  let ticks = 0, soon = 0, never = 0, fadeEnds = 0, finished = 0;
+  const say = (what) => order.push(`${what} at ${Math.round(performance.now() - p0)}`);
+  const draw = () => { const g = $('c').getContext('2d'); g.clearRect(0, 0, 320, 50); g.fillStyle = '#6cf'; g.fillRect(ticks * 10, 10, 20, 20); };
+  draw();
+  setInterval(() => { ticks++; draw(); }, 100);
+  setTimeout(() => { soon++; }, 0);
+  setTimeout(say, 100, '100');
+  setTimeout(() => { say('50'); setTimeout(say, 100, 'chain'); }, 50);
+  clearTimeout(setTimeout(() => { never++; }, 30));
+  const wa = $('waapi').animate([{ transform: 'translateX(0)' }, { transform: 'translateX(300px)' }], { duration: 3000, iterations: Infinity });
+  wa.currentTime = 500;
+  $('fade').addEventListener('animationend', () => { fadeEnds++; });
+  $('fade').getAnimations()[0].finished.then(() => { finished++; });
+  window.state = () => ({ ticks, soon, never, order, fadeEnds, finished, css: x('css'), paused: x('paused'), waapi: wa.currentTime, date: new Date() - t0, isDate: new Date() instanceof Date });
+  if (location.search === '?ready') { window.__tw = window.__tw || {}; window.__tw.ready = new Promise((r) => setTimeout(r, 400)).then(() => { window.isReady = true; }); }
+  if (location.search === '?draws') { window.__tw = window.__tw || {}; window.__tw.renderFrame = () => {}; }
+</script>

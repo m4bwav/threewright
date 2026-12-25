@@ -2181,15 +2181,16 @@
    "applies_to": ">=r152",
    "status": "current",
    "renderer": "both",
-   "last_verified": "2026-11-28",
+   "last_verified": "2026-12-25",
    "template": "html-importmap",
    "sections": [
     "Goal",
     "Code",
+    "What the stepped clock reaches",
     "Verify",
     "Notes"
    ],
-   "bytes": 8572
+   "bytes": 9510
   },
   {
    "slug": "css2d-labels",

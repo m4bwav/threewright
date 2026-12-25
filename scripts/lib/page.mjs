@@ -175,9 +175,14 @@ async function loadPage({ browser, close, url, server, base, width, height, dpr 
     async settle({ wait = 1000, maxMs = 30000 } = {}) {
       await ctx.networkIdle(500, maxMs);
       const hasReady = await page.eval('!!(window.__tw && window.__tw.ready && typeof window.__tw.ready.then === "function")');
-      if (hasReady) await page.eval('Promise.race([window.__tw.ready, new Promise(r => setTimeout(r, ' + maxMs + '))]).then(() => true)', { timeoutMs: maxMs + 5000 });
+      if (hasReady && opts.clock) await page.eval(`(() => { let done = false; const end = () => { done = true; }; window.__tw.ready.then(end, end); return window.__tw.waitFor(() => done, ${maxMs}); })()`, { timeoutMs: maxMs + 5000 });
+      else if (hasReady) await page.eval('Promise.race([window.__tw.ready, new Promise(r => setTimeout(r, ' + maxMs + '))]).then(() => true)', { timeoutMs: maxMs + 5000 });
       if (!opts.clock) await sleep(wait);
-      else await page.eval('window.__tw.advance(16.667), true');
+      else {
+        // Nothing drawn yet, and timers are waiting: the scene may be built by one of them.
+        await page.eval('window.__tw.waiting() && !window.__tw.renderCalls && !document.querySelector("canvas") ? window.__tw.waitFor(() => document.querySelector("canvas"), 1000).then(() => true) : true');
+        await page.eval('window.__tw.advance(16.667), true');
+      }
       await ctx.networkIdle(300, 5000);
     },
     close,

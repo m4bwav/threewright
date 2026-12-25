@@ -7,7 +7,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
@@ -132,6 +132,67 @@ test('video steps a page through its advanceTime(ms)', { skip, timeout: 300000 }
     const a = readFileSync(join(dir, 'frame-00000.png')), b = readFileSync(join(dir, 'frame-00002.png'));
     assert.ok(!a.equals(b), 'frames change as time advances');
   } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('video steps timers, CSS and Web animations with the frame, and every take is the same', { skip, timeout: 300000 }, () => {
+  const page = join(ROOT, 'tests/fixtures/pages/page-clock'), dirs = [0, 1].map(() => mkdtempSync(join(tmpdir(), 'tw-clock-')));
+  const frames = (d) => readdirSync(d).filter((f) => f.endsWith('.png')).sort().map((f) => readFileSync(join(d, f)));
+  try {
+    for (const d of dirs) {
+      const r = tw('video', page, '--frames-dir', d, '--frames', '12', '--fps', '10', '--size', '320x180', '--json');
+      assert.equal(r.code, 0, r.err || r.out);
+    }
+    const [a, b] = dirs.map(frames);
+    assert.equal(a.length, 12);
+    a.forEach((f, i) => assert.ok(f.equals(b[i]), `frame ${i} differs between two takes`));
+  } finally { for (const d of dirs) rmSync(d, { recursive: true, force: true }); }
+});
+
+test('the stepped clock puts each kind of motion where its time says', { skip, timeout: 300000 }, async () => {
+  const { openPage } = await import('../scripts/lib/page.mjs');
+  const open = async (query, fn) => {
+    const ctx = await openPage(join(ROOT, 'tests/fixtures/pages/page-clock') + query, { clock: true, size: '320x180' });
+    try { await ctx.settle({ maxMs: 5000 }); return await fn((js) => ctx.page.eval(js)); } finally { await ctx.close(); }
+  };
+  await open('', async (js) => {
+    const at = () => js('state()');
+    let s = await at(); // the settle step: 16.667 ms
+    assert.equal(s.ticks, 0);
+    assert.equal(s.soon, 1, 'setTimeout(f, 0) ran while the page loaded');
+    assert.ok(Math.abs(s.css - 1.667) < 0.01, `css ${s.css}`);
+    assert.ok(Math.abs(s.waapi - 516.667) < 0.01, `a Web animation keeps the time its page gave it: ${s.waapi}`);
+    assert.equal(s.paused, 0);
+    await js('__tw.advance(500)');
+    s = await at();
+    assert.equal(s.ticks, 5);
+    assert.deepEqual(s.order, ['50 at 50', '100 at 100', 'chain at 150']);
+    assert.equal(s.never, 0, 'clearTimeout');
+    assert.ok(Math.abs(s.css - 51.667) < 0.01, `css ${s.css}`);
+    assert.ok(Math.abs(s.date - 516.667) < 1.01, `new Date() ${s.date}`);
+    assert.equal(s.isDate, true);
+    assert.equal(s.fadeEnds, 0);
+    await js('__tw.advance(500)');
+    await js('new Promise((r) => __tw.waitFor(() => state().fadeEnds, 2000).then(r))');
+    s = await at();
+    assert.equal(s.fadeEnds, 1, 'a CSS animation that ends says so');
+    assert.equal(s.finished, 1, 'animation.finished resolves');
+    await js('document.getElementById("paused").style.animationPlayState = "running"; __tw.advance(100); __tw.advance(100)');
+    assert.ok((await at()).paused > 9.9 && (await at()).paused < 20.1, `a paused animation starts from its own time: ${(await at()).paused}`);
+  });
+  // A page whose ready promise waits for its own timer still opens.
+  await open('?ready', async (js) => assert.equal(await js('window.isReady'), true));
+});
+
+test('a page that draws its own frames gets its CSS and timers at the frame time, in any order', { skip, timeout: 300000 }, async () => {
+  const { openPage } = await import('../scripts/lib/page.mjs');
+  const { captureFrames } = await import('../scripts/lib/video.mjs');
+  const ctx = await openPage(join(ROOT, 'tests/fixtures/pages/page-clock') + '?draws', { clock: true, size: '320x180' });
+  try {
+    await ctx.settle();
+    const seen = {};
+    await captureFrames(ctx, { frames: 4, fps: 10, order: [3, 1, 2, 0], onFrame: async (_, i) => { seen[i] = (await ctx.page.eval('state()')).css; } });
+    for (const i of [0, 1, 2, 3]) assert.ok(Math.abs(seen[i] - i * 10) < 0.01, `frame ${i}: ${seen[i]}`);
+  } finally { await ctx.close(); }
 });
 
 test('--actions sends trusted keys, clicks and wheel; --cycles passes a leak-free hook and flags a leak', { skip, timeout: 300000 }, () => {
