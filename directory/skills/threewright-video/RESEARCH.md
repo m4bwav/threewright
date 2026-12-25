@@ -45,6 +45,11 @@ Best sources: ffmpeg documentation, Chrome DevTools Protocol docs, platform help
 
 Newest first.
 
+### R-20261225-1 · 2026-12-25 · Tooling: two takes of one page were not the same
+- Sources: tested here with a page that moves by CSS, `setInterval`, `performance.now()` and `Date.now()`; the Web Animations specification (https://drafts.csswg.org/web-animations-1/) for playback rate, pending animations and `finish()`.
+- Summary: with 1.47.0, 0 of 30 frames were equal in two takes: the CSS box and the `setInterval` counter ran on real time. With the fix 30 of 30 frames and the MP4 are equal in three takes, and the CSS box is within a pixel of where its time puts it in all 30. Pages that move by frame callbacks or `renderFrame()` alone give the same files as before (templates `surface` and `video-turntable`).
+- Method: a running animation gets playback rate 0 and is moved by hand, so the page can still pause it or change its rate.
+
 ### R-20261221-1 · 2026-12-21 · Subject and tooling: upload limits, HyperFrames
 - Summary: Step 1 of the skill sent readers to a Budgets section that did not exist. It does now, with the limits of GitHub, YouTube, X and a Claude artifact read on their own pages; the H.264, yuv420p, faststart output of `tw video` fits all of them. LinkedIn, Instagram and TikTok are named without numbers, because those were seen only in search results. HyperFrames renders HTML to video by seeking frames in headless Chrome and encoding with FFmpeg; its `three` skill had 69,325 installs on skills.sh, more than any other skill named after three.js. ffmpeg 9.1 (2026-11-20) lists nothing on GIF palettes, HDR10 or BT.709 tags.
 - Track: subject, tooling

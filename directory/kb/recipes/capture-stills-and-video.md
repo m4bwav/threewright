@@ -7,7 +7,7 @@ tags: [screenshot, png, video, mp4, gif, turntable, ffmpeg, capture, headless, l
 applies_to: ">=r152"
 status: current
 renderer: both
-last_verified: 2026-11-28
+last_verified: 2026-12-25
 sources: [https://threejs.org/manual/#en/tips, https://developer.mozilla.org/en-US/docs/Web/API/HTMLCanvasElement/toDataURL, ai-docs/research/2026-09-26-3d-dataviz-and-docs.md, scripts/lib/video.mjs, scripts/lib/inject.mjs, https://github.com/mrdoob/codevember-2026]
 related: [verification-ladder]
 template: html-importmap
@@ -101,6 +101,18 @@ Rules:
 - The WAV comes back through the DevTools protocol as base64; a minute of 48 kHz stereo is about 15 MB, fine. For long clips render mono or at 44.1 kHz.
 - tw checks the RIFF/WAVE header and fails with a clear message when the page has no `renderAudio`. `--keep-wav` keeps the WAV next to the output.
 - Verify: `ffprobe -v error -show_entries stream=codec_type,duration -of compact clip.mp4` shows one audio stream as long as the video.
+
+## What the stepped clock reaches
+
+`tw video` moves all of these by exactly one frame per frame, so two takes of a page are the same files (since 1.48.0; before, only the first line):
+
+- `requestAnimationFrame`, `setAnimationLoop`, `performance.now()` and `Date.now()`
+- `new Date()`, `setTimeout` and `setInterval`
+- CSS animations and transitions, and `element.animate()`
+
+A page's time starts with its first frame: timers and CSS animations wait while it loads, except `setTimeout(f, 0)`. An intro fade is therefore in the film from its start. If a page needs its own timer before it is ready, make `window.__tw.ready` wait for it and timers run while tw waits. With `renderFrame()` or `advanceTime()` the page owns its time, and timers and CSS follow the frame.
+
+Not reached: `<video>` and `<audio>` elements, SVG `<animate>`, workers, pages in an iframe, and `Math.random()` without a seed. The calendar date still is the real one.
 
 ## Verify
 

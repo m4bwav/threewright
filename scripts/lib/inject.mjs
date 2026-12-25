@@ -4,8 +4,8 @@
 //    (Scene, WebGLRenderer, WebGPURenderer, AnimationMixer, Loader), so scenes can
 //    be inspected with no cooperation from the page.
 // 2. Wraps renderer.render to learn which scene and camera are really drawn.
-// 3. Optionally replaces the clock (performance.now, Date.now, requestAnimationFrame)
-//    with a virtual one so frames can be stepped exactly for video capture.
+// 3. Optionally replaces the clock (performance.now, Date, requestAnimationFrame, timers,
+//    CSS and Web animations) with a virtual one so frames can be stepped exactly for video capture.
 // 4. Exposes window.__tw helpers used by tw.mjs: summary(), tree(), sheet(), capture().
 //
 // Page contract (all optional): a page may set window.__tw.ready (a promise that
@@ -136,16 +136,107 @@ function pageMain(cfg) {
     const realPerfNow = performance.now.bind(performance);
     T.realNow = realPerfNow;
     performance.now = () => now;
-    Date.now = () => epoch + now;
+    const RealDate = Date;
+    RealDate.now = () => epoch + now;
+    window.Date = new Proxy(RealDate, {
+      construct: (D, args, target) => Reflect.construct(D, args.length ? args : [epoch + now], target),
+      apply: () => new RealDate(epoch + now).toString(),
+    });
+    const realRaf = window.requestAnimationFrame.bind(window);
     window.requestAnimationFrame = (cb) => { const id = ++qid; queue.set(id, cb); return id; };
     window.cancelAnimationFrame = (id) => { queue.delete(id); };
     T.clock = true;
+    const report = (err) => T.errors.push(String(err && err.stack || err));
+
+    // Timers and CSS or Web animations follow `side`: the same steps as `now`, or the frame's own time when the
+    // page draws through renderFrame() or advanceTime(). Before the first step both stand still, so nothing depends
+    // on how long the page took to load. Iframes keep the browser's timers: nothing steps them.
+    let side = 0, stepping = false, tid = 0;
+    const timers = new Map(), rates = new Map(), pausedAt = new WeakMap();
+    const top = window.parent === window;
+    const real = { setTimeout: window.setTimeout.bind(window) };
+    const fire = (id, t) => {
+      if (t.every) t.at += t.every; else timers.delete(id);
+      try { if (typeof t.cb === 'function') t.cb.apply(window, t.args); else (0, eval)(String(t.cb)); } catch (err) { report(err); }
+    };
+    const runTimers = (to, clock) => {
+      for (let n = 0; n < 1e5; n++) {
+        let id = null, due = null;
+        for (const [k, t] of timers) if (t.at <= to && (!due || t.at < due.at)) { id = k; due = t; }
+        if (!due) break;
+        if (due.at > side) { if (clock) now += due.at - side; side = due.at; }
+        fire(id, due);
+      }
+      if (clock) now += to - side;
+      side = to;
+    };
+    const addTimer = (cb, ms, args, every) => {
+      const id = ++tid, wait = Math.max(1, Number(ms) || 0);
+      const t = { cb, args, at: side + wait, every: every ? wait : 0 };
+      timers.set(id, t);
+      // setTimeout(f, 0) is how code puts off its own set-up: it may run while the page loads.
+      if (!every && !stepping && wait <= 4) t.real = real.setTimeout(() => { if (timers.get(id) === t && !stepping) fire(id, t); }, 0);
+      return id;
+    };
+    // Take over what the browser started: rate 0, at the time it had when it began.
+    const adopt = () => {
+      for (const a of document.getAnimations()) {
+        if (a.timeline !== document.timeline) continue; // driven by scrolling
+        if (rates.has(a)) { if (a.playbackRate !== 0) { rates.set(a, a.playbackRate); a.playbackRate = 0; } continue; }
+        if (a.playState === 'paused') pausedAt.set(a, a.currentTime);
+        if (a.playState !== 'running') continue;
+        const rate = a.playbackRate;
+        const at = a.pending ? a.currentTime : pausedAt.has(a) ? pausedAt.get(a) : rate < 0 ? a.effect.getComputedTiming().endTime : 0;
+        a.playbackRate = 0;
+        a.currentTime = at;
+        rates.set(a, rate);
+      }
+    };
+    const moveAnimations = (ms) => {
+      for (const [a, rate] of [...rates]) {
+        if (a.playState === 'idle' || a.playState === 'finished') { rates.delete(a); continue; }
+        if (a.playState !== 'running' || !a.effect) continue;
+        const at = Number(a.currentTime) + ms * rate, end = a.effect.getComputedTiming().endTime;
+        if (rate > 0 ? at >= end : rate < 0 && at <= 0 && ms > 0) { rates.delete(a); a.playbackRate = rate; a.finish(); } else a.currentTime = at;
+      }
+    };
+    const stepSide = (ms, clock) => {
+      stepping = true;
+      adopt();
+      moveAnimations(ms);
+      if (ms > 0) runTimers(side + ms, clock);
+    };
+    if (top) {
+      window.setTimeout = (cb, ms, ...args) => addTimer(cb, ms, args, false);
+      window.setInterval = (cb, ms, ...args) => addTimer(cb, ms, args, true);
+      window.clearTimeout = window.clearInterval = (id) => { timers.delete(id); };
+      const watch = () => { adopt(); realRaf(watch); };
+      realRaf(watch);
+    }
+    // For pages that draw themselves: the frame's time in ms, any order.
+    T.sideTo = (ms) => { if (top) { stepSide(ms - side, false); side = ms; adopt(); } };
+    // Wait for `until()` or `ms` of real time. A page that is still not there after 300 ms may be waiting
+    // for its own timers, so they run in real time until it is.
+    T.waitFor = (until, ms) => new Promise((done) => {
+      const t0 = realPerfNow();
+      let last = t0;
+      const look = () => {
+        const t = realPerfNow();
+        if (until() || t - t0 > ms) return done(until());
+        if (t - t0 > 300 && !stepping) runTimers(side + (t - last), false);
+        last = t;
+        real.setTimeout(look, 10);
+      };
+      look();
+    });
+    T.waiting = () => timers.size > 0;
     // Advance virtual time and run the queued frame callbacks once.
     T.advance = (ms) => {
-      now += ms;
+      if (top) stepSide(ms, true); else now += ms;
       const cbs = [...queue.values()];
       queue.clear();
-      for (const cb of cbs) { try { cb(now); } catch (err) { T.errors.push(String(err && err.stack || err)); } }
+      for (const cb of cbs) { try { cb(now); } catch (err) { report(err); } }
+      if (top) adopt();
       return cbs.length;
     };
     T.time = () => now;

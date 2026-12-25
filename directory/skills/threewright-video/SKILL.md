@@ -21,7 +21,7 @@ Settle before rendering: destination (README, social, editor, web embed), aspect
 
 ## Step 2: make the page capturable
 
-- Motion must come from time, never from a per-frame constant; tw replaces the page clock, so `THREE.Timer` and `setAnimationLoop` are captured exactly.
+- Motion must come from time, never from a per-frame constant; tw replaces the page clock, so `THREE.Timer`, `setAnimationLoop`, timers and CSS animations (captions, HTML overlays) are captured exactly and every take is the same. What it does not reach: `TW kb show capture-stills-and-video --section "What the stepped clock reaches"`.
 - For exact control (turntables, camera paths, loops), define `window.__tw.renderFrame(i, fps)`, `__tw.duration` and `__tw.fps` (a game that already has `window.advanceTime(ms)` is stepped through it instead); a loop ends one step short of 360 degrees. Start from `TW new video-turntable <dir>` when it fits.
 - A film or cutscene with several shots: one shot table drives camera, cuts, look and stems from the film time (`TW kb show film-timeline-director --section Code`). Handheld shake and wind read that time too, never `performance.now()`.
 - Water, debris or cloth remembers its past, so a film cannot ask it for any frame: simulate once at a fixed step, store key frames, read them by time (`bakeSheet` in `TW kb show body-pushed-water --section Code`, water pushed by a hull or a creature).

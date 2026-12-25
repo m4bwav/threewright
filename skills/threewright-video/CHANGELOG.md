@@ -4,6 +4,11 @@ Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261225-1 · 2026-12-25 · The stepped clock reaches timers and CSS animations
+- because: R-20261225-1
+- files: SKILL.md Step 2; scripts/lib/inject.mjs, scripts/lib/video.mjs, scripts/lib/page.mjs; kb/recipes/capture-stills-and-video.md (What the stepped clock reaches); tests/browser.test.mjs, tests/fixtures/pages/page-clock
+- One bullet in Step 2 says what is captured exactly and where the limits are. Triggers unchanged, so evals were not re-run.
+
 ### C-20261222-1 · 2026-12-22 · tw clearance pass-through check
 - because: no check looked at whether moving things overlap; idea from https://www.theluckystrike.co.uk/writing/duck-down (method only, written fresh)
 - files: SKILL.md Step 4; scripts/lib/clearance.mjs (new), tests/clearance.test.mjs (new)
