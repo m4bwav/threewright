@@ -2,6 +2,10 @@
 
 Plugin versions. Skill-level changes are in each `skills/*/CHANGELOG.md`; the session record is `ai-docs/log/`.
 
+## 1.48.1 · 2026-12-25
+
+- Fixed: on a page without a canvas, `tw video` of 1.48.0 let timers run for up to 0.7 s of real time before the first frame. A counter on `setInterval` stood at 9 in a frame where 2 was right. Timers run early only when three.js is loaded and has drawn nothing yet, which can mean that a timer builds the scene.
+
 ## 1.48.0 · 2026-12-25
 
 `tw video` records CSS animations and timers on the stepped clock too, so two takes of a page are the same files.

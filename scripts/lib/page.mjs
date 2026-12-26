@@ -179,8 +179,8 @@ async function loadPage({ browser, close, url, server, base, width, height, dpr 
       else if (hasReady) await page.eval('Promise.race([window.__tw.ready, new Promise(r => setTimeout(r, ' + maxMs + '))]).then(() => true)', { timeoutMs: maxMs + 5000 });
       if (!opts.clock) await sleep(wait);
       else {
-        // Nothing drawn yet, and timers are waiting: the scene may be built by one of them.
-        await page.eval('window.__tw.waiting() && !window.__tw.renderCalls && !document.querySelector("canvas") ? window.__tw.waitFor(() => document.querySelector("canvas"), 1000).then(() => true) : true');
+        // three.js is loaded, nothing is drawn yet and timers are waiting: the scene may be built by one of them.
+        await page.eval('window.__THREE__ && window.__tw.waiting() && !window.__tw.renderCalls && !document.querySelector("canvas") ? window.__tw.waitFor(() => document.querySelector("canvas"), 1000).then(() => true) : true');
         await page.eval('window.__tw.advance(16.667), true');
       }
       await ctx.networkIdle(300, 5000);

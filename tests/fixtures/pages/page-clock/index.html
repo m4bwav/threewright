@@ -18,7 +18,8 @@
   const t0 = new Date(), p0 = performance.now(), order = [];
   let ticks = 0, soon = 0, never = 0, fadeEnds = 0, finished = 0;
   const say = (what) => order.push(`${what} at ${Math.round(performance.now() - p0)}`);
-  const draw = () => { const g = $('c').getContext('2d'); g.clearRect(0, 0, 320, 50); g.fillStyle = '#6cf'; g.fillRect(ticks * 10, 10, 20, 20); };
+  if (/bare|late/.test(location.search)) $('c').remove();
+  const draw = () => { if (!$('c')) return; const g = $('c').getContext('2d'); g.clearRect(0, 0, 320, 50); g.fillStyle = '#6cf'; g.fillRect(ticks * 10, 10, 20, 20); };
   draw();
   setInterval(() => { ticks++; draw(); }, 100);
   setTimeout(() => { soon++; }, 0);
@@ -31,5 +32,7 @@
   $('fade').getAnimations()[0].finished.then(() => { finished++; });
   window.state = () => ({ ticks, soon, never, order, fadeEnds, finished, css: x('css'), paused: x('paused'), waapi: wa.currentTime, date: new Date() - t0, isDate: new Date() instanceof Date });
   if (location.search === '?ready') { window.__tw = window.__tw || {}; window.__tw.ready = new Promise((r) => setTimeout(r, 400)).then(() => { window.isReady = true; }); }
+  // three.js is loaded, but the scene is built by a timer.
+  if (location.search === '?late') { window.__THREE__ = '188'; setTimeout(() => { document.body.append(Object.assign(document.createElement('canvas'), { id: 'c' })); }, 500); }
   if (location.search === '?draws') { window.__tw = window.__tw || {}; window.__tw.renderFrame = () => {}; }
 </script>

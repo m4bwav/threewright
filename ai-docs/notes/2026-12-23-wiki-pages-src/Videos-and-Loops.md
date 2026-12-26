@@ -20,6 +20,25 @@ tw video turn/ --out turn3.mp4 --seconds 3 --fps 10 --frames-dir frames
 
 `driver page renderFrame()` means that the page draws each frame itself, through `window.__tw.renderFrame(i, fps)`. That is the best case: frame 17 is the same picture on every run. A page may define `advanceTime(ms)` instead. With neither, `tw` replaces the page's clock (`driver virtual clock`) and steps it.
 
+A page that moves by timers or CSS is stepped too (since 1.48.0): `setTimeout`, `setInterval`, `new Date()`, CSS animations and transitions, and `element.animate()`. This page has a caption that fades in by CSS and a counter on `setInterval`:
+
+```html
+<style>
+  @keyframes in { from { opacity: 0; transform: translateX(-80px); } }
+  h1 { margin: 20px; animation: in 1s ease-out; }
+</style>
+<h1>Frame by frame</h1>
+<p><span id="n">0</span> parts</p>
+<script>
+  let n = 0;
+  setInterval(() => { document.getElementById('n').textContent = ++n; }, 100);
+</script>
+```
+
+![the frames at 0.2, 0.6 and 2 seconds: the caption fades in, the counter stands at 2, 6 and 20](images/stepped-clock.png)
+
+At 0.2, 0.6 and 2 seconds the counter stands at 2, 6 and 20. Record it twice and the two files are the same. The page's time starts with its first frame, so the fade is in the film from its start. Not stepped: `<video>`, `<audio>`, SVG `<animate>`, workers, iframes, and `Math.random()` without a seed.
+
 - Formats: `.mp4`, `.webm`, `.gif` and `.mov`. `--alpha` keeps the background transparent and needs `.webm` or `.mov`.
 - `--frames-dir d` also keeps the PNG frames, which the two checks below read.
 - `--capture canvas` records the canvas without the HTML on top of it.

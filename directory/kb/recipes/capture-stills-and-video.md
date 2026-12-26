@@ -110,7 +110,7 @@ Rules:
 - `new Date()`, `setTimeout` and `setInterval`
 - CSS animations and transitions, and `element.animate()`
 
-A page's time starts with its first frame: timers and CSS animations wait while it loads, except `setTimeout(f, 0)`. An intro fade is therefore in the film from its start. If a page needs its own timer before it is ready, make `window.__tw.ready` wait for it and timers run while tw waits. With `renderFrame()` or `advanceTime()` the page owns its time, and timers and CSS follow the frame.
+A page's time starts with its first frame: timers and CSS animations wait while it loads, except `setTimeout(f, 0)`. An intro fade is therefore in the film from its start. If a page needs its own timer before it is ready, make `window.__tw.ready` wait for it and timers run while tw waits. They also run, for up to a second, when three.js is loaded and no canvas is there yet. With `renderFrame()` or `advanceTime()` the page owns its time, and timers and CSS follow the frame.
 
 Not reached: `<video>` and `<audio>` elements, SVG `<animate>`, workers, pages in an iframe, and `Math.random()` without a seed. The calendar date still is the real one.
 
