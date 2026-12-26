@@ -37,8 +37,7 @@ if (!skip) for (const t of pageTemplates) await generateAssets(t, join(ROOT, t.p
 
 for (const t of pageTemplates) {
   test(`template ${t.name} passes tw check`, { skip, timeout: 300000 }, () => {
-    // On r188 the first WebGPU frame takes longer than the usual second while the other test files run beside this one.
-    const r = tw('check', join(ROOT, t.path), '--json', '--size', '640x360', ...(t.name === 'html-webgpu' ? ['--wait', '6000'] : []));
+    const r = tw('check', join(ROOT, t.path), '--json', '--size', '640x360');
     assert.ok(r.json, r.err || r.out);
     const problems = [...r.json.logs.exceptions, ...r.json.logs.errors, ...r.json.logs.network, ...(r.json.summary.warn || [])];
     assert.equal(r.json.ok, true, problems.join('\n'));
@@ -181,6 +180,9 @@ test('the stepped clock puts each kind of motion where its time says', { skip, t
     assert.ok((await at()).paused > 9.9 && (await at()).paused < 20.1, `a paused animation starts from its own time: ${(await at()).paused}`);
   });
   // A page whose ready promise waits for its own timer still opens.
+  // No canvas on the page: nothing to wait for, so its timers have not moved either.
+  await open('?bare', async (js) => assert.equal((await js('state()')).ticks, 0));
+  await open('?late', async (js) => assert.equal(await js('!!document.querySelector("canvas")'), true, 'a scene that a timer builds is there'));
   await open('?ready', async (js) => assert.equal(await js('window.isReady'), true));
 });
 

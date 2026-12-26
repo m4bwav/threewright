@@ -2,6 +2,7 @@ threewright is installed from the repository, so a version is a git tag (`v1.47.
 
 | Version | Date | What changed |
 |---|---|---|
+| 1.48.1 | 2026-12-25 | `tw video` steps timers and CSS animations, so every take is the same ([Videos and loops](Videos-and-Loops)); 1.48.0 let timers start early on a page without a canvas |
 | 1.47.0 | 2026-12-23 | unknown options are errors; `--max-share`, `--min-share` and `--max-callouts` work; an expression that fails fails its command |
 | 1.46.1 | 2026-12-23 | `tw perf --ab` no longer names a winner between equal pages; `tw size` names the hosts it does not count |
 | 1.46.0 | 2026-12-22 | `tw clearance`: moving things that pass through each other; the game starter's test hooks refuse unknown actions |

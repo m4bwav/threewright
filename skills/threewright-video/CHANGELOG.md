@@ -4,6 +4,10 @@ Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261225-2 · 2026-12-25 · Timers of a page without a canvas wait too (1.48.1)
+- because: the picture of the wiki example showed a counter at 9 where 2 was right; both takes were equal, so the comparison of takes had passed
+- files: scripts/lib/page.mjs (settle), tests/browser.test.mjs, tests/fixtures/pages/page-clock
+
 ### C-20261225-1 · 2026-12-25 · The stepped clock reaches timers and CSS animations
 - because: R-20261225-1
 - files: SKILL.md Step 2; scripts/lib/inject.mjs, scripts/lib/video.mjs, scripts/lib/page.mjs; kb/recipes/capture-stills-and-video.md (What the stepped clock reaches); tests/browser.test.mjs, tests/fixtures/pages/page-clock
