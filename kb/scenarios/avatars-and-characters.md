@@ -34,6 +34,7 @@ template: r3f
 - No dedicated avatar template exists yet. Start from `tw new r3f <dir>` for a React app or `tw new html-importmap <dir>` for vanilla, and add `@pixiv/three-vrm` from there.
 - Load with `GLTFLoader` plus `VRMLoaderPlugin`; call `VRMUtils.rotateVRM0(vrm)` for VRM 0.x models, which face -Z by convention (VRM 1.0 faces +Z).
 - Drive spring bones and any physics-y hair or clothing from a fixed or clamped delta, the same discipline as game physics; a variable `requestAnimationFrame` delta makes spring bones jitter visibly.
+- Soft parts that should wobble like a simulation (belly, ear, tail, jelly) and not swing like a bone: bake them to 6 to 8 morph targets with one damped spring each. The polywright plugin's `soft_modes.py` makes the GLB and `rig.json`; port its small `SoftSprings` class and write the results to `mesh.morphTargetInfluences` (they go below 0 and above 1). Not for contact or fast spins; for hair, spring bones stay the cheaper choice.
 - For crowds or many skinned meshes per avatar (face, hair, clothing layers), merge where the source allows it and use texture atlases; many separate skinned meshes blow a draw-call budget fast.
 - Do not build any pipeline step around a Ready Player Me URL or API; the hosted service is offline. Exported GLBs from before the shutdown still work locally.
 
@@ -52,4 +53,5 @@ template: r3f
 
 ## Notes
 
+- 2026-12-30: the soft-part route was measured outside three.js: 18 to 32 % of a simulated swing left wrong for a walk and a hard landing, against 28 to 100 % for one jiggle bone at its best. The three.js port was not run here. Idea: https://www.reddit.com/r/TopologyAI/comments/1yx6z6k/nextgen_body_physics_on_a_realtime_performance/
 - 2026-09-26: written from the 2026-09-26 research (scenarios-xr-and-testing A10). Avatar-platform closures (Ready Player Me, Union Avatars, Spatial) are recent and the list of "who's alive" is likely to keep changing; re-check before recommending any third-party avatar-creation service.
