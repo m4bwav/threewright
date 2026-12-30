@@ -44,7 +44,7 @@ Cap `renderer.setPixelRatio` at 2 (1.5 or lower on low-end phones), and drop it 
 | remove the 1% that died | `splice(i, 1)` in the loop: 2.7 | `filter`: 0.29; last into the gap: 0.04 |
 | nearest three of 3,000 | `map` and `sort`: 5.4 per query | one pass keeping the best three: 0.04 |
 
-  Removing without keeping the order: walk backwards, `a[i] = a[a.length - 1]; a.pop()`. At 30,000 objects typed arrays do pay (13.7 against 0.3 ms). Moving instances of one `InstancedMesh` every frame, 10,000 on a desktop CPU: an `Object3D` each 1.1 ms, one dummy with `updateMatrix` and `setMatrixAt` 0.57, writing only elements 12 to 14 of each matrix in `instanceMatrix.array` 0.03. The last one is for instances that move without turning or scaling; `instanceMatrix.needsUpdate = true` stays.
+  Removing without keeping the order: walk backwards, `a[i] = a[a.length - 1]; a.pop()`. At 30,000 objects typed arrays do pay (13.7 against 0.3 ms). Moving instances of one `InstancedMesh` every frame, 10,000 on a desktop CPU: an `Object3D` each 1.1 ms, one dummy with `updateMatrix` and `setMatrixAt` 0.57, writing only elements 12 to 14 of each matrix in `instanceMatrix.array` 0.03. The last one is for instances that move without turning or scaling; `instanceMatrix.needsUpdate = true` stays. However you move them, the culling sphere is made at the first draw and does not follow: instances that travel out of it vanish, and raycasts miss them. `frustumCulled = false` brings back the drawing; `computeBoundingSphere()` after moving (0.4 ms for 10,000) also the raycasts.
 
 ## Pitfalls
 

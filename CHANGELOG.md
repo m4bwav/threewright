@@ -4,7 +4,7 @@ Plugin versions. Skill-level changes are in each `skills/*/CHANGELOG.md`; the se
 
 ## 1.49.0 · 2026-12-30
 
-- The performance topic has a measured table of per-frame JavaScript with thousands of objects. `splice` in a loop and `sort` to find the nearest cost milliseconds; typed arrays and timer heaps save hundredths until there are tens of thousands. Moving the instances of an `InstancedMesh` by writing only their positions takes 0.03 ms for 10,000, against 0.57 with a dummy object.
+- The performance topic has a measured table of per-frame JavaScript with thousands of objects. `splice` in a loop and `sort` to find the nearest cost milliseconds; typed arrays and timer heaps save hundredths until there are tens of thousands. Moving the instances of an `InstancedMesh` by writing only their positions takes 0.03 ms for 10,000, against 0.57 with a dummy object. Instances that travel leave their culling sphere behind and vanish; the topic now says so.
 
 ## 1.48.2 · 2026-12-29
 
