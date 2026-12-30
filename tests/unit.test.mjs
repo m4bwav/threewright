@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawn, spawnSync } from 'node:child_process';
+import { createServer } from 'node:http';
 
 import { parseArgs, list, nearest, parseSweep } from '../scripts/lib/args.mjs';
 import { OPTIONS } from '../scripts/tw.mjs';
@@ -523,6 +524,42 @@ test('versions: semver comparison with prereleases', () => {
   assert.equal(compareVersions('10.0.0', '9.9.9'), 1);
   assert.equal(compareVersions('10.0.0-alpha.1', '10.0.0'), -1);
   assert.equal(compareVersions('^0.186.1', '0.186.1'), 0);
+});
+
+test('versions: a package that npm says nothing about is not current', async () => {
+  // A registry of our own: `down` names the packages it has no answer for, everything else is at `latest`
+  const versions = async (down, latest, args) => {
+    const server = createServer((req, res) => {
+      const pkg = decodeURIComponent(req.url.replace(/^\/-\/package\/|\/dist-tags$/g, ''));
+      const ok = req.url.endsWith('/dist-tags') && !down(pkg);
+      res.writeHead(ok ? 200 : 503, { 'content-type': 'application/json' }).end(ok ? JSON.stringify({ latest }) : '{}');
+    });
+    await new Promise((r) => server.listen(0, '127.0.0.1', r));
+    const env = { ...process.env, npm_config_registry: `http://127.0.0.1:${server.address().port}`, npm_config_fetch_retries: '0' };
+    const p = spawn(process.execPath, [join(ROOT, 'scripts/tw.mjs'), 'versions', ...args], { env });
+    let out = '';
+    p.stdout.on('data', (d) => { out += d; });
+    const code = await new Promise((r) => p.on('close', r));
+    server.close();
+    return { code, out, last: out.trim().split('\n').pop() };
+  };
+  const three = (p) => p === 'three';
+  let r = await versions(three, '0.0.1', ['--check']);
+  assert.equal(r.code, 2, r.out);
+  assert.match(r.last, /^NOT CHECKED: npm gave no version for 1 of \d+ packages \(three\)/);
+  assert.doesNotMatch(r.out, /are current with npm/);
+  r = await versions(three, '0.0.1', []);
+  assert.equal(r.code, 0);
+  r = await versions(three, '999.0.0', ['--check', '--json']);
+  assert.equal(r.code, 1, 'a package that is behind is the finding');
+  const report = JSON.parse(r.out);
+  assert.equal(report.unknown, 1);
+  assert.ok(report.behind > 5);
+  r = await versions(three, '999.0.0', ['--check']);
+  assert.match(r.out, /\d+ package\(s\) behind.*\nNOT CHECKED: .*\(three\)/);
+  r = await versions(() => false, '0.0.1', ['--check']);
+  assert.equal(r.code, 0, r.out);
+  assert.match(r.last, /are current with npm$/);
 });
 
 test('eval: renderer, scene and camera come from the page globals, else from __tw.target()', () => {

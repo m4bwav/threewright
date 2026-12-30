@@ -83,7 +83,7 @@ node scripts/tw.mjs vendor site/              # copy the pinned CDN modules the 
 node scripts/tw.mjs shot page/ --out poster.jpg   # .jpg or .webp for a poster image
 node scripts/tw.mjs shot dist/ --out play.png --metrics   # advisory look numbers: entropy, dominant colour, edges, contrast
 node scripts/tw.mjs deprecations             # @deprecated markers in the installed three no rule covers
-node scripts/tw.mjs versions --check         # npm versions vs the knowledge base
+node scripts/tw.mjs versions --check         # npm versions vs the knowledge base (exit 1 behind, 2 npm did not answer)
 node scripts/tw.mjs doctor
 ```
 

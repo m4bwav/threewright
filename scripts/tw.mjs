@@ -142,7 +142,7 @@ Static tools (no browser):
   vendor <dir|page.html> [--offline] [--dry-run]   copy the pinned CDN modules the page imports
                         (and their own imports) into vendor/ and point the import map at them
   templates             list starters and where each was verified
-  versions [--check]    latest npm versions vs the knowledge base and templates
+  versions [--check]    latest npm versions vs the knowledge base and templates; --check exits 1 when one is behind, 2 when npm gave no version
   deprecations [--src node_modules/three] [--all]   @deprecated markers no lint rule covers yet
   doctor                node, chrome, ffmpeg, npm, CDN reach, WebGL and WebGPU in headless Chrome
 Global: --json for machine output; an option tw does not know is an error (exit 2). Image costs use Claude's 28 px patches (TW_IMAGE_TIER=standard
