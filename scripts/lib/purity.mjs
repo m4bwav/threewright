@@ -72,8 +72,18 @@ async function shoot(target, opts, { fps, mode, order, keep = order }) {
     const problems = () => { const l = digestLogs(ctx.logs); return [...l.exceptions, ...l.errors, ...l.network].map((s) => s.split('\n')[0]); };
     const { driver } = await pageDriver(ctx.page, fps), shots = new Map();
     if (driver !== 'renderFrame') throw new Error(`cannot judge ${ctx.url}: it has no window.__tw.renderFrame(i, fps), and a page driven by ${driver === 'clock' ? 'the clock' : 'advanceTime'} only goes forward${problems().map((s) => `\npage problem: ${s}`).slice(0, 3).join('')}`);
+    // Chrome can hand over a picture before it has finished painting an HTML element that turns or grows, a few edge
+    // pixels off and not the same ones each time. Time stands still here, so look again until two in a row are equal.
+    const painted = async (png) => {
+      for (let k = 0; k < 5 && mode !== 'canvas'; k++) {
+        const next = Buffer.from((await ctx.page.send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false })).data, 'base64');
+        if (next.equals(png)) break;
+        png = next;
+      }
+      return png;
+    };
     let done = 0;
-    await captureFrames(ctx, { fps, mode, order, onFrame: (png, i) => { done++; if (keep.includes(i)) shots.set(i, png); } })
+    await captureFrames(ctx, { fps, mode, order, onFrame: async (png, i) => { done++; if (keep.includes(i)) shots.set(i, await painted(png)); } })
       .catch((e) => { throw Object.assign(new Error(`frame ${order[done]}: ${evalMessage(e)}`), { byPage: /^page eval failed/.test(e.message) }); });
     return { shots, url: ctx.url, problems: problems() };
   } finally {

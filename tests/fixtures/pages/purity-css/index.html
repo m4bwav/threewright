@@ -1,16 +1,17 @@
 <!doctype html>
 <!-- harvestwright: threewright-purity-finished-anim https://github.com/RezAIT00/agent-demos tier - 2026-12-30 -->
 <meta charset="utf-8">
-<title>Five bars that move once and stop inside the clip; ?mode=state adds a disc that moves on from the last call</title>
+<title>Five bars and a badge that move once and stop inside the clip; with ?mode=state the disc moves on from the last call</title>
 <style>
   body { margin: 0; background: #123; }
   i { display: block; width: 40px; height: 12px; margin: 4px; background: #fa0; }
   #css { animation: fade 0.6s linear; }
   #change { transition: transform 0.9s linear; }
   #change.in { transform: translateX(90px); }
+  #turn { position: absolute; left: 220px; top: 60px; height: 48px; border-radius: 50%; background: #c35; }
   @keyframes fade { from { opacity: 0; } }
 </style>
-<i id="css"></i><i id="change"></i><i id="script"></i><i id="pair"></i><i id="back"></i>
+<i id="css"></i><i id="change"></i><i id="script"></i><i id="pair"></i><i id="back"></i><i id="turn"></i>
 <canvas width="160" height="60"></canvas>
 <script>
   const $ = (id) => document.getElementById(id), to = (...x) => x.map((v) => ({ transform: `translateX(${v}px)` }));
@@ -21,6 +22,7 @@
   $('pair').animate(to(90, 20), { duration: 400, delay: 900, fill: 'forwards' }); // this one has ended and covers it
   const back = $('back').animate(to(0, 90), { duration: 700, fill: 'both' });    // runs from its end to its start
   back.currentTime = 700; back.playbackRate = -1;
+  $('turn').animate([{ transform: 'scale(0.3) rotate(0deg)' }, { transform: 'scale(1.2) rotate(200deg)' }], { duration: 1650, easing: 'ease-in-out' }); // painted late
   const g = document.querySelector('canvas').getContext('2d'), state = location.search === '?mode=state';
   let x = 0;
   window.__tw = Object.assign(window.__tw || {}, { renderFrame(i, fps) {
