@@ -2,6 +2,10 @@
 
 Plugin versions. Skill-level changes are in each `skills/*/CHANGELOG.md`; the session record is `ai-docs/log/`.
 
+## 1.48.2 · 2026-12-29
+
+- Fixed: `tw versions` said "knowledge base and templates are current with npm" when npm had not answered at all, and `--check` ended with 0. It now names the packages it got no version for, and `--check` exits 2 when nothing is known to be behind but a package was not checked. A package behind is still exit 1. `--json` has a new field `unknown`.
+
 ## 1.48.1 · 2026-12-25
 
 - Fixed: on a page without a canvas, `tw video` of 1.48.0 let timers run for up to 0.7 s of real time before the first frame. A counter on `setInterval` stood at 9 in a frame where 2 was right. Timers run early only when three.js is loaded and has drawn nothing yet, which can mean that a timer builds the scene.
