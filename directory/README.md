@@ -116,6 +116,8 @@ Windows 11 with Chrome 159 on an NVIDIA GPU (r188, 2026-12-21), where the WebGPU
 
 Claude Code: `/plugin marketplace add m4bwav/threewright`, then `/plugin install threewright@threewright`. Other agents: copy `skills/*` into the agent's skill folder, and keep the plugin folder where the skills can find `scripts/`, `kb/` and `templates/` (two levels up from each SKILL.md). For the offline CDN serving and the tests, run `npm install` once in `dev/`; without it, `tw` fetches pinned packages with `npm pack` into its cache.
 
+Google Antigravity: `agy plugin install https://github.com/m4bwav/threewright`.
+
 ## Privacy
 
 threewright has no server and collects nothing. The skills are text files. `tw` runs on your machine: it serves your page from 127.0.0.1 to a headless Chrome it starts with a throwaway profile in the temp folder, and reads the results back. It sends no telemetry and reads no credentials. The environment variables it reads are its own settings (`TW_CACHE`, `TW_CHROME`, `TW_FFMPEG`, `TW_CDN` and similar), browser locations (`CHROME_PATH`, `PLAYWRIGHT_BROWSERS_PATH`), the cache folders and `npm_config_registry`.
