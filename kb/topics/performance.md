@@ -7,7 +7,7 @@ tags: [performance, draw calls, instancedmesh, batchedmesh, budget, pixel ratio,
 applies_to: ">=r183"
 status: current
 renderer: both
-last_verified: 2026-12-14
+last_verified: 2026-12-30
 sources: [ai-docs/research/2026-09-26-games.md, ai-docs/research/2026-09-26-scenarios-xr-and-testing.md, ai-docs/research/2026-09-26-direction.md, https://github.com/mrdoob/slop-newyork]
 related: [instanced-scatter, memory-and-disposal, bundle-size, renderer-choice, adaptive-quality]
 template: html-importmap
@@ -34,6 +34,17 @@ Cap `renderer.setPixelRatio` at 2 (1.5 or lower on low-end phones), and drop it 
 - Shader and pipeline warm-up: call `await renderer.compileAsync(scene, camera)` (non-blocking since r184) before the first visible frame, especially before a title screen or scroll reveal, to avoid a hitch on first use of a material or effect. `compileComputeAsync()` (r186) does the same for compute pipelines.
 - Measure with `renderer.info` rather than guessing: `info.render.calls`, `triangles`, `points`, `lines`, `frame` for WebGLRenderer; `info.render.drawCalls`, `info.compute.calls`, `info.memory` by resource type for WebGPURenderer. Set `info.autoReset = false` and call `info.reset()` once per frame yourself when you render multiple passes and want one accurate count.
 - WebGPURenderer-specific traps: it currently loses to WebGLRenderer on scenes with many unique, unbatched meshes and on first-use pipeline compile (three.js issue 33821, 2026-06-16: about 131 ms first render on WebGL versus about 2,100 ms on WebGPU for one material per mesh; about 16-36x slower material initialization has been reported in other issues). Profile before assuming WebGPU is faster; it wins specifically when work moves to the GPU (compute particles, sorting, culling), not for many small CPU-issued draws.
+- Your own JavaScript per frame, measured 2026-12-30 with 3,000 plain objects in Chrome 159 on a CPU slowed 6 times (ms per frame, or per query in the last row). The shape of the data hardly matters at that size; two habits do:
+
+| Work | As often written | Cheaper |
+|---|---|---|
+| move everything | `{ position: Vector3, ... }` objects: 0.09 | typed arrays: 0.03 |
+| cooldowns | ask every object: 0.03 | heap of due times: 0.02 |
+| heal the 2% that are hurt | ask every object: 0.03 | a list of the hurt ones: 0.003 |
+| remove the 1% that died | `splice(i, 1)` in the loop: 2.7 | `filter`: 0.29; last into the gap: 0.04 |
+| nearest three of 3,000 | `map` and `sort`: 5.4 per query | one pass keeping the best three: 0.04 |
+
+  Removing without keeping the order: walk backwards, `a[i] = a[a.length - 1]; a.pop()`. At 30,000 objects typed arrays do pay (13.7 against 0.3 ms). Moving instances of one `InstancedMesh` every frame, 10,000 on a desktop CPU: an `Object3D` each 1.1 ms, one dummy with `updateMatrix` and `setMatrixAt` 0.57, writing only elements 12 to 14 of each matrix in `instanceMatrix.array` 0.03. The last one is for instances that move without turning or scaling; `instanceMatrix.needsUpdate = true` stays.
 
 ## Pitfalls
 
@@ -61,6 +72,7 @@ Cap `renderer.setPixelRatio` at 2 (1.5 or lower on low-end phones), and drop it 
 
 ## Notes
 
+- 2026-12-30: the table of per-frame JavaScript costs. The question came from Richard Fabian, *Data-Oriented Design* (2018), ch. 3, 6, 7; the numbers are ours: Node 24 at 200 to 100,000 objects, then Chrome 159 at 500, 3,000 and 30,000 with another seed, and three 0.188.0 for the instances. The book keeps timers in a sorted list; here that saved 0.005 ms.
 - 2026-09-26: written from the games research (sections 2.1, 3) and the scenarios research (section B5), with the WebGPU-versus-WebGL performance numbers from the direction research (section 3.5, three.js issues 30560, 31055, 33821).
 - 2026-11-19: bottleneck test order and ms-not-fps from Real-Time Rendering 4e §18.2-18.3 (round 6 books track); `MeshBasicMaterial` and `setPixelRatio` checked in three 0.186.1.
 - 2026-10-25: LOD switching by projected size with the 2-pixel rule (CGPP 3e §25.4, round 2 books track); `LOD.addLevel` hysteresis checked in three 0.186.1.

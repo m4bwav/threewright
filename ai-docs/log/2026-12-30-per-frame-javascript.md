@@ -1,0 +1,3 @@
+## [2026-12-30] change | What per-frame JavaScript costs with thousands of objects (1.49.0)
+
+Question from Richard Fabian, *Data-Oriented Design* (2018): does the shape of the data matter in a browser game? Five jobs, each written two to four ways, in Node 24 (200 to 100,000 objects) and, with another seed, in Chrome 159 at full speed and slowed 6 times (500, 3,000, 30,000). Below 10,000 objects only `splice` in a loop and sorting for the nearest cost anything. The table is in `kb/topics/performance.md`. Not measured: Safari, Firefox, a real phone, and what the rewritten instance buffer costs to upload.
