@@ -60,7 +60,12 @@ export async function captureFrames(ctx, { frames, fps, mode = 'page', onFrame, 
   // Frame 0 is the state at t = start; the settle step already ran one frame.
   if (start > 0 && driver === 'clock') await page.eval(`window.__tw.advance(${start * 1000}), true`);
   if (start > 0 && driver === 'advanceTime') await page.eval(`Promise.resolve(window.advanceTime(${start * 1000})).then(() => true)`);
+  let far = -1; // the last frame the clock has been at
   for (const i of order) {
+    // Out of order the clock still goes there frame by frame, so what a timer or the end of an animation starts on
+    // the way begins in the frame it begins in when the clip plays.
+    if (driver === 'renderFrame') while (far < i - 1) await page.eval(`window.__tw.sideTo(${++far * dt}), window.__tw.nextFrame()`);
+    far = Math.max(far, i);
     let png;
     if (mode === 'canvas') {
       const url = await page.eval(`(async () => { const n = window.__tw.screenRenders; ${stepJs(i)} return window.__tw.capture('image/png', undefined, n); })()`);

@@ -68,7 +68,7 @@ for (const [mode, code, say, frames] of [
   });
 }
 
-test('tw purity: a CSS animation, a transition or element.animate() that ends inside the clip is not carried state, and hides none', { skip, timeout: 250000 }, () => {
+test('tw purity: a CSS animation, a transition or element.animate() that starts or ends inside the clip is not carried state, and hides none', { skip, timeout: 250000 }, () => {
   const page = join(ROOT, 'tests/fixtures/pages/purity-css/index.html');
   let r = runOn(page, '', '--samples', '20');
   assert.equal(r.status, 0, r.stdout + r.stderr);

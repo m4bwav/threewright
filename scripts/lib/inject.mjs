@@ -232,6 +232,8 @@ function pageMain(cfg) {
     }
     // For pages that draw themselves: the frame's time in ms, any order.
     T.sideTo = (ms) => { if (top) { stepSide(ms - side, false); side = ms; adopt(); } };
+    // The browser's own next frame, in which it sends the events of animations that have ended.
+    T.nextFrame = () => new Promise((done) => realRaf(() => done(true)));
     // Wait for `until()` or `ms` of real time. A page that is still not there after 300 ms may be waiting
     // for its own timers, so they run in real time until it is.
     T.waitFor = (until, ms) => new Promise((done) => {

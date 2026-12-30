@@ -203,6 +203,9 @@ test('a page that draws its own frames gets its CSS and timers at the frame time
       __tw.sideTo(0); const a = document.body.animate({ opacity: [1, 1] }, 625); a.playbackRate = 1.5; __tw.sideTo(0);
       for (const f of [i, 5]) __tw.sideTo(f * (1000 / 12)); if (a.playState !== 'finished') out.push(i); a.cancel(); } return out; })()`);
     assert.deepEqual(hung, [], 'first frames after which it still runs on frame 5');
+    // What the page has cancelled since it ended stays cancelled.
+    assert.equal(await ctx.page.eval(`(() => { __tw.sideTo(0); const a = document.body.animate({ opacity: [0, 1] }, 100);
+      for (const t of [0, 200]) __tw.sideTo(t); a.cancel(); __tw.sideTo(50); return a.playState; })()`), 'idle');
   } finally { await ctx.close(); }
 });
 
