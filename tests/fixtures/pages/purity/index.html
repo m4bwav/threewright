@@ -6,17 +6,21 @@
 <script>
   const mode = new URLSearchParams(location.search).get('mode') || 'pure';
   const g = document.querySelector('canvas').getContext('2d');
-  let x = 0, last = 0, hot = false, calls = 0;
+  let x = 0, last = 0, hot = false, calls = 0, ready = false, built = false, paint = '#fc4';
   function renderFrame(i, fps) {
     const t = i / fps, want = 80 + 60 * Math.sin(t * 3);
     calls++;
     if (mode === 'order' && calls === 1 && i > 0) throw new Error('frame 0 has to come first');
     if (t > 1) hot = true;
+    if (i === 0) ready = true;                                         // setup: every later frame needs what frame 0 did
+    if (t >= 0.5 && t < 1) built = true;                               // chapter: built in the second, on stage in the third too
+    if (mode === 'window' && t > 0.65 && t < 0.85) paint = '#4cf';     // window: a colour changed for good
     x = mode === 'smooth' || mode === 'both' ? x + (want - x) * 0.1 : mode === 'still' ? 80 : want; // smooth: moves on from the last call
     g.fillStyle = '#123';
     g.fillRect(0, 0, 160, 90);
-    g.fillStyle = mode === 'latch' && hot ? '#f42' : '#fc4';           // latch: set once, never cleared
-    g.beginPath(); g.arc(x, 30, 12, 0, 7); g.fill();
+    g.fillStyle = mode === 'latch' && hot ? '#f42' : paint;            // latch: set once, never cleared
+    g.beginPath(); if (mode !== 'setup' || ready) g.arc(x, 30, 12, 0, 7); g.fill();
+    if (mode === 'chapter' && built && t >= 0.5) g.fillRect(4, 4, 14, 14);
     g.fillStyle = '#456';
     g.fillRect((mode === 'stale' ? last : x) - 12, 70, 24, 4);         // stale: the shadow is one call late
     if (mode === 'step') { g.fillStyle = `rgb(${100 + calls % 2} 90 90)`; g.fillRect(0, 0, 1, 1); } // step: one pixel, one step off, as GPU rounding is

@@ -91,7 +91,8 @@ Verify a page (file, folder with index.html, or URL); text first, images on requ
                         __tw.renderAudio(seconds, sampleRate) WAV [--sample-rate 48000 --keep-wav])
   purity <page> --seconds 5 --fps 30 [--samples 12] [--seed 1] [--tol 1] [--out dir]
                         does a frame depend on the ones before it? pages with __tw.renderFrame(i, fps) only: renders the
-                        clip in play order, then sample frames out of order on a fresh page, and compares the pixels;
+                        clip in play order, then sample frames from the last to the first on a fresh page, and compares
+                        the pixels (CSS motion and timers are told apart in two more runs: about twice the time);
                         exits 1 and names the frames that differ, 2 when it could not judge
   --actions "key KeyW 500; click 480,270; drag 100,100 300,120; wheel 480,270 -120; type hi; wait 500"
                         input sent before check, shot, sheet or video measures or captures

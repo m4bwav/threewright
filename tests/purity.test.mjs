@@ -57,6 +57,10 @@ for (const [mode, code, say, frames] of [
   ['pure', 0, /result: OK 20 sampled/],
   ['smooth', 1, /result: FAIL \d+ of 20 sampled frames depend on what was rendered before/, (f) => f.length > 15],
   ['latch', 1, /result: FAIL/, (f) => f.join() === '0,1,2,3,4,5,6,7,8,9,10'], // right after the flag is set, wrong before it
+  // Frames that need an earlier one to have been drawn: a set-up in frame 0, an object built in frames 5 to 9, a colour set in 7 and 8.
+  ['setup', 1, /result: FAIL 19 of 20/, (f) => f.join() === '1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19'],
+  ['chapter', 1, /result: FAIL 10 of 20/, (f) => f.join() === '10,11,12,13,14,15,16,17,18,19'],
+  ['window', 1, /result: FAIL 18 of 20/, (f) => !f.includes(7) && !f.includes(8)],
   ['noise', 1, /does not repeat itself either \(up to [1-3] of 255\).*not carried state/, (f) => f.length === 20],
   ['both', 1, /note: the play order does not repeat itself exactly/, (f) => f.length > 15],
 ]) {
@@ -73,9 +77,11 @@ test('tw purity: a CSS animation, a transition or element.animate() that starts 
   let r = runOn(page, '', '--samples', '8'); // the clock has to go through the frames that are left out
   assert.equal(r.status, 0, r.stdout + r.stderr);
   assert.match(r.stdout, /result: OK 8 sampled/);
-  r = runOn(page, 'state', '--samples', '20');
-  assert.equal(r.status, 1, r.stdout + r.stderr);
-  assert.match(r.stdout, /result: FAIL \d+ of 20 sampled frames depend on what was rendered before/);
+  for (const mode of ['state', 'class']) { // state: in the drawing; class: in a transition that the drawing sets off
+    r = runOn(page, mode, '--samples', '8');
+    assert.equal(r.status, 1, mode + r.stdout + r.stderr);
+    assert.match(r.stdout, /result: FAIL \d+ of 8 sampled frames depend on what was rendered before/);
+  }
 });
 
 test('tw purity: --tol lets noise pass, one step of 255 passes unless it is 0, and what it could not judge is never a pass', { skip, timeout: 900000 }, () => {
