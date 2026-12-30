@@ -4,6 +4,11 @@ Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261230-1 · 2026-12-30 · What per-frame JavaScript costs with thousands of objects
+- because: measured here on a question from Richard Fabian, *Data-Oriented Design* (2018)
+- files: kb/topics/performance.md (Essentials, Notes)
+- Two habits cost milliseconds (`splice` in a loop, sorting to find the nearest), and the rewrites agents like to offer (typed arrays, timer heaps) save hundredths below 10,000 objects. Also the cheapest way to move the instances of an `InstancedMesh`.
+
 ### C-20261222-2 · 2026-12-22 · checklist line 14d, nothing passes through
 - because: `tw check` and `tw feel` pass a character that sinks into a prop; idea from https://www.theluckystrike.co.uk/writing/duck-down
 - files: references/done-checklist.md

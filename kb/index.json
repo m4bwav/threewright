@@ -438,7 +438,7 @@
    "applies_to": ">=r183",
    "status": "current",
    "renderer": "both",
-   "last_verified": "2026-12-14",
+   "last_verified": "2026-12-30",
    "template": "html-importmap",
    "sections": [
     "Essentials",
@@ -446,7 +446,7 @@
     "Verify",
     "Notes"
    ],
-   "bytes": 14338
+   "bytes": 16200
   },
   {
    "slug": "post-processing",
