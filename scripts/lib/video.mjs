@@ -62,8 +62,8 @@ export async function captureFrames(ctx, { frames, fps, mode = 'page', onFrame, 
   if (start > 0 && driver === 'advanceTime') await page.eval(`Promise.resolve(window.advanceTime(${start * 1000})).then(() => true)`);
   let far = -1; // the last frame the clock has been at
   for (const i of order) {
-    // Out of order the clock still goes there frame by frame, so what a timer or the end of an animation starts on
-    // the way begins in the frame it begins in when the clip plays.
+    // The clock goes through the frames that are left out too, so what a timer or the end of an animation starts there
+    // begins in the frame it begins in when the clip plays.
     if (driver === 'renderFrame') while (far < i - 1) await page.eval(`window.__tw.sideTo(${++far * dt}), window.__tw.nextFrame()`);
     far = Math.max(far, i);
     let png;

@@ -1,15 +1,12 @@
-## [2026-12-30] change | tw purity: an animation that starts or ends inside the clip is not carried state
+## [2026-12-30] change | tw purity: an animation that ends inside the clip is not carried state
 
-The stepped clock forgot a CSS or Web animation once it had ended, so an earlier frame rendered after it showed the animation at its end. `tw purity` renders out of order and blamed the page. The clock now keeps when each one ended, and a step back sets it running again from there. `tw video` only goes forward and was never affected: 358 frames of seven clips are the same files before and after.
+`tw purity` blamed pages whose CSS animation, transition or `element.animate()` starts or ends inside the clip. Three causes, all mended:
 
-A second cause gave the same false alarm: Chrome can hand over a screenshot before it has finished painting an HTML element that turns or grows. The first screenshot after a step was not final in 24 of 120 frames, the second always was. `tw purity` now takes screenshots of a sampled frame until two in a row are equal.
+- The second run took the clock back and forth with the samples. An animation that had ended stayed at its end, and one that a page timer starts began too late. Now the clock goes forward, frame by frame, in both runs. Only the drawing is out of order: on the second page each sample is drawn right after some other frame. Timers, events and changes for good (an element removed) are then the same in both runs.
+- Chrome can hand over a screenshot before it has finished painting an HTML element that turns or grows. The first screenshot after a step was not final in 24 of 120 frames, the second always was. A sampled frame is now looked at until two screenshots in a row are equal.
+- An animation could start again after its end, in `tw video` too. 1100 + 1300 ms end at 2400.0000000000005, so a frame at 2400 just missed the end. Chrome counts an animation as over from 0.001 ms before its end, and `finish()` from there does not last when the film's clock is ahead of real time. On a test page the medal was gone from every frame after its end at 10, 12.5 and 15 fps, and right at 20, 24, 25 and 30. The clock now counts the last 0.002 ms as the end.
 
-A third cause: the jump to the last sample. An animation that one of the page's own timers starts at 0.25 s began at the end of the jump, so 16 of 20 frames of a test page were blamed. Out of order, the clock now goes frame by frame to every frame it has not been at yet; only the drawing is left out.
-
-What is still blamed, and why it stays so:
-
-- A page that changes itself for good at some time (an element removed, a number counted up by `setInterval`, `commitStyles()` and `cancel()`). That is state, and going back does not undo it.
-- An animation started from an `animationend` or `finish` event. The event comes again when the clock goes back and passes the end a second time, so the animation starts twice. The recipe `capture-stills-and-video` says what to do instead. Holding the second event back would mean wrapping `Element.prototype.animate`, for a rare case.
+A first design rewound ended animations instead. It was dropped: events came twice, removed elements stayed away, and Chrome paints some edges differently after an animation has been back and forth.
 
 Older faults of `tw video`, seen on the way and still open:
 

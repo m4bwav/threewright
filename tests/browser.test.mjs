@@ -192,20 +192,15 @@ test('a page that draws its own frames gets its CSS and timers at the frame time
   const ctx = await openPage(join(ROOT, 'tests/fixtures/pages/page-clock') + '?draws', { clock: true, size: '320x180' });
   try {
     await ctx.settle();
-    const seen = {}, order = [11, 3, 1, 2, 0]; // #fade lasts 0.8 s: over on frame 11, on its way again on the others
-    await captureFrames(ctx, { fps: 10, order, onFrame: async (_, i) => { seen[i] = [(await ctx.page.eval('state()')).css, Number(await ctx.page.eval('getComputedStyle(document.getElementById("fade")).opacity'))]; } });
-    for (const i of order) {
-      assert.ok(Math.abs(seen[i][0] - i * 10) < 0.01, `frame ${i}: ${seen[i]}`);
-      assert.ok(Math.abs(seen[i][1] - Math.min(1, i / 8)) < 0.01, `frame ${i}, the fade: ${seen[i]}`);
-    }
-    // 625 ms at 1.5 times the speed end on frame 5 at 12 fps, whichever later frame came first: rounding must not decide.
-    const hung = await ctx.page.eval(`(() => { const out = []; for (let i = 6; i <= 80; i++) {
-      __tw.sideTo(0); const a = document.body.animate({ opacity: [1, 1] }, 625); a.playbackRate = 1.5; __tw.sideTo(0);
-      for (const f of [i, 5]) __tw.sideTo(f * (1000 / 12)); if (a.playState !== 'finished') out.push(i); a.cancel(); } return out; })()`);
-    assert.deepEqual(hung, [], 'first frames after which it still runs on frame 5');
-    // What the page has cancelled since it ended stays cancelled.
-    assert.equal(await ctx.page.eval(`(() => { __tw.sideTo(0); const a = document.body.animate({ opacity: [0, 1] }, 100);
-      for (const t of [0, 200]) __tw.sideTo(t); a.cancel(); __tw.sideTo(50); return a.playState; })()`), 'idle');
+    const seen = {};
+    await captureFrames(ctx, { frames: 4, fps: 10, order: [3, 1, 2, 0], onFrame: async (_, i) => { seen[i] = (await ctx.page.eval('state()')).css; } });
+    for (const i of [0, 1, 2, 3]) assert.ok(Math.abs(seen[i] - i * 10) < 0.01, `frame ${i}: ${seen[i]}`);
+    // An end that a frame misses in the last digits, reached faster than real time: forwards, and backwards from 700 ms.
+    const ends = await ctx.page.eval(`(async () => { __tw.sideTo(0); const on = document.body.animate({ opacity: [1, 1] }, { delay: 1100, duration: 1300 });
+      const back = document.body.animate({ opacity: [1, 1] }, 700); back.currentTime = 700; back.playbackRate = -1;
+      for (let i = 0; i <= 73; i++) { __tw.sideTo(i * (1000 / 30)); if (i === 22 || i === 73) await __tw.nextFrame(), await __tw.nextFrame(); }
+      return [on.playState, on.currentTime.toFixed(2), back.playState, back.currentTime.toFixed(2)].join(); })()`);
+    assert.equal(ends, 'finished,2400.00,finished,0.00', 'an animation that has ended starts again');
   } finally { await ctx.close(); }
 });
 

@@ -152,7 +152,7 @@ function pageMain(cfg) {
     // page draws through renderFrame() or advanceTime(). Before the first step both stand still, so nothing depends
     // on how long the page took to load. Iframes keep the browser's timers: nothing steps them.
     let side = 0, stepping = false, tid = 0;
-    const timers = new Map(), rates = new Map(), ended = new Map(), pausedAt = new WeakMap();
+    const timers = new Map(), rates = new Map(), pausedAt = new WeakMap();
     const top = window.parent === window;
     const real = { setTimeout: window.setTimeout.bind(window) };
     const fire = (id, t) => {
@@ -190,37 +190,23 @@ function pageMain(cfg) {
         a.playbackRate = 0;
         a.currentTime = at;
         rates.set(a, rate);
-        ended.delete(a);
       }
     };
-    const stopOf = (a, rate) => (rate < 0 ? 0 : a.effect.getComputedTiming().endTime);
-    const hair = 1e-6; // ms: a frame that falls on an end can miss it in the last digits, one way or the other
-    const moveAnimations = (ms, clock) => {
-      const to = side + ms;
+    // 1100 + 1300 ms end at 2400.0000000000005, so a frame at 2400 just misses the end. Chrome holds an animation to be
+    // over from 0.001 ms before its end, and finish() from there does not last: it runs again, and was taken for a new one.
+    const hair = 0.002;
+    const moveAnimations = (ms) => {
       for (const [a, rate] of [...rates]) {
         if (a.playState === 'idle' || a.playState === 'finished') { rates.delete(a); continue; }
         if (a.playState !== 'running' || !a.effect) continue;
-        const at = Number(a.currentTime) + ms * rate, stop = stopOf(a, rate);
-        if (rate > 0 ? at >= stop - hair : rate < 0 && at <= hair && ms > 0) {
-          rates.delete(a); a.playbackRate = rate; a.finish();
-          if (!clock) ended.set(a, [rate, to - (at - stop) / rate]); // when it ended, for a step back
-        } else a.currentTime = at;
-      }
-      // A step back, as tw purity makes: what ended after this time is running again.
-      if (ms < 0) for (const [a, [rate, when]] of [...ended]) {
-        a.persist(); // or the browser drops it for good once a later animation covers it
-        if (to >= when - hair) continue;
-        ended.delete(a);
-        if (a.playState !== 'finished' || !a.effect) continue; // the page has stopped it or started it again
-        a.playbackRate = 0;
-        a.currentTime = stopOf(a, rate) + (to - when) * rate;
-        rates.set(a, rate);
+        const at = Number(a.currentTime) + ms * rate, end = a.effect.getComputedTiming().endTime;
+        if (rate > 0 ? at >= end - hair : rate < 0 && at <= hair && ms > 0) { rates.delete(a); a.playbackRate = rate; a.finish(); } else a.currentTime = at;
       }
     };
     const stepSide = (ms, clock) => {
       stepping = true;
       adopt();
-      moveAnimations(ms, clock);
+      moveAnimations(ms);
       if (ms > 0) runTimers(side + ms, clock);
     };
     if (top) {
@@ -230,7 +216,8 @@ function pageMain(cfg) {
       const watch = () => { adopt(); realRaf(watch); };
       realRaf(watch);
     }
-    // For pages that draw themselves: the frame's time in ms, any order.
+    // For pages that draw themselves: the frame's time in ms. Going back moves what still runs, but an animation that
+    // has ended stays at its end.
     T.sideTo = (ms) => { if (top) { stepSide(ms - side, false); side = ms; adopt(); } };
     // The browser's own next frame, in which it sends the events of animations that have ended.
     T.nextFrame = () => new Promise((done) => realRaf(() => done(true)));

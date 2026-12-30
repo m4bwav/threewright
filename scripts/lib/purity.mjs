@@ -4,8 +4,10 @@
 // in another order on a fresh page and compare the pixels.
 //
 // Play order first, every frame up to the last sample, as tw video captures them, so carried state builds up. Then the
-// samples alone, out of order, on a fresh page. A frame that differs depends on its past, or the page does not repeat
-// itself at all; the play order once more on a third page tells which: carried state repeats exactly, noise does not.
+// samples alone on a fresh page, each drawn right after some other frame. A frame that differs depends on its past, or
+// the page does not repeat itself at all; the play order once more on a third page tells which: carried state repeats
+// exactly, noise does not. Only the drawing is out of order. The clock goes forward every time, because CSS animations,
+// timers and their events are part of the film and cannot be taken back.
 // (Rendering one frame twice in a row cannot tell: a page that adds something per call changes then too.)
 
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -64,14 +66,17 @@ export function formatPurity(r) {
   ].join('\n');
 }
 
-// Render these frames in this order on a page of its own and keep the wanted ones.
-async function shoot(target, opts, { fps, mode, order, keep = order }) {
+// Render these frames in this order on a page of its own and keep the wanted ones. `before` names the frame to draw
+// right before each of them, at the same moment of the clock.
+async function shoot(target, opts, { fps, mode, order, keep = order, before }) {
   const ctx = await openPage(target, { ...opts, clock: true });
   try {
     await ctx.settle({ wait: 0 });
     const problems = () => { const l = digestLogs(ctx.logs); return [...l.exceptions, ...l.errors, ...l.network].map((s) => s.split('\n')[0]); };
     const { driver } = await pageDriver(ctx.page, fps), shots = new Map();
     if (driver !== 'renderFrame') throw new Error(`cannot judge ${ctx.url}: it has no window.__tw.renderFrame(i, fps), and a page driven by ${driver === 'clock' ? 'the clock' : 'advanceTime'} only goes forward${problems().map((s) => `\npage problem: ${s}`).slice(0, 3).join('')}`);
+    if (before) await ctx.page.eval(`(() => { const tw = window.__tw, draw = tw.renderFrame, before = ${JSON.stringify(before)};
+      tw.renderFrame = async (i, fps) => { await draw.call(tw, before[i], fps); return draw.call(tw, i, fps); }; })()`);
     // Chrome can hand over a picture before it has finished painting an HTML element that turns or grows, a few edge
     // pixels off and not the same ones each time. Time stands still here, so look again until two in a row are equal.
     const painted = async (png) => {
@@ -106,11 +111,13 @@ export async function cmdPurity(a, print, pageOpts) {
   // One step of 255 on a stray pixel is rounding on the GPU: a page that carries nothing showed it between two equal runs.
   const tol = num('tol', 1, (v) => v >= 0 && v < 255, 'a channel difference from 0 to 254');
   if (frames < 2) throw new Error('a clip of one frame has no order to test');
-  const rng = makeRng(seed), picked = pickFrames(frames, samples, rng), order = scramble(picked, rng);
+  const rng = makeRng(seed), picked = pickFrames(frames, samples, rng), mix = scramble(picked, rng);
+  // Drawn right before each sample: its neighbour in a shuffled order; the last before the first, the first before the last.
+  const before = Object.fromEntries(mix.map((f, k) => [f, f ? mix[k - 1] ?? 0 : frames - 1])), order = picked.flatMap((f) => [before[f], f]);
   const run = (o) => shoot(a._[1], pageOpts(a), { fps, mode: a.capture || 'page', ...o }), upTo = (f) => Array.from({ length: f + 1 }, (_, i) => i);
 
   const play = await run({ order: upTo(frames - 1), keep: picked });
-  const mixed = await run({ order }).catch((e) => {
+  const mixed = await run({ order: picked, before }).catch((e) => {
     if (!e.byPage) throw e;
     process.exitCode = 1;
     throw new Error(`FAIL the clip renders in play order but not in the order ${order.slice(0, 12).join(' ')}: ${e.message}`);
