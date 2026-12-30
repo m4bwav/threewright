@@ -70,9 +70,9 @@ for (const [mode, code, say, frames] of [
 
 test('tw purity: a CSS animation, a transition or element.animate() that starts or ends inside the clip is not carried state, and hides none', { skip, timeout: 250000 }, () => {
   const page = join(ROOT, 'tests/fixtures/pages/purity-css/index.html');
-  let r = runOn(page, '', '--samples', '20');
+  let r = runOn(page, '', '--samples', '8'); // the clock has to go through the frames that are left out
   assert.equal(r.status, 0, r.stdout + r.stderr);
-  assert.match(r.stdout, /result: OK 20 sampled/);
+  assert.match(r.stdout, /result: OK 8 sampled/);
   r = runOn(page, 'state', '--samples', '20');
   assert.equal(r.status, 1, r.stdout + r.stderr);
   assert.match(r.stdout, /result: FAIL \d+ of 20 sampled frames depend on what was rendered before/);
