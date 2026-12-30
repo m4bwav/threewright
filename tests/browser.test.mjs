@@ -192,9 +192,17 @@ test('a page that draws its own frames gets its CSS and timers at the frame time
   const ctx = await openPage(join(ROOT, 'tests/fixtures/pages/page-clock') + '?draws', { clock: true, size: '320x180' });
   try {
     await ctx.settle();
-    const seen = {};
-    await captureFrames(ctx, { frames: 4, fps: 10, order: [3, 1, 2, 0], onFrame: async (_, i) => { seen[i] = (await ctx.page.eval('state()')).css; } });
-    for (const i of [0, 1, 2, 3]) assert.ok(Math.abs(seen[i] - i * 10) < 0.01, `frame ${i}: ${seen[i]}`);
+    const seen = {}, order = [11, 3, 1, 2, 0]; // #fade lasts 0.8 s: over on frame 11, on its way again on the others
+    await captureFrames(ctx, { fps: 10, order, onFrame: async (_, i) => { seen[i] = [(await ctx.page.eval('state()')).css, Number(await ctx.page.eval('getComputedStyle(document.getElementById("fade")).opacity'))]; } });
+    for (const i of order) {
+      assert.ok(Math.abs(seen[i][0] - i * 10) < 0.01, `frame ${i}: ${seen[i]}`);
+      assert.ok(Math.abs(seen[i][1] - Math.min(1, i / 8)) < 0.01, `frame ${i}, the fade: ${seen[i]}`);
+    }
+    // 625 ms at 1.5 times the speed end on frame 5 at 12 fps, whichever later frame came first: rounding must not decide.
+    const hung = await ctx.page.eval(`(() => { const out = []; for (let i = 6; i <= 80; i++) {
+      __tw.sideTo(0); const a = document.body.animate({ opacity: [1, 1] }, 625); a.playbackRate = 1.5; __tw.sideTo(0);
+      for (const f of [i, 5]) __tw.sideTo(f * (1000 / 12)); if (a.playState !== 'finished') out.push(i); a.cancel(); } return out; })()`);
+    assert.deepEqual(hung, [], 'first frames after which it still runs on frame 5');
   } finally { await ctx.close(); }
 });
 
