@@ -2,6 +2,10 @@
 
 Plugin versions. Skill-level changes are in each `skills/*/CHANGELOG.md`; the session record is `ai-docs/log/`.
 
+## 1.49.0 · 2026-12-30
+
+- The performance topic has a measured table of per-frame JavaScript with thousands of objects. `splice` in a loop and `sort` to find the nearest cost milliseconds; typed arrays and timer heaps save hundredths until there are tens of thousands. Moving the instances of an `InstancedMesh` by writing only their positions takes 0.03 ms for 10,000, against 0.57 with a dummy object. Instances that travel leave their culling sphere behind and vanish; the topic now says so.
+
 ## 1.48.2 · 2026-12-29
 
 - Fixed: `tw versions` said "knowledge base and templates are current with npm" when npm had not answered at all, and `--check` ended with 0. It now names the packages it got no version for, and `--check` exits 2 when nothing is known to be behind but a package was not checked. A package behind is still exit 1. `--json` has a new field `unknown`.
