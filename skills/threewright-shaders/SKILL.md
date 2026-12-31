@@ -36,6 +36,7 @@ New effects default to TSL on WebGPURenderer: it compiles to WGSL or GLSL and ru
 - Procedural terrain: erode the fBm heightfield before shading (stream power with multiple-flow-direction drainage, then a talus pass; fractalwright `FW terrain --erode` does it in numpy and writes a heightmap to load), and pin sea cells at height <= 0 with a coast signed distance field so shore shading and foam have one source. Unverified in three.js here (2026-12-03).
 - Pencil hatching that does not swim when the camera turns (held paper axes, depth-nested stroke pitch; core measured in three.js, swim 0.06 against 0.44): [references/pencil-hatching.md](references/pencil-hatching.md).
 - Dissolve one image into another behind a noisy ripple from the tap point: normalise by the farthest corner from the tap, keep the push shorter than the distance to it, make both end frames exact (`TW kb show tap-ripple-image-transition --section Code`).
+- Smoke, dust or mist on the ground that things stir up and wade in: a flat 2D fluid whose thick places stand higher, drawn by a short raymarch that stops at the scene's depth (`TW kb show ground-smoke-from-flat-fluid --section Code`).
 - Keep the old look reproducible: `TW shot <page> --out before.png --size 640x360` before changing a material.
 
 ## Step 3: verify

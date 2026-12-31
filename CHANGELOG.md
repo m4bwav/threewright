@@ -2,6 +2,10 @@
 
 Plugin versions. Skill-level changes are in each `skills/*/CHANGELOG.md`; the session record is `ai-docs/log/`.
 
+## 1.50.0 · 2026-12-31
+
+- New recipe, `ground-smoke-from-flat-fluid`: dust, mist or dry-ice smoke that a moving object stirs up, with depth. A flat 2D fluid carries it; thick places stand higher while drawing, so pillars and people wade in it and stand before or behind it. Movers give off smoke or clear a lane in mist. 0.3 to 0.5 ms at 1280 x 720 on a desktop card.
+
 ## 1.49.1 · 2026-12-30
 
 - Knowledge base, avatars and characters: soft parts that wobble like a simulation, as morph targets with springs (baked by polywright 1.9.0).
