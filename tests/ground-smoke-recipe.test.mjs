@@ -1,7 +1,8 @@
 // harvestwright: nicoptere-flat-smoke https://barradeau.com/2026/smoke/ tier - 2026-12-31
 // Runs the page of kb/recipes/ground-smoke-from-flat-fluid.md in headless Chrome: the light through even smoke
 // follows the formula, a pillar stands before, behind and in the smoke as it should, fading does not depend on the
-// frame rate, the pressure does its work, and a minute of the demo stays calm. An edited copy that walks on
+// frame rate and hardly how much smoke there is, the pressure does its work, a mover can clear a lane in mist, bad
+// movers do no harm, and a minute of the demo stays calm. An edited copy that walks on
 // past the scene's depth fails the order check.
 // `node tests/ground-smoke-recipe.test.mjs --report` prints the numbers quoted in the entry.
 import { test } from 'node:test';
@@ -82,6 +83,26 @@ function probe(quick) {
   let top = 0, thick = 0; for (let s = 0; s < 60; s++) { for (let i = 0; i < 60; i++) step(1 / 60); const b = half(smoke.state); for (let i = 0; i < b.length; i += 4) { top = Math.max(top, Math.hypot(b[i], b[i + 1])); thick = Math.max(thick, b[i + 2]); if (!Number.isFinite(b[i] + b[i + 2])) top = Infinity; } }
   out.top = +top.toFixed(2); out.thick = +thick.toFixed(2);
 
+  // Smoke in the square after 20 s of the demo's path, over what was given off and has not faded, at several step rates.
+  const ideal = (T) => 1.6 * Math.PI * 0.49 * (1 - Math.exp(-smoke.fade * T)) / smoke.fade, cell = (smoke.size / n) ** 2;
+  const drive = (hz) => { smoke.clear(); const f = (t) => [4.4 * Math.sin(t * 0.7), 2.8 * Math.sin(t * 1.4)]; for (let i = 0; i < 20 * hz; i++) { const [x0, z0] = f(i / hz), [x, z] = f((i + 1) / hz); smoke.update(1 / hz, [{ x, z, vx: (x - x0) * hz, vz: (z - z0) * hz, radius: 0.7, smoke: 1.6 }]); } return +(total() * cell / ideal(20)).toFixed(2); };
+  out.rate = {}; for (const hz of [20, 24, 30, 60, 120]) out.rate[hz] = drive(hz);
+
+  // Mist that lies: a mover that takes smoke away leaves a lane, and what is beside the lane stays.
+  smoke.lay(0.5); const fades = smoke.fade; smoke.fade = 0; for (let i = 0; i < 120; i++) smoke.update(1 / 60, [{ x: (i + 1) / 30 - 2, z: 0, vx: 2, vz: 0, radius: 0.6, smoke: -6 }]);
+  const now = half(smoke.state), where = (x, z) => now[(Math.floor((z / smoke.size + 0.5) * n) * n + Math.floor((x / smoke.size + 0.5) * n)) * 4 + 2]; smoke.fade = fades;
+  out.lane = +where(1, 0).toFixed(2); out.beside = +where(1, 2.5).toFixed(2);
+
+  // Bad movers do no harm, and a film played again after clear() is the same.
+  smoke.clear(); smoke.update(1 / 60, [{ x: 0.03125, z: 0.03125, vx: NaN, radius: 0, smoke: 1 }, { x: NaN, z: 0 }, { x: 1, z: 1 }]); out.finite = half(smoke.state).every(Number.isFinite);
+  const film = () => { smoke.clear(); for (let i = 0; i < 60; i++) smoke.update(1 / 30, [{ x: i / 30, z: 0, vx: 1, radius: 0.7, smoke: 2 }]); renderer.setRenderTarget(float); smoke.render(window.demo.scene, window.demo.camera); renderer.setRenderTarget(null); return read(float); };
+  const one1 = film(), two2 = film(); out.same = one1.every((v, i) => v === two2[i]);
+
+  // The shadow on the ground does not depend on which way up the camera is.
+  u.colour.value.set(0, 0, 0); u.shade.value = 0.8; const thickness = u.thickness.value; fill(() => 0.4); pole.visible = false;
+  out.roll = [[0, 0, -1], [0, 0, 1], [1, 0, 0], [0.6, 0, 0.8]].map((up) => +mean(see(0, 12, 0, 0, 0, 0, up), W / 2, H / 2, 30).toFixed(3)); u.thickness.value = thickness;
+  u.colour.value.set(0xd8dde4); smoke.clear(); for (let i = 0; i < 240; i++) step(1 / 60);
+
   // Slices: the demo picture against the same with 640 steps, in linear light.
   const view = () => { renderer.setRenderTarget(float); smoke.render(window.demo.scene, window.demo.camera); renderer.setRenderTarget(null); return read(float); }, steps = smoke.show.defines.STEPS, withSteps = (k) => { smoke.show.defines.STEPS = k; smoke.show.needsUpdate = true; return view(); };
   window.demo.camera.aspect = W / H; window.demo.camera.updateProjectionMatrix();
@@ -118,6 +139,11 @@ if (process.argv.includes('--report')) {
     assert.ok(m.foot < 0.1 && m.head > 0.99, `foot ${m.foot}, head ${m.head}`);
     for (const f of m.fade) assert.ok(Math.abs(f - 1) < 0.12, `fading: ${m.fade}`); // half floats, where full ones cannot be filtered
     assert.ok(m.drain[24] < 0.4, `pressure: ${JSON.stringify(m.drain)}`);
+    for (const [hz, f] of Object.entries(m.rate)) assert.ok(f > 0.8 && f < 1.25, `smoke at ${hz} steps a second: ${JSON.stringify(m.rate)}`);
+    assert.ok(m.lane < 0.1 && m.beside > 0.4, `lane ${m.lane}, beside it ${m.beside}`);
+    assert.equal(m.finite, true, 'a mover without a radius or with a speed that is no number');
+    assert.equal(m.same, true, 'the same film after clear()');
+    for (const v of m.roll) assert.ok(v < 0.8 && Math.abs(v - m.roll[0]) < 0.03, `shadow on the ground by camera roll: ${m.roll}`);
     assert.ok(m.top < 12 && m.thick < 6, `speed ${m.top}, smoke ${m.thick}`);
     assert.ok(m.slices[40] < 2 && m.slices[64] < m.slices[16], JSON.stringify(m.slices));
   });

@@ -22,7 +22,7 @@ template: html-importmap
 A 3D fluid is too dear for most pages, and a flat 2D one looks like a picture on the floor. This takes the flat one and gives it height while drawing: where there is much smoke, it stands high. The idea is from a demo by @nicoptere (barradeau.com), which has no licence; the code is written fresh.
 
 - Fluid: a square of ground seen from above, 256 x 256 cells with speed and smoke in one texture. Each step carries both along, lets moving things drag the air and give off smoke, pushes small eddies back up (a grid smears them out), and evens out the speed with a pressure.
-- Height: at a point with `d` smoke the top is `height * d`; full below a third of it, gone at the top. Slices of noise ruffle the top.
+- Height: at a point with `d` smoke the top is `height * d`; full below a third of it, gone at the top. `d` counts up to 1.5 for the height; above that the smoke only gets denser. Moving noise ruffles the top.
 - Drawing: the scene goes to a texture with its depth. One full-screen pass walks 40 steps through the slab of air over the square, never past what the scene has drawn, so a pillar hides the smoke behind it and wades in the smoke around it.
 - Light: one look at the smoke between the point and the sun, for the smoke and for the ground and things in it.
 
@@ -52,12 +52,13 @@ A 3D fluid is too dear for most pages, and a flat 2D one looks like a picture on
       uniforms: Object.fromEntries(Object.entries(uniforms).map(([k, value]) => [k, { value }])) });
 
     // A flat fluid over a square of ground, side `size` metres, seen from above: u is x, v is z.
-    // Its texture holds speed x, speed z (m/s) and smoke (1 = as thick as it stands `height` high).
+    // Its texture holds speed x, speed z (m/s) and smoke (1 = stands `height` high). `movers` is the most that count; the rest are left out.
     export class GroundSmoke {
       constructor(renderer, { cells = 256, size = 16, height = 1.6, thickness = 1.8, fade = 0.12, drag = 0.25, swirl = 4, steps = 40, movers = 8, colour = 0xd8dde4, sun = new THREE.Vector3(0.5, 0.8, 0.3) } = {}) {
         const type = renderer.extensions.has('OES_texture_float_linear') ? THREE.FloatType : THREE.HalfFloatType; // half floats round a slow fade away
         const target = () => new THREE.WebGLRenderTarget(cells, cells, { type, depthBuffer: false });
         Object.assign(this, { renderer, size, fade, drag, cells, state: target(), next: target(), press: target(), pressNext: target() });
+        movers = Math.max(1, Math.round(movers)); steps = Math.max(1, Math.round(steps));
         const t = 1 / cells, list = Array.from({ length: movers }, () => new THREE.Vector4()), push = Array.from({ length: movers }, () => new THREE.Vector3());
         this.move = pass({ tState: null, dt: 0, size, keep: new THREE.Vector2(), at: list, push, count: 0, t, swirl }, /* glsl */`
           uniform sampler2D tState; uniform float dt, size, t, swirl; uniform vec2 keep; uniform vec4 at[MOVERS]; uniform vec3 push[MOVERS]; uniform int count; varying vec2 vUv;
@@ -124,7 +125,7 @@ A 3D fluid is too dear for most pages, and a flat 2D one looks like a picture on
             vec3 half_ = vec3(0.5 * size, 0.5 * TOP * height, 0.5 * size), mid = vec3(0.0, half_.y, 0.0), inv = 1.0 / (ray + vec3(equal(ray, vec3(0.0))) * 1e-6);
             vec3 a = (mid - half_ - eye) * inv, b = (mid + half_ - eye) * inv, lo = min(a, b), hi = max(a, b);
             float from = max(max(lo.x, lo.y), max(lo.z, 0.0)), to = min(min(hi.x, hi.y), min(hi.z, far)); // never past what the scene has drawn
-            bool inside = all(lessThan(abs(hit - mid), half_)) && depth < 1.0;
+            bool inside = all(lessThan(abs(hit - mid), half_ + vec3(0.0, 0.05, 0.0))) && depth < 1.0; // the ground itself is at the box's edge
             if (inside) back.rgb *= mix(1.0 - shade, 1.0, lit(hit));
             float clear = 1.0; vec3 glow = vec3(0.0);
             if (to > from) {
@@ -139,18 +140,25 @@ A 3D fluid is too dear for most pages, and a flat 2D one looks like a picture on
             #include <tonemapping_fragment>
             #include <colorspace_fragment>
           }`, { STEPS: steps, TOP: 1.875 });
+        this.fill = pass({ amount: 0 }, 'uniform float amount; varying vec2 vUv; void main() { gl_FragColor = vec4(0.0, 0.0, amount * (1.0 - smoothstep(0.25, 0.47, length(vUv - 0.5))), 1.0); }');
         this.frame = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4, depthTexture: new THREE.DepthTexture(1, 1) });
       }
 
       run(material, target) { quad.material = material; this.renderer.setRenderTarget(target); this.renderer.render(quadScene, quadCamera); }
       swap() { [this.state, this.next] = [this.next, this.state]; }
 
-      // movers: [{ x, z, vx, vz, radius, smoke }] in metres and metres per second; smoke is what it gives off per second.
+      // movers: [{ x, z, vx, vz, radius, smoke }] in metres and metres per second, where they are at the end of dt.
+      // smoke is what one gives off per second; below 0 it takes smoke away.
       update(dt, movers = [], rounds = 24) {
-        const m = this.move.uniforms, n = Math.min(movers.length, m.at.value.length); if (!(dt > 0)) return;
-        for (let i = 0; i < n; i++) { const b = movers[i]; m.at.value[i].set(b.x, b.z, b.radius, 0); m.push.value[i].set(b.vx ?? 0, b.vz ?? 0, b.smoke ?? 0); }
-        m.count.value = n; m.dt.value = Math.min(dt, 1 / 20); m.keep.value.set(Math.exp(-this.drag * m.dt.value), Math.exp(-this.fade * m.dt.value)); this.show.uniforms.time.value += m.dt.value;
-        const old = this.renderer.getRenderTarget();
+        if (!(dt > 0)) return;
+        dt = Math.min(dt, 1 / 20); // long steps carry smoke along twice and make too much of it, so none is over 1/60 s
+        const list = movers.filter((b) => Number.isFinite(b.x + b.z)), parts = Math.ceil(dt * 60 - 0.01);
+        for (let i = 1; i <= parts; i++) this.step(dt / parts, list, dt * (1 - i / parts), rounds);
+      }
+      step(dt, movers, left, rounds) {
+        const m = this.move.uniforms, n = Math.min(movers.length, m.at.value.length), old = this.renderer.getRenderTarget();
+        for (let i = 0; i < n; i++) { const b = movers[i], vx = b.vx || 0, vz = b.vz || 0; m.at.value[i].set(b.x - vx * left, b.z - vz * left, Math.max(b.radius || 0.5, 0.01), 0); m.push.value[i].set(vx, vz, b.smoke || 0); }
+        m.count.value = n; m.dt.value = dt; m.keep.value.set(Math.exp(-this.drag * dt), Math.exp(-this.fade * dt)); this.show.uniforms.time.value += dt;
         m.tState.value = this.state.texture; this.run(this.move, this.next); this.swap();
         const swapPress = () => { [this.press, this.pressNext] = [this.pressNext, this.press]; };
         this.split.uniforms.tState.value = this.state.texture; this.split.uniforms.tPress.value = this.press.texture; this.run(this.split, this.pressNext); swapPress();
@@ -160,9 +168,9 @@ A 3D fluid is too dear for most pages, and a flat 2D one looks like a picture on
       }
 
       render(scene, camera) { // draws the scene with the smoke in it to the current target
-        const r = this.renderer, out = r.getRenderTarget(), v = out ?? r.getDrawingBufferSize(new THREE.Vector2()), w = v.width, h = v.height, u = this.show.uniforms;
+        const r = this.renderer, auto = r.autoClear, out = r.getRenderTarget(), v = out ?? r.getDrawingBufferSize(new THREE.Vector2()), w = v.width, h = v.height, u = this.show.uniforms;
         if (this.frame.width !== w || this.frame.height !== h) this.frame.setSize(w, h);
-        r.setRenderTarget(this.frame); r.render(scene, camera);
+        r.autoClear = true; r.setRenderTarget(this.frame); r.render(scene, camera); r.autoClear = auto;
         u.tScene.value = this.frame.texture; u.tDepth.value = this.frame.depthTexture; u.tState.value = this.state.texture;
         u.unproject.value.copy(camera.matrixWorld).multiply(camera.projectionMatrixInverse); u.eye.value.setFromMatrixPosition(camera.matrixWorld);
         this.run(this.show, out); r.setRenderTarget(out);
@@ -171,9 +179,14 @@ A 3D fluid is too dear for most pages, and a flat 2D one looks like a picture on
       clear() { // after a cut, or to start again
         const r = this.renderer, old = r.getRenderTarget(), colour = r.getClearColor(new THREE.Color()), alpha = r.getClearAlpha();
         r.setClearColor(0x000000, 0); for (const t of [this.state, this.press]) { r.setRenderTarget(t); r.clear(true, false, false); } r.setClearColor(colour, alpha); r.setRenderTarget(old);
+        this.show.uniforms.time.value = 0;
       }
 
-      dispose() { for (const t of [this.state, this.next, this.press, this.pressNext, this.frame]) t.dispose(); this.frame.depthTexture.dispose(); for (const p of [this.move, this.split, this.relax, this.settle, this.show]) p.dispose(); }
+      lay(amount) { // still mist over the whole square, thinning out towards a round edge
+        this.clear(); const old = this.renderer.getRenderTarget(); this.fill.uniforms.amount.value = amount; this.run(this.fill, this.state); this.renderer.setRenderTarget(old);
+      }
+
+      dispose() { for (const t of [this.state, this.next, this.press, this.pressNext, this.frame]) t.dispose(); this.frame.depthTexture.dispose(); for (const p of [this.move, this.split, this.relax, this.settle, this.show, this.fill]) p.dispose(); }
     }
 
     const renderer = new THREE.WebGLRenderer();
@@ -184,7 +197,7 @@ A 3D fluid is too dear for most pages, and a flat 2D one looks like a picture on
     const sun = new THREE.DirectionalLight(0xfff1de, 3); sun.position.set(5, 8, 3);
     scene.add(sun, new THREE.HemisphereLight(0x9fb4d0, 0x3a3228, 1.2));
     scene.add(new THREE.Mesh(new THREE.PlaneGeometry(60, 60).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x59606a, roughness: 0.95 })));
-    const pillars = [[-3, -2], [2.5, -3], [4, 1.5], [-1.5, 2.5]].map(([x, z], i) => {
+    const pillars = [[-2.4, 0], [0.3, -3.2], [2.5, 0.1], [-0.6, 3]].map(([x, z], i) => {
       const m = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.4, 2.6, 32), new THREE.MeshStandardMaterial({ color: [0xb5533c, 0x3f7f8c, 0xc79a3b, 0x6f5a8c][i], roughness: 0.6 }));
       m.position.set(x, 1.3, z); scene.add(m); return m;
     });
@@ -193,7 +206,7 @@ A 3D fluid is too dear for most pages, and a flat 2D one looks like a picture on
 
     // Everything depends on the step count alone, so a film can be drawn frame by frame.
     let clock = 0;
-    const path = (t) => [4.2 * Math.sin(t * 0.8), 3.2 * Math.sin(t * 1.27 + 0.6)];
+    const path = (t) => [4.4 * Math.sin(t * 0.7), 2.8 * Math.sin(t * 1.4)]; // a figure of eight round the pillars
     function step(dt) {
       const [x0, z0] = path(clock), [x, z] = path(clock += dt); ball.position.set(x, 0.5, z);
       smoke.update(dt, [{ x, z, vx: (x - x0) / dt, vz: (z - z0) / dt, radius: 0.7, smoke: 1.6 }]);
@@ -216,26 +229,29 @@ A 3D fluid is too dear for most pages, and a flat 2D one looks like a picture on
 </html>
 ```
 
-In another scene: `const smoke = new GroundSmoke(renderer, { size: 30, height: 2, sun: light.position })`, then each frame `smoke.update(dt, movers)` and `smoke.render(scene, camera)` in place of `renderer.render`. For dust use `colour: 0x9a8468` and a higher `fade`; for mist that lies, `height: 0.6, fade: 0.02` and a mover that gives off none (`smoke: 0`) to part it.
+In another scene: `const smoke = new GroundSmoke(renderer, { size: 30, height: 2, sun: light.position })`, then each frame `smoke.update(dt, movers)` and `smoke.render(scene, camera)` in place of `renderer.render`. For dust use `colour: 0x9a8468` and a higher `fade`. For mist that lies, make it with `height: 1.2, fade: 0`, call `smoke.lay(0.5)` once, and give the mover `smoke: -6`: it takes the mist away and leaves a lane, which only the wind of the movers closes again. A mover with `smoke: 0` does not part it.
 
 ## Verify
 
 - `tw check <page>` is `result: OK`. `node --test tests/ground-smoke-recipe.test.mjs` runs the page in headless Chrome; `node tests/ground-smoke-recipe.test.mjs --report` prints these numbers.
 - Order: a pillar with smoke only behind it, then only before it, from 24 sides: 0 of 48 wrong. The same smoke as a flat sheet on the ground fails to cover the pillar's foot in 24 of 24 views; without the stop at the scene's depth, 24 of 48 are wrong.
 - In even smoke with its top at 0.96 m, 2 % of the light from a pillar's foot comes through and all of the light from its head.
-- Straight down through even smoke the light that comes through is within 0.0002 of the formula, for four amounts.
+- Straight down through even smoke the light that comes through is within 0.0002 of `exp(-0.675 * thickness * height * d * d)`, for four amounts `d` up to 0.9.
 - Fading over 2 s is the same at 30, 60 and 120 steps a second. With half floats it lost up to 10 % more at 120, so the texture holds full floats where they can be filtered.
-- Air that piles up or drains away, per unit of speed: 24 pressure rounds leave 23 % of it, 8 leave 41 %, 80 leave 18 %.
-- Against 640 steps, the demo picture is off by 2.0 of 255 on average with 16 steps, 0.7 with 32, 0.5 with 40 and 0.3 with 64.
-- A minute of the demo: speed stays below 5 m/s, smoke below 2.5.
+- Smoke in the square after 20 s of the demo's path, over what the ball gave off less what faded: 1.07 at 20 steps a second, 1.01 at 24, 1.07 at 30 and 60, 0.94 at 120. One long step per frame gave 2.0 at 30 and 4.1 at 20, so `update` cuts a frame into steps of 1/60 s or less.
+- Mist laid at 0.5: a mover with `smoke: -6` leaves 0 behind it and 0.5 stays 2.5 m beside its track.
+- Air that piles up or drains away, per unit of speed, against no pressure rounds at all: 24 rounds leave 23 % of it, 8 leave 41 %, 80 leave 18 %.
+- Against 640 steps, the demo picture is off by 1.1 of 255 on average with 16 steps, 0.4 with 32, 0.3 with 40 and 0.1 with 64.
+- A minute of the demo at 60 steps a second: speed stays below 5 m/s, smoke below 2.7.
 
 ## Notes
 
 - 2026-12-31: written from looking at the demo's picture and its method. Left out: its half-size drawing on phones, and shadows cast through the shadow map.
-- Cost: fluid and drawing together took about 0.3 ms at 1280 x 720 on a desktop card. Not measured on a phone; the author of the demo reports 45 to 60 frames a second on a five-year-old one. Fewer `steps`, `cells: 128` and a smaller pixel ratio are the levers.
+- Cost: fluid and drawing together took 0.3 to 0.5 ms at 1280 x 720 on a desktop card at 60 frames a second; at 30 the fluid runs twice per frame. Not measured on a phone; the author of the demo reports 45 to 60 frames a second on a five-year-old one. Fewer `steps`, `cells: 128` and a smaller pixel ratio are the levers.
 - The smoke is one layer that stands on flat ground at `y = 0` round the origin. It cannot rise as a column, roll over a ledge or pass under a bridge, and hills would poke through. For a plume use particles or billboards.
-- Pillars do not stop the flow: the smoke drifts through them. For a wall, add a mover with no speed and no smoke at its place: it holds the air still there.
-- `render` tone maps and converts colours when it draws to the screen and leaves linear values in a render target, so it can sit before a bloom pass. It needs a perspective camera and the usual depth buffer, not `logarithmicDepthBuffer` or `reversedDepthBuffer`.
+- Pillars do not stop the flow: the smoke drifts through them. For a wall, add a mover with no speed and no smoke at its place: it slows the air there to about a third, and most of the smoke goes round.
+- `render` tone maps the whole picture, a plain background colour too, when it draws to the screen, and leaves linear values in a render target, so it can sit before a bloom pass. It needs a perspective camera and the usual depth buffer, not `logarithmicDepthBuffer` or `reversedDepthBuffer`.
+- `sun` is copied once: for a sun that moves, set `smoke.show.uniforms.sun.value` to its direction, length 1. The smoke takes the sun's direction but not its colour or strength; set `colour` for that.
 - Transparent things in the scene do not write depth, so the smoke treats them as part of what is behind them.
-- Call `clear()` at a cut. `update` takes at most 1/20 s at a time: after a pause the smoke goes on where it was. For the same film twice, step by a fixed `dt`.
+- Call `clear()` at a cut. `update` takes at most 1/20 s at a time: after a pause the smoke goes on where it was. For the same film twice, call `clear()` and step by a fixed `dt`.
 - `WebGPURenderer` does not take these `ShaderMaterial`s; port them to TSL there (`tsl`).
