@@ -4,6 +4,12 @@ Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261231-1 · 2026-12-31 · Ground smoke with depth from a flat fluid
+- because: technique harvest of a demo by @nicoptere (https://barradeau.com/2026/smoke/, no licence, written fresh); the knowledge base had particles and hit effects, no smoke that things stand in
+- files: SKILL.md (Step 2), references/vfx-beats.md (Renderer facts), kb/recipes/ground-smoke-from-flat-fluid.md (new)
+
+SKILL.md and the depth line of vfx-beats.md point to the new recipe. Triggers unchanged, evals not re-run.
+
 ### C-20261222-2 · 2026-12-22 · Dissolve one image into another from the tap
 - because: technique harvest m1ckc3s/ripple (MIT, https://github.com/m1ckc3s/ripple); the knowledge base had no image transition
 - files: SKILL.md (Step 2), kb/recipes/tap-ripple-image-transition.md (new)

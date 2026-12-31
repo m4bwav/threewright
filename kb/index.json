@@ -2438,6 +2438,38 @@
    "bytes": 10417
   },
   {
+   "slug": "ground-smoke-from-flat-fluid",
+   "kind": "recipe",
+   "path": "recipes/ground-smoke-from-flat-fluid.md",
+   "title": "Ground smoke with depth from a flat 2D fluid",
+   "summary": "Dust, mist or dry-ice smoke that a moving object stirs up, with real depth (things wade in it, stand before or behind it), from one flat 2D fluid and a short raymarch instead of a 3D simulation.",
+   "tags": [
+    "smoke",
+    "dust",
+    "fog",
+    "mist",
+    "fluid",
+    "simulation",
+    "raymarch",
+    "volume",
+    "volumetric",
+    "trail",
+    "shader"
+   ],
+   "applies_to": ">=r163",
+   "status": "current",
+   "renderer": "webgl",
+   "last_verified": "2026-12-31",
+   "template": "html-importmap",
+   "sections": [
+    "Goal",
+    "Code",
+    "Verify",
+    "Notes"
+   ],
+   "bytes": 19086
+  },
+  {
    "slug": "hdr10-film-output",
    "kind": "recipe",
    "path": "recipes/hdr10-film-output.md",

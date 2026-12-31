@@ -28,7 +28,7 @@ When a kit has several effects, give each its own 3D shape family so they are no
 ## Renderer facts (three 0.186.1)
 
 - Bloom needs values above 1 to survive to the bloom pass. `EffectComposer` makes a `HalfFloatType` target by default in r186, and `UnrealBloomPass` uses HalfFloat targets inside. The trap is passing your own `WebGLRenderTarget` without a `type`: it defaults to `UnsignedByteType`, clamps at 1, and the 3x peak glows like plain white. `tw lint` warns on this (rule `bloom-8bit`). The source skill said the default composer clamps; that is not true of r186.
-- Soft, depth-faded transparent layers (smoke, fog cards, shields meeting the ground) need the scene depth without themselves in it: render a depth pre-pass with the VFX group hidden (`group.visible = false`, render to a target with a `DepthTexture`, then show the group and sample that depth in the VFX material). Lighting and transparency rules: [lighting-and-transparency.md](lighting-and-transparency.md).
+- Soft, depth-faded transparent layers (smoke, fog cards, shields meeting the ground) need the scene depth without themselves in it: render a depth pre-pass with the VFX group hidden (`group.visible = false`, render to a target with a `DepthTexture`, then show the group and sample that depth in the VFX material). Smoke that lies on the ground and needs no cards: `TW kb show ground-smoke-from-flat-fluid`. Lighting and transparency rules: [lighting-and-transparency.md](lighting-and-transparency.md).
 - Additive layers need `depthWrite: false`; sort order then matters only between groups (`renderOrder`).
 
 ## Check
