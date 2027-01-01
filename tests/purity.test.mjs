@@ -39,7 +39,8 @@ test('judge: carried state, noise, noise over carried state, a clip that stands 
   for (const [tol, share] of [[0, 0.5], [2, 0.5], [3, 0]]) { const d = compare(png(10), png(13), tol); assert.equal(d.max, 3); assert.equal(d.share, share, `tol ${tol}`); }
 });
 
-const run = (mode, ...args) => spawnSync(process.execPath, [join(ROOT, 'scripts/tw.mjs'), 'purity', mode ? `${PAGE}?mode=${mode}` : PAGE, '--size', '320x180', '--seconds', '2', '--fps', '10', ...args], { encoding: 'utf8', timeout: 240000 });
+const runOn = (page, mode, ...args) => spawnSync(process.execPath, [join(ROOT, 'scripts/tw.mjs'), 'purity', mode ? `${page}?mode=${mode}` : page, '--size', '320x180', '--seconds', '2', '--fps', '10', ...args], { encoding: 'utf8', timeout: 240000 });
+const run = (mode, ...args) => runOn(PAGE, mode, ...args);
 
 test('tw purity refuses numbers it cannot use, and a clip of one frame, before it opens a browser', () => {
   for (const [args, say] of [[['--samples', '0'], /--samples takes a whole number of at least 2, not 0/], [['--samples', '-3'], /not -3/], [['--samples', '2.5'], /not 2.5/], [['--samples'], /--samples takes/],
@@ -56,6 +57,10 @@ for (const [mode, code, say, frames] of [
   ['pure', 0, /result: OK 20 sampled/],
   ['smooth', 1, /result: FAIL \d+ of 20 sampled frames depend on what was rendered before/, (f) => f.length > 15],
   ['latch', 1, /result: FAIL/, (f) => f.join() === '0,1,2,3,4,5,6,7,8,9,10'], // right after the flag is set, wrong before it
+  // Frames that need an earlier one to have been drawn: a set-up in frame 0, an object built in frames 5 to 9, a colour set in 7 and 8.
+  ['setup', 1, /result: FAIL 19 of 20/, (f) => f.join() === '1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19'],
+  ['chapter', 1, /result: FAIL 10 of 20/, (f) => f.join() === '10,11,12,13,14,15,16,17,18,19'],
+  ['window', 1, /result: FAIL 18 of 20/, (f) => !f.includes(7) && !f.includes(8)],
   ['noise', 1, /does not repeat itself either \(up to [1-3] of 255\).*not carried state/, (f) => f.length === 20],
   ['both', 1, /note: the play order does not repeat itself exactly/, (f) => f.length > 15],
 ]) {
@@ -66,6 +71,18 @@ for (const [mode, code, say, frames] of [
     if (frames) { const f = [...r.stdout.matchAll(/^ {2}frame (\d+):/gm)].map((m) => Number(m[1])); assert.ok(frames(f), `named: ${f}`); }
   });
 }
+
+test('tw purity: a CSS animation, a transition or element.animate() that starts or ends inside the clip is not carried state, and hides none', { skip, timeout: 250000 }, () => {
+  const page = join(ROOT, 'tests/fixtures/pages/purity-css/index.html');
+  let r = runOn(page, '', '--samples', '8'); // the clock has to go through the frames that are left out
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /result: OK 8 sampled/);
+  for (const mode of ['state', 'class']) { // state: in the drawing; class: in a transition that the drawing sets off
+    r = runOn(page, mode, '--samples', '8');
+    assert.equal(r.status, 1, mode + r.stdout + r.stderr);
+    assert.match(r.stdout, /result: FAIL \d+ of 8 sampled frames depend on what was rendered before/);
+  }
+});
 
 test('tw purity: --tol lets noise pass, one step of 255 passes unless it is 0, and what it could not judge is never a pass', { skip, timeout: 900000 }, () => {
   for (const [mode, tol, code] of [['noise', ['--tol', '4'], 0], ['step', [], 0], ['step', ['--tol', '0'], 1]]) assert.equal(run(mode, '--samples', '3', ...tol).status, code, `${mode} ${tol}`);

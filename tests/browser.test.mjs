@@ -195,6 +195,12 @@ test('a page that draws its own frames gets its CSS and timers at the frame time
     const seen = {};
     await captureFrames(ctx, { frames: 4, fps: 10, order: [3, 1, 2, 0], onFrame: async (_, i) => { seen[i] = (await ctx.page.eval('state()')).css; } });
     for (const i of [0, 1, 2, 3]) assert.ok(Math.abs(seen[i] - i * 10) < 0.01, `frame ${i}: ${seen[i]}`);
+    // An end that a frame misses in the last digits, reached faster than real time: forwards, and backwards from 700 ms.
+    const ends = await ctx.page.eval(`(async () => { __tw.sideTo(0); const on = document.body.animate({ opacity: [1, 1] }, { delay: 1100, duration: 1300 });
+      const back = document.body.animate({ opacity: [1, 1] }, 700); back.currentTime = 700; back.playbackRate = -1;
+      for (let i = 0; i <= 73; i++) { __tw.sideTo(i * (1000 / 30)); if (i === 22 || i === 73) await __tw.nextFrame(), await __tw.nextFrame(); }
+      return [on.playState, on.currentTime.toFixed(2), back.playState, back.currentTime.toFixed(2)].join(); })()`);
+    assert.equal(ends, 'finished,2400.00,finished,0.00', 'an animation that has ended starts again');
   } finally { await ctx.close(); }
 });
 

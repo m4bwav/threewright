@@ -1,0 +1,38 @@
+<!doctype html>
+<!-- harvestwright: threewright-purity-finished-anim https://github.com/RezAIT00/agent-demos tier - 2026-12-30 -->
+<meta charset="utf-8">
+<title>Bars and a badge that move once and stop inside the clip, and one that goes; with ?mode=state the disc moves on from the last call, with ?mode=class the drawing sets off a transition</title>
+<style>
+  body { margin: 0; background: #123; }
+  i { display: block; width: 40px; height: 12px; margin: 4px; background: #fa0; }
+  #css { animation: fade 0.6s linear; }
+  #change, #late, #drawn { transition: transform 0.9s linear; }
+  .in { transform: translateX(90px); }
+  #gone { position: absolute; left: 200px; top: 0; }
+  #drawn { position: absolute; left: 180px; top: 30px; }
+  #turn { position: absolute; left: 220px; top: 60px; height: 48px; border-radius: 50%; background: #c35; }
+  @keyframes fade { from { opacity: 0; } }
+</style>
+<i id="css"></i><i id="change"></i><i id="script"></i><i id="pair"></i><i id="back"></i><i id="late"></i><i id="next"></i><i id="turn"></i><i id="drawn"></i><i id="gone"></i>
+<canvas width="160" height="50"></canvas>
+<script>
+  const $ = (id) => document.getElementById(id), to = (...x) => x.map((v) => ({ transform: `translateX(${v}px)` }));
+  // Where they stand is a matter of time alone: they start while the page loads, or later at a time that is always the same.
+  $('change').offsetWidth; $('change').className = 'in';
+  $('script').animate(to(0, 90), 1500).playbackRate = 1.5;                       // over at 1 s, then back at its place
+  $('pair').animate(to(0, 90), { duration: 500, fill: 'forwards' });             // the browser drops this one once
+  $('pair').animate(to(90, 20), { duration: 400, delay: 900, fill: 'forwards' }); // this one has ended and covers it
+  const back = $('back').animate(to(0, 90), { duration: 700, fill: 'both' });    // runs from its end to its start
+  back.currentTime = 700; back.playbackRate = -1;
+  $('turn').animate([{ transform: 'scale(0.3) rotate(0deg)' }, { transform: 'scale(1.2) rotate(200deg)' }], { duration: 1650, easing: 'ease-in-out' }); // painted late
+  setTimeout(() => { $('late').className = 'in'; }, 450);
+  $('css').addEventListener('animationend', () => { $('next').animate(to(0, 90), 800); });
+  setTimeout(() => $('gone').remove(), 1250);                                     // for good: the clock has to go one way
+  const g = document.querySelector('canvas').getContext('2d'), state = location.search === '?mode=state';
+  let x = 0;
+  window.__tw = Object.assign(window.__tw || {}, { renderFrame(i, fps) {
+    x = state ? x + 5 : 20 + (i / fps) * 50;
+    if (location.search === '?mode=class') $('drawn').classList.toggle('in', i / fps > 0.8);
+    g.clearRect(0, 0, 160, 50); g.fillStyle = '#6cf'; g.beginPath(); g.arc(x, 25, 12, 0, 7); g.fill();
+  } });
+</script>

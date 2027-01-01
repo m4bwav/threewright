@@ -192,12 +192,15 @@ function pageMain(cfg) {
         rates.set(a, rate);
       }
     };
+    // 1100 + 1300 ms end at 2400.0000000000005, so a frame at 2400 just misses the end. Chrome holds an animation to be
+    // over from 0.001 ms before its end, and finish() from there does not last: it runs again, and was taken for a new one.
+    const hair = 0.002;
     const moveAnimations = (ms) => {
       for (const [a, rate] of [...rates]) {
         if (a.playState === 'idle' || a.playState === 'finished') { rates.delete(a); continue; }
         if (a.playState !== 'running' || !a.effect) continue;
         const at = Number(a.currentTime) + ms * rate, end = a.effect.getComputedTiming().endTime;
-        if (rate > 0 ? at >= end : rate < 0 && at <= 0 && ms > 0) { rates.delete(a); a.playbackRate = rate; a.finish(); } else a.currentTime = at;
+        if (rate > 0 ? at >= end - hair : rate < 0 && at <= hair && ms > 0) { rates.delete(a); a.playbackRate = rate; a.finish(); } else a.currentTime = at;
       }
     };
     const stepSide = (ms, clock) => {
@@ -213,8 +216,11 @@ function pageMain(cfg) {
       const watch = () => { adopt(); realRaf(watch); };
       realRaf(watch);
     }
-    // For pages that draw themselves: the frame's time in ms, any order.
+    // For pages that draw themselves: the frame's time in ms. Going back moves what still runs, but an animation that
+    // has ended stays at its end.
     T.sideTo = (ms) => { if (top) { stepSide(ms - side, false); side = ms; adopt(); } };
+    // The browser's own next frame, in which it sends the events of animations that have ended.
+    T.nextFrame = () => new Promise((done) => realRaf(() => done(true)));
     // Wait for `until()` or `ms` of real time. A page that is still not there after 300 ms may be waiting
     // for its own timers, so they run in real time until it is.
     T.waitFor = (until, ms) => new Promise((done) => {
