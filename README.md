@@ -66,7 +66,7 @@ node scripts/tw.mjs sheet page/ --out s.png  # four angles in one image, prints 
 node scripts/tw.mjs sheet page/ --views auto:3 --out s.png  # 3 views chosen by newly seen surface, prints coverage %
 node scripts/tw.mjs sheet page/ --sweep "find('knot').material.roughness=0,0.5,1" --cols 3   # one tile per value
 node scripts/tw.mjs shot "page/?model=a.glb" --color-scheme light --out l.png   # query strings and light/dark palettes
-node scripts/tw.mjs video page/ --out turn.mp4 --seconds 3 --fps 30
+node scripts/tw.mjs video page/ --out turn.mp4 --seconds 3 --fps 30   # frame by frame; timers and CSS animations are stepped too, so two takes are the same
 node scripts/tw.mjs purity page/ --seconds 3 --fps 30   # does a frame depend on the ones before it: play order against out of order
 node scripts/tw.mjs video page/ --out clip.mp4 --audio page          # mux the page's offline Web Audio
 node scripts/tw.mjs audio dsp.js --export EngineCore --set rpm=3000,load=1   # measure DSP in Node
@@ -78,6 +78,7 @@ node scripts/tw.mjs glb-inspect hero.glb    # rigged character: height, feet at 
 node scripts/tw.mjs size dist --budget 300   # raw, gzip and brotli bytes per file; exit 1 over the budget; packed-payload warning
 node scripts/tw.mjs score scores.json --look shot.json --min premium   # visual scorecard tier; flags scores the look numbers contradict
 node scripts/tw.mjs kb search "bloom webgpu" # then: kb show <slug> --section <name>
+node scripts/tw.mjs kb show ground-smoke-from-flat-fluid --section Code   # a whole page: smoke that things stand in
 node scripts/tw.mjs new game-starter my-game
 node scripts/tw.mjs vendor site/              # copy the pinned CDN modules the page imports (and the decoder files they fetch) into vendor/, rewrite the import map
 node scripts/tw.mjs shot page/ --out poster.jpg   # .jpg or .webp for a poster image
