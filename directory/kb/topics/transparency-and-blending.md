@@ -7,9 +7,9 @@ tags: [x-ray, greaterdepth, light pools, fake lighting, transparency, alpha, alp
 applies_to: ">=r162"
 status: current
 renderer: both
-last_verified: 2026-10-25
-sources: [ai-docs/research/2026-10-25-books-graphics.md, https://raw.githubusercontent.com/mrdoob/three.js/r186/src/materials/Material.js]
-related: [materials, post-processing, models-for-the-web, performance]
+last_verified: 2027-01-01
+sources: [ai-docs/research/2026-10-25-books-graphics.md, ai-docs/research/2027-01-01-transparency-order.md, https://raw.githubusercontent.com/mrdoob/three.js/r186/src/materials/Material.js]
+related: [crossing-glass-depth-peeling, materials, post-processing, models-for-the-web, performance]
 ---
 
 # Transparency and blending
@@ -29,11 +29,25 @@ related: [materials, post-processing, models-for-the-web, performance]
 - **Fake light pools** (lamp light on the ground without lights): a flat disc just above the ground with a radial falloff (a canvas gradient texture or a few shader lines), `blending: THREE.AdditiveBlending`, `depthTest: false`, `depthWrite: false`, and a `renderOrder` just after the ground. Later objects cover it because they draw on top, so it never shows through a crate standing in the pool.
   - It only holds when the ground draws first and nothing sits below the disc: with `depthTest` off it would paint over anything drawn before it.
   - Dozens of pools cost one draw call when instanced, against a real `PointLight` each, which costs every lit material per pixel.
-- On `WebGPURenderer` there is order-independent transparency as a pass since r186 (`oitPass` from `three/addons/tsl/display/OITPassNode.js`, see `post-processing`), which removes most sorting faults at a cost per frame.
+- Surfaces that cross, nest or wrap round each other (glass in glass, coloured parts in a clear case), where no order of whole meshes is right:
+  - `WebGLRenderer`: peel off the nearest layers, recipe `crossing-glass-depth-peeling`. Right colours, one more draw of the see-through meshes per layer.
+  - `WebGPURenderer`: `oitPass` from `three/addons/tsl/display/OITPassNode.js` (since r186) in place of `pass`. Nothing pops or swaps any more, but the colours are a weighted average, not the real order: measured on r188, it was nearer to the truth than sorting with `depthWrite: false` for crossing panes and glass in glass, and farther from it for coloured blocks in a case, bottles, rods in a ball and smoke.
+  - Its built-in weight tells near from far only between about 10 and 250 units. Nearer (a product viewer at 1 to 10 units) or much farther, every layer counts the same and a pane at the back shows as strongly as the one in front. Fit the weight to the see-through things; over six scenes at 1 unit the mean error fell from 11 to 7.5 steps of 255:
+
+    ```js
+    const near = uniform(0), span = uniform(1), glassBox = new THREE.Box3(), ball = new THREE.Sphere();
+    scene.updateMatrixWorld();
+    scene.traverse((o) => { if (o.material?.transparent) glassBox.expandByObject(o); });
+    glassBox.getBoundingSphere(ball);
+    const deep = positionView.z.negate().sub(near).div(span).clamp(0, 1);
+    scenePass.weightNode = output.a.mul(exp2(deep.mul(-5))); // before the first render; scenePass = oitPass(scene, camera)
+    // every frame:
+    near.value = Math.max(0, camera.position.distanceTo(ball.center) - ball.radius); span.value = 2 * ball.radius;
+    ```
 
 ## Pitfalls
 
-- three sorts transparent objects per object, by `renderOrder` and then by the depth of each object's centre (`reversePainterSortStable` in `WebGLRenderLists.js`), never per triangle. Two transparent meshes that cross, or one concave transparent mesh (a glass bowl, a hollow sphere), draw in the wrong order from some angles. Split the mesh, set `renderOrder`, use coverage or transmission instead, or the WebGPU OIT pass.
+- three sorts transparent objects per object, by `renderOrder` and then by the depth of each object's centre (`reversePainterSortStable` in `WebGLRenderLists.js`), never per triangle. Two transparent meshes that cross, or one concave transparent mesh (a glass bowl, a hollow sphere), draw in the wrong order from some angles. Split the mesh, set `renderOrder`, use coverage or transmission instead, or one of the two ways above. `depthWrite: false` on all of them first: with the default `true`, a pane drawn too early erases what lies behind it (in six test scenes that alone took the error down by 6 to 72%).
 - Blended leaf, grass and fence cards: they flicker and swap order as the camera moves. They are coverage, so `alphaTest` (plus `alphaToCoverage` with MSAA) fixes them and drops the sorting cost. `tw glb` warns on glTF materials that are both `BLEND` and double-sided for this reason.
 - Particles or smoke cards with `depthWrite` left on hide each other in square blocks. Set `depthWrite: false` on soft transparent cards and keep `depthTest` on so walls still hide them.
 - Dark or light fringes round soft-edged PNG cut-outs come from colour bleeding in from the transparent pixels when the texture is filtered. Paint the transparent pixels with the edge colour (dilate) or use premultiplied alpha (`material.premultipliedAlpha = true` with a premultiplied texture).
@@ -48,6 +62,7 @@ related: [materials, post-processing, models-for-the-web, performance]
 
 ## Notes
 
+- 2027-01-01: `oitPass` measured on r188 (WebGPU backend) against a picture with 40 peeled layers; numbers in the research note.
 - 2026-11-18: player-behind-walls (GreaterDepth) and fake light pools recipes, ideas from the robinduckett/boo-mas game (no licence, so ideas only, written fresh). `depthFunc` and `GreaterDepth` exist in three 0.186.1; neither recipe has been run in a threewright page yet.
 
 - 2026-10-25: written from Computer Graphics: Principles and Practice 3e (§14.10 on transparency and transmission, §17.4 on compositing and premultiplied alpha, §14.7.3 on sorting) through the round 2 books track; every API name checked in the installed three 0.186.1 source (`Material.js` alphaHash, alphaToCoverage, premultipliedAlpha; `MeshPhysicalMaterial.js` transmission, thickness, attenuationColor, attenuationDistance; `WebGLRenderLists.js` sort). Not run in a page yet.

@@ -44,6 +44,13 @@ Best sources: threejs.org/tsl and docs pages, the three.js webgpu examples sourc
 
 Newest first.
 
+### R-20270101-2 · 2027-01-01 · The Modern Vulkan Cookbook, ch. 5: transparency without sorting, tried in three.js
+- Summary: the book sets depth peeling, dual peeling, linked lists and weighted averages side by side and says the weight of the last has to fit the scene. Measured on three 0.188.0 over six made scenes: peeling the nearest three layers and leaving the rest to three's sorting brings the mean error to 0 to 2.3 steps of 255 (smoke cards 1.8), sorting alone to 5.7 to 25. `oitPass` uses equation 9 of McGuire and Bavoil, whose weight is flat below about 10 and above about 260 units: at product-viewer distance it was worse than sorting in four of six scenes, and a weight fitted to the box of the see-through things took its mean from 11 to 7.5.
+- Track: subject
+- Sources: Preetish Kakkar and Mauricio Maurer, The Modern Vulkan Cookbook (Packt, 2024), ch. 5, paraphrased; https://jcgt.org/published/0002/02/09/; `OITPassNode.js` of three r188; own renders, ai-docs/research/2027-01-01-transparency-order.md.
+- Magnitude: 0.4
+- Applied: C-20270101-2
+
 ### R-20270101-1 · 2027-01-01 · Fundamentals of Computer Graphics (4th ed.): displacement, shadow maps and few dark steps, tried in three.js
 - Summary: the book says a displacement moves the surface while a normal map only shades it, that a shadow map is a render of its own, and that a display has few distinguishable steps. Rendered on three 0.188.0: a column bent in `onBeforeCompile` differs from the same bend in the geometry in 4.8% of the picture with a directional light and 10.8% with a point light, and in none once the normal, `customDepthMaterial` and `customDistanceMaterial` carry the patch. A dark wall has bands of 37 px (median); noise of one level in the right place leaves runs of 1 or 2 px. `material.dithering` changes no pixel on WebGPURenderer, and behind an `OutputPass` it changes them by up to 7 levels.
 - Track: subject
