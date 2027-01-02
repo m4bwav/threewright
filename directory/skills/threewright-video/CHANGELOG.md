@@ -4,6 +4,10 @@ Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20270101-1 · 2027-01-01 · How fast a wheel may turn on film (1.51.0)
+- because: a frame rate samples time, and a pattern that repeats more than half a step per frame reads as standing still or turning back (Marschner and Shirley, Fundamentals of Computer Graphics, 4th edition, section 20.2.5)
+- files: SKILL.md (one bullet before camera motion blur)
+
 ### C-20261225-2 · 2026-12-25 · Timers of a page without a canvas wait too (1.48.1)
 - because: the picture of the wiki example showed a counter at 9 where 2 was right; both takes were equal, so the comparison of takes had passed
 - files: scripts/lib/page.mjs (settle), tests/browser.test.mjs, tests/fixtures/pages/page-clock

@@ -47,6 +47,11 @@ template: html-importmap
 
 ## Pitfalls
 
+- Dark gradients (night sky, fog, a wall in the dark) show bands: 8 bits hold few dark steps. Half a level of noise hides them, and where you add it decides:
+  - WebGLRenderer without a composer: `material.dithering = true`.
+  - EffectComposer: leave that flag off. It adds the noise before `OutputPass` applies the sRGB curve, which turns it into coloured speckle of up to 7 levels in the dark. Add a last pass after `OutputPass` instead: `gl_FragColor.rgb += (fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) - 0.5) / 255.0;`
+  - WebGPURenderer: `renderer.dithering = true` (r188 and later), with or without `RenderPipeline`. It ignores `material.dithering` without a word. Before r188: `renderOutput(pass(scene, camera))` plus `interleavedGradientNoise(screenCoordinate.xy).sub(0.5).div(255)`, with `outputColorTransform = false`.
+  - A PNG keeps the noise; JPEG and video compression bring the bands back.
 - `EffectComposer` with no `OutputPass`: the classic silent mistake on the WebGL path. Since r155 the composer's own render targets are linear and never tone-mapped, so without `OutputPass` last the image looks dim and washed out even though the scene itself is lit and tone-mapped correctly. `tw lint`'s `composer-without-output-pass` rule catches this.
 - `antialias: true` and then an `EffectComposer`: the flag only multisamples the canvas, and the composer renders the scene into its own `WebGLRenderTarget`, which it creates with no `samples` (same in r188), so edges come out aliased again. Pass `new WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: 4 })` as the composer's second argument, or add `SMAAPass` or `FXAAPass` near the end. `tw lint`'s `composer-without-aa` note catches a composer with neither.
 - Importing an effect function straight from `three/tsl` or `three/webgpu` (`import { bloom } from 'three/tsl'`): effect nodes left core in r170. Import each one from its file under `three/addons/tsl/display/`.
@@ -66,4 +71,5 @@ template: html-importmap
 - 2026-09-26: written from the core r160-r186 research (sections 1, 5, 6) and the direction research (sections 2.2, 3.2), checked against `node_modules/three/src/renderers/common/RenderPipeline.js` and `examples/jsm/postprocessing/` and `examples/jsm/tsl/display/` in the installed 0.186.1.
 - 2026-11-18: `setEffects` and `outputBufferType` section from the robinduckett/boo-mas game (r187 vendor build, `three.module.js` messages "setEffects() requires outputBufferType set to HalfFloatType or FloatType" and the OutputPass warning); idea only, no code taken.
 - 2026-10-25: composer MSAA pitfall and the `composer-without-aa` lint note (CGPP 3e §36.9.1, round 2 books track); `EffectComposer.js` in three 0.186.1 makes its default target with no samples.
+- 2027-01-01: banding and where the noise goes, ten pages rendered on three 0.188.0: bands 37 px wide (median) fell to 1 or 2 px with the noise in the right place.
 - 2026-12-21: r187 and r188 read and run on the real WebGPU backend: the AO snippet above on both releases, `setEffects` with bloom against the composer, `n8ao` in both composers. Numbers are in the r187-r188 research note.

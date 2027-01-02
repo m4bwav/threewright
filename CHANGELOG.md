@@ -2,6 +2,12 @@
 
 Plugin versions. Skill-level changes are in each `skills/*/CHANGELOG.md`; the session record is `ai-docs/log/`.
 
+## 1.51.0 · 2027-01-01
+
+- Vertices moved by `onBeforeCompile`: the shadow keeps the old shape until `customDepthMaterial` (and `customDistanceMaterial` for point lights) carries the same patch, and the normals want turning too. Code that matches the real geometry to the pixel is in threewright-shaders, and the lint note `patched-vertex-without-shadow-material` names the files. Before r182 the depth material also wants `depthPacking: THREE.RGBADepthPacking`: without it a directional shadow is gone. TSL's `positionNode` moves the shadow by itself.
+- Bands in dark gradients, and where the noise against them goes: `material.dithering` without a composer, a last pass behind `OutputPass`, `renderer.dithering` on WebGPURenderer (new in r188). Two lint rules: WebGPURenderer ignores `material.dithering` in silence, and behind an `OutputPass` the flag makes coloured speckle.
+- threewright-video: how fast a wheel, fan or propeller may turn before it stands still or runs backwards on film, with the numbers for 30 fps and for a 15 fps GIF.
+
 ## 1.50.0 · 2026-12-31
 
 - New recipe, `ground-smoke-from-flat-fluid`: dust, mist or dry-ice smoke that a moving object stirs up, with depth. A flat 2D fluid carries it; thick places stand higher while drawing, so pillars and people wade in it and stand before or behind it. Movers give off smoke or clear a lane in mist. 0.3 to 0.5 ms at 1280 x 720 on a desktop card.

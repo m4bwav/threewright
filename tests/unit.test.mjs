@@ -219,6 +219,30 @@ test('lint rules: every sample matches and every ok text does not', () => {
   }
 });
 
+test('moved vertices: only a mesh that casts, without its own depth material, gets the note', () => {
+  const r = loadRules().rules.find((x) => x.id === 'patched-vertex-without-shadow-material');
+  const n = (s) => lintText(s, { rules: [r], release: 188 }).length;
+  const patch = 'm.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex> transformed.y += 1.0;"); };';
+  assert.equal(n(patch), 0);                                          // nothing casts
+  assert.equal(n(patch + 'sunLight.castShadow = true;'), 0);          // a light alone
+  assert.equal(n(patch + 'body.castShadow = false;'), 0);
+  assert.equal(n(patch + 'body.castShadow = true;'), 1);
+  assert.equal(n(patch + 'body.castShadow = true; body.customDepthMaterial = d;'), 0);
+  assert.equal(n('body.castShadow = true; m.onBeforeCompile = (s) => { "vec3 transformed = vec3(position);" };'), 0);
+});
+
+test('dithering on the renderer is the right way and gets no warning', () => {
+  const r = loadRules().rules.find((x) => x.id === 'material-dithering-on-webgpu');
+  const n = (s) => lintText("import * as THREE from 'three/webgpu';" + s, { rules: [r], release: 188 }).length;
+  assert.equal(n('renderer.dithering = true;'), 0);
+  assert.equal(n('this.renderer.dithering = true;'), 0);
+  assert.equal(n('mat.dithering = true;'), 1);
+  assert.equal(n('new THREE.MeshStandardNodeMaterial({ dithering: false });'), 0);
+  assert.equal(n('new THREE.MeshStandardNodeMaterial({ color: 1, dithering: true });'), 1);
+  assert.equal(n('(r as any).dithering = true; r.dithering = true;'), 0);   // a renderer under a short name
+  assert.equal(n('new RetroPass({ dithering: true });'), 0);                // another effect's own option
+});
+
 test('lint: comments are ignored, URLs are not comments, releases gate rules', () => {
   const src = 'const a = 1; // new THREE.Geometry()\n/* renderer.outputEncoding */\nconst u = "https://unpkg.com/three@0.150.0/build/three.min.js";';
   const stripped = stripComments(src);
