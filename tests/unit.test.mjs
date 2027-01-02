@@ -238,6 +238,9 @@ test('dithering on the renderer is the right way and gets no warning', () => {
   assert.equal(n('this.renderer.dithering = true;'), 0);
   assert.equal(n('mat.dithering = true;'), 1);
   assert.equal(n('new THREE.MeshStandardNodeMaterial({ dithering: false });'), 0);
+  assert.equal(n('new THREE.MeshStandardNodeMaterial({ color: 1, dithering: true });'), 1);
+  assert.equal(n('(r as any).dithering = true; r.dithering = true;'), 0);   // a renderer under a short name
+  assert.equal(n('new RetroPass({ dithering: true });'), 0);                // another effect's own option
 });
 
 test('lint: comments are ignored, URLs are not comments, releases gate rules', () => {

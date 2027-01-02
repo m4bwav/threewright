@@ -29,12 +29,13 @@ const bend = (s) => {
       transformed.x += 1.2 * sin(position.y * 2.0);`);
 };
 material.onBeforeCompile = bend;
-mesh.customDepthMaterial = new THREE.MeshDepthMaterial();
+mesh.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
 mesh.customDepthMaterial.onBeforeCompile = bend;
 mesh.customDistanceMaterial = new THREE.MeshDistanceMaterial();   // only for point lights
 mesh.customDistanceMaterial.onBeforeCompile = bend;
 ```
 
+- Keep the `depthPacking`: before r182 the shadow map reads packed depth, and without it the directional shadow was gone in r150, r170 and r181 and the spot light's wrong in r150. r188 draws the same with and without it. Instanced, skinned and `alphaTest` meshes need nothing more.
 - The normal: a surface moved along x by f(y) keeps its x and z parts and loses f'(y) times x from its y part (the inverse transpose of the bend). No formula at hand: move two near points too and take the cross product. With patch, normal and both materials no pixel differed from the real geometry.
 - WebGPURenderer: `positionNode` moves the shadow with it, for directional and point lights. The normal stays behind there too; give `normalNode`, `transformNormalToView(...)` of the turned normal.
 - A sway of a few centimetres in grass can keep its old shadow. `TW lint` names the files (`patched-vertex-without-shadow-material`).

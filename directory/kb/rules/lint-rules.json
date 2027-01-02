@@ -950,14 +950,14 @@
       "status": "pitfall",
       "severity": "info",
       "message": "onBeforeCompile moves the vertices of this material only: the shadow pass draws the mesh with its own depth material, so the shadow keeps the old shape",
-      "fix": "give mesh.customDepthMaterial (directional and spot lights) and mesh.customDistanceMaterial (point lights) the same vertex patch, and turn the normal in beginnormal_vertex; see threewright-shaders references/lighting-and-transparency.md. Small sways can stay",
+      "fix": "give mesh.customDepthMaterial (directional and spot lights; depthPacking: THREE.RGBADepthPacking before r182) and mesh.customDistanceMaterial (point lights) the same vertex patch, and turn the normal in beginnormal_vertex; see threewright-shaders references/lighting-and-transparency.md. Small sways can stay",
       "sample": "mesh.castShadow = true; mat.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\\n transformed.x += sin(position.y);'); };",
       "ok": "mesh.castShadow = true; mat.onBeforeCompile = bend; depth.onBeforeCompile = bend; mesh.customDepthMaterial = depth; // transformed.x += 1.0",
       "source": "run on three 0.188.0, 2027-01-01: a bent column cast a straight shadow until both materials carried the patch (threewright-shaders references/lighting-and-transparency.md)"
     },
     {
       "id": "material-dithering-on-webgpu",
-      "pattern": "(?:\\bdithering\\s*:\\s*true\\b|(?<![rR]enderer)\\.dithering\\s*=\\s*true\\b)",
+      "pattern": "(?:(?<=[mM]aterial\\s*\\(\\s*\\{[^{}]{0,600})\\bdithering\\s*:\\s*true\\b|(?<![rR]enderer|\\br|\\brd|\\bgl|\\bas any\\))\\.dithering\\s*=\\s*true\\b)",
       "requires": "\\bWebGPURenderer\\b|['\\\"]three/webgpu['\\\"]",
       "since": 0,
       "status": "pitfall",
@@ -965,12 +965,12 @@
       "message": "WebGPURenderer ignores material.dithering: dark gradients keep their bands",
       "fix": "renderer.dithering = true (WebGPURenderer, r188 and later; it covers RenderPipeline too)",
       "sample": "import * as THREE from 'three/webgpu'; const m = new THREE.MeshStandardNodeMaterial({ dithering: true });",
-      "ok": "import * as THREE from 'three/webgpu'; renderer.dithering = true;",
+      "ok": "import * as THREE from 'three/webgpu'; renderer.dithering = true; (r as any).dithering = true; new RetroPass({ dithering: true });",
       "source": "run on three 0.188.0, 2027-01-01: no pixel changed with the material flag, one level of noise with the renderer's; renderer.dithering is absent in the 0.184 to 0.187 sources"
     },
     {
       "id": "material-dithering-before-output-pass",
-      "pattern": "(?:\\bdithering\\s*:\\s*true\\b|(?<![rR]enderer)\\.dithering\\s*=\\s*true\\b)",
+      "pattern": "(?:(?<=[mM]aterial\\s*\\(\\s*\\{[^{}]{0,600})\\bdithering\\s*:\\s*true\\b|(?<![rR]enderer|\\br|\\brd|\\bgl|\\bas any\\))\\.dithering\\s*=\\s*true\\b)",
       "requires": "\\bnew\\s+OutputPass\\s*\\(",
       "since": 0,
       "status": "pitfall",
