@@ -2,6 +2,11 @@
 
 Plugin versions. Skill-level changes are in each `skills/*/CHANGELOG.md`; the session record is `ai-docs/log/`.
 
+## 1.52.0 · 2027-01-01
+
+- Recipe `crossing-glass-depth-peeling`: panes that cross, glass in glass and coloured parts in a clear case come out in the right order at every pixel on WebGLRenderer, which has no order-independent transparency. Three layers took the mean error from 9 to 25 steps of 255 down to 0 to 2.3 in five of six scenes; for 120 smoke cards it went from 5.7 to 1.8.
+- `oitPass` (WebGPURenderer) measured: it ends popping, and its colours are an average that is often farther from the truth than plain sorting with `depthWrite: false`. At product-viewer distances its built-in weight cannot tell front from back; `transparency-and-blending` has one that can.
+
 ## 1.51.0 · 2027-01-01
 
 - Vertices moved by `onBeforeCompile`: the shadow keeps the old shape until `customDepthMaterial` (and `customDistanceMaterial` for point lights) carries the same patch, and the normals want turning too. Code that matches the real geometry to the pixel is in threewright-shaders, and the lint note `patched-vertex-without-shadow-material` names the files. Before r182 the depth material also wants `depthPacking: THREE.RGBADepthPacking`: without it a directional shadow is gone. TSL's `positionNode` moves the shadow by itself.

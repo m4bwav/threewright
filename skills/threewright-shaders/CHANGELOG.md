@@ -4,6 +4,12 @@ Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20270101-2 · 2027-01-01 · Crossing and nested glass: peeled layers, and what oitPass is worth
+- because: R-20270101-2
+- files: SKILL.md (Step 2, one link line), kb/recipes/crossing-glass-depth-peeling.md (new), kb/topics/transparency-and-blending.md
+
+The transparency line of Step 2 names the recipe. Triggers unchanged, evals not re-run.
+
 ### C-20270101-1 · 2027-01-01 · Moved vertices: shadow and normal; where noise against banding goes
 - because: R-20270101-1
 - files: SKILL.md (Step 2, one link line), references/lighting-and-transparency.md (Moved vertices), kb/topics/lighting-and-shadows.md, kb/topics/post-processing.md, kb/rules/lint-rules.json (three rules), threewright-debug references/symptoms.md (two rows)

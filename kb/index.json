@@ -618,14 +618,14 @@
    "applies_to": ">=r162",
    "status": "current",
    "renderer": "both",
-   "last_verified": "2026-10-25",
+   "last_verified": "2027-01-01",
    "sections": [
     "Essentials",
     "Pitfalls",
     "Verify",
     "Notes"
    ],
-   "bytes": 7099
+   "bytes": 8949
   },
   {
    "slug": "tsl",
@@ -2191,6 +2191,39 @@
     "Notes"
    ],
    "bytes": 9597
+  },
+  {
+   "slug": "crossing-glass-depth-peeling",
+   "kind": "recipe",
+   "path": "recipes/crossing-glass-depth-peeling.md",
+   "title": "Crossing and nested glass in the right order (depth peeling, WebGL)",
+   "summary": "See-through surfaces that cross, nest or wrap around each other, in the right order at every pixel on WebGLRenderer, by peeling off the nearest two or three layers.",
+   "tags": [
+    "transparency",
+    "order-independent",
+    "oit",
+    "depth peeling",
+    "glass",
+    "sorting",
+    "crossing",
+    "popping",
+    "double side",
+    "product viewer",
+    "cutaway"
+   ],
+   "applies_to": ">=r163",
+   "status": "current",
+   "renderer": "webgl",
+   "last_verified": "2027-01-01",
+   "template": "html-importmap",
+   "sections": [
+    "Goal",
+    "Code",
+    "Verify",
+    "Pitfalls",
+    "Notes"
+   ],
+   "bytes": 14433
   },
   {
    "slug": "css2d-labels",
