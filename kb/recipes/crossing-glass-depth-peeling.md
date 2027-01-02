@@ -59,8 +59,8 @@ three sorts see-through meshes as wholes, by their centres. Panes that cross, a 
         this.under = pass('void main() { vec4 c = texture2D(tNear, vUv); gl_FragColor = vec4(c.rgb * c.a, c.a); }', { transparent: true, blending: THREE.CustomBlending, blendSrc: THREE.DstAlphaFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor });
         this.finish = pass('void main() { vec4 near = texture2D(tNear, vUv), far = texture2D(tFar, vUv); gl_FragColor = vec4(near.rgb + near.a * far.rgb, 1.0 - near.a * (1.0 - far.a));\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}');
       }
-      // Additive glow needs no order; transmission has a pass of its own.
-      static fits(m) { return m.transparent && m.visible && m.blending === THREE.NormalBlending && !(m.transmission > 0); }
+      // Additive glow needs no order; transmission has a pass of its own; a raw GLSL 1 shader cannot read the depth texel.
+      static fits(m) { return m.transparent && m.visible && m.blending === THREE.NormalBlending && !(m.transmission > 0) && !(m.isRawShaderMaterial && m.glslVersion !== THREE.GLSL3); }
       static patch(m) {
         if (patched.has(m)) return;
         patched.add(m);
@@ -155,11 +155,12 @@ Cost of the demo at 1920 x 1080 on an RTX 5060 Ti: 0.09 ms plain, 0.33 ms with 2
 
 - After three has drawn a see-through `DoubleSide` material in its two passes (back, then front), a switch to `forceSinglePass = true` without `material.needsUpdate = true` keeps the program of the front pass, and back faces are lit from the wrong side. The class sets both once, for good: from then on those materials draw in one pass everywhere.
 - No multisampling: the scene goes to textures. The page draws at 1.5 times the pixel ratio; an FXAA or SMAA pass after it also works.
-- Blending happens in linear light here, and in sRGB when three draws straight to the canvas: a 50% pane looks a little lighter. Judge opacity again after the switch.
-- Left out on purpose: additive glow is drawn with the deeper surfaces, so glass in front of it and glass behind it both dim it, and `transmission` keeps three's own pass. Materials with `premultipliedAlpha: true`, `logarithmicDepthBuffer` and a reversed depth buffer are not supported.
+- Blending happens in linear light here, and in sRGB when three draws straight to the canvas: a saturated 50% pane over a light background comes out clearly lighter (30 steps of 255 in a test). Judge opacity again after the switch.
+- Left out on purpose: additive glow is drawn with the deeper surfaces, so glass in front of it and glass behind it both dim it, and `transmission` keeps three's own pass. A `RawShaderMaterial` is peeled only with `glslVersion: THREE.GLSL3`; an older one is drawn with the deeper surfaces. Materials with `premultipliedAlpha: true`, `logarithmicDepthBuffer` and a reversed depth buffer are not supported.
 - Two see-through surfaces at exactly the same depth (a label flush on a pane) count as one, and one of them is lost: move the label out a little.
 - Smoke and leaf cards gain little; leave them to the sorting with `depthWrite: false`.
 
 ## Notes
 
 - 2027-01-01: written from Kakkar and Maurer, The Modern Vulkan Cookbook, ch. 5 (depth peeling, and weighted averages as the cheap way); the sorted rest behind the peeled layers, the scenes and the numbers are ours.
+- 2027-01-01, second check: 12 layers against one ray per pixel (three's `Raycaster`, all hits blended front to back): equal to 0.3 of 255 for instanced, batched, skinned, morphed and clipped glass, glass drawn from one side only and boxes with six materials. Raw GLSL 1 shaders had vanished and are now drawn with the deeper surfaces.

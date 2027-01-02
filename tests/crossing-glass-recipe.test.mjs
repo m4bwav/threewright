@@ -70,6 +70,9 @@ function probe() {
   for (const [i, m] of [pane(0xff0000, 0.3), pane(0x222222, 1, { blending: THREE.AdditiveBlending }), shade].entries()) { const o = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), m); o.position.set(i * 1.3 - 1.3, 0, 1); o.castShadow = true; hall.add(o); }
   cam.position.set(0, -4, 4); cam.lookAt(0, 0, 0); cam.updateMatrixWorld(); const lit = grab(() => renderer.render(hall, cam)); out.shadow = apart(lit, grab(() => peeled.render(hall, cam)))[1];
   out.shade = 0; for (let i = 0; i < W * H; i++) if (lit[i * 4] < 0.02) out.shade++;
+  // a raw GLSL 1 shader has no texelFetch: it is drawn with the deeper surfaces, as three draws it
+  const raw = new THREE.RawShaderMaterial({ transparent: true, depthWrite: false, vertexShader: 'precision highp float; attribute vec3 position; uniform mat4 projectionMatrix, modelViewMatrix; void main() { gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }', fragmentShader: 'precision highp float; void main() { gl_FragColor = vec4(0.0, 0.5, 1.0, 0.5); }' });
+  const old = new THREE.Scene(); old.background = new THREE.Color(0.5, 0.5, 0.5); old.add(new THREE.Mesh(wide, raw)); out.raw = apart(grab(() => renderer.render(old, cam)), grab(() => peeled.render(old, cam)))[1];
   out.error = renderer.getContext().getError(); peeled.dispose();
   return out;
 }
@@ -97,6 +100,7 @@ if (process.argv.includes('--report')) { const r = run(); console.log(r.ok, JSON
     assert.equal(m.same, true, 'materials, background, clear colour and target are put back');
     assert.ok(m.glow > 0.02 && m.child > 0.02 && m.mixed > 0.02, `glow ${m.glow}, pane on a solid thing ${m.child}, mixed materials ${m.mixed}`);
     assert.ok(m.shadow < 0.003 && m.shade > 300, `single panes and their shadows as three draws them: ${m.shadow}, ${m.shade}`);
+    assert.ok(m.raw < 0.002, `a raw GLSL 1 material still shows: ${m.raw}`);
     assert.equal(m.hidden, 0, 'a material switched off stays off');
     assert.ok(m.green > 0.2, `the material's own shader patch still runs: ${m.green}`);
   });
