@@ -13,6 +13,32 @@ Engine-agnostic shader craft from Espindola, *The Godot Shaders Bible* (v0.11, 2
 - `MeshPhysicalMaterial.anisotropy` (with `anisotropyRotation`) is GGX anisotropy for brushed metal. It does not give the stylized anime-hair band; write a custom model for that.
 - In TSL custom lighting, put light-independent work (normal transform, texture reads) in `colorNode`/`normalNode`, not in the per-light `direct()` of a `LightingModel`, and add into `reflectedLight.directSpecular` with `addAssign`, never plain assignment, or every other light is dropped (p. 116-118, 166-168). Unverified on a page in this repo.
 
+## Moved vertices: the shadow and the normal do not follow (WebGLRenderer)
+
+A vertex patch in `onBeforeCompile` (or a `ShaderMaterial`) moves the picture only. The shadow pass draws the mesh with a depth material of its own, and the normals still belong to the old shape. Measured on a bent column, three 0.188.0, against the same bend written into the geometry:
+
+- Patch on the material alone: the column is bent, its shadow is straight, and the shading is that of the straight column.
+- Directional and spot lights want `mesh.customDepthMaterial`, point lights `mesh.customDistanceMaterial`. Share one patch function between all three materials, its uniforms too:
+
+```js
+const bend = (s) => {
+  s.vertexShader = s.vertexShader
+    .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
+      objectNormal = normalize(vec3(objectNormal.x, objectNormal.y - 2.4 * cos(position.y * 2.0) * objectNormal.x, objectNormal.z));`)
+    .replace('#include <begin_vertex>', `#include <begin_vertex>
+      transformed.x += 1.2 * sin(position.y * 2.0);`);
+};
+material.onBeforeCompile = bend;
+mesh.customDepthMaterial = new THREE.MeshDepthMaterial();
+mesh.customDepthMaterial.onBeforeCompile = bend;
+mesh.customDistanceMaterial = new THREE.MeshDistanceMaterial();   // only for point lights
+mesh.customDistanceMaterial.onBeforeCompile = bend;
+```
+
+- The normal: a surface moved along x by f(y) keeps its x and z parts and loses f'(y) times x from its y part (the inverse transpose of the bend). No formula at hand: move two near points too and take the cross product. With patch, normal and both materials no pixel differed from the real geometry.
+- WebGPURenderer: `positionNode` moves the shadow with it, for directional and point lights. The normal stays behind there too; give `normalNode`, `transformNormalToView(...)` of the turned normal.
+- A sway of a few centimetres in grass can keep its old shadow. `TW lint` names the files (`patched-vertex-without-shadow-material`).
+
 ## Tangents need data
 
 - Anything reading t and b needs tangents. `geometry.computeTangents()` requires an index plus position, normal and uv; without them it logs `computeTangents() failed` and does nothing. glTF files may ship a TANGENT attribute instead (p. 49-64, 150).

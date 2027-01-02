@@ -4,6 +4,12 @@ Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20270101-1 · 2027-01-01 · Moved vertices: shadow and normal; where noise against banding goes
+- because: R-20270101-1
+- files: SKILL.md (Step 2, one link line), references/lighting-and-transparency.md (Moved vertices), kb/topics/lighting-and-shadows.md, kb/topics/post-processing.md, kb/rules/lint-rules.json (three rules), threewright-debug references/symptoms.md (two rows)
+
+The reference has the one patch function for all three materials and the normal that belongs to it. Triggers unchanged, evals not re-run.
+
 ### C-20261231-1 · 2026-12-31 · Ground smoke with depth from a flat fluid
 - because: technique harvest of a demo by @nicoptere (https://barradeau.com/2026/smoke/, no licence, written fresh); the knowledge base had particles and hit effects, no smoke that things stand in
 - files: SKILL.md (Step 2), references/vfx-beats.md (Renderer facts), kb/recipes/ground-smoke-from-flat-fluid.md (new)

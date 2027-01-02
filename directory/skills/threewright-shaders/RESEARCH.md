@@ -44,6 +44,13 @@ Best sources: threejs.org/tsl and docs pages, the three.js webgpu examples sourc
 
 Newest first.
 
+### R-20270101-1 · 2027-01-01 · Fundamentals of Computer Graphics (4th ed.): displacement, shadow maps and few dark steps, tried in three.js
+- Summary: the book says a displacement moves the surface while a normal map only shades it, that a shadow map is a render of its own, and that a display has few distinguishable steps. Rendered on three 0.188.0: a column bent in `onBeforeCompile` differs from the same bend in the geometry in 4.8% of the picture with a directional light and 10.8% with a point light, and in none once the normal, `customDepthMaterial` and `customDistanceMaterial` carry the patch. A dark wall has bands of 37 px (median); noise of one level in the right place leaves runs of 1 or 2 px. `material.dithering` changes no pixel on WebGPURenderer, and behind an `OutputPass` it changes them by up to 7 levels.
+- Track: subject
+- Sources: Steve Marschner and Peter Shirley, Fundamentals of Computer Graphics, 4th ed. (CRC Press, 2016), ch. 11.4 and 20.2, paraphrased; own renders with `TW shot`; the r184 to r188 sources of `Renderer.js`. The rule for moved vertices was run over 110 public files: 41 get the note, and in most of a dozen read by eye the moved mesh does cast a shadow, often a small sway where it does not matter, so it is a note and no warning.
+- Magnitude: n/a (added source)
+- Applied: C-20270101-1
+
 ### R-20261221-1 · 2026-12-21 · Subject: r187 and r188 for shader work
 - Summary: r188 deleted `GTAOPass`, `SAOPass`, `SSAOPass` and `SSRPass`, so a WebGLRenderer project takes ambient occlusion from `n8ao` or pmndrs postprocessing, bakes it, or moves to WebGPURenderer. `builtinGIContext()` became `builtinIndirectDiffuseContext()` (irradiance in RGB, coverage in alpha) plus `builtinAOContext()`; `SSRNode` goes through `builtinIndirectSpecularContext()`. As R-20261011-1 expected, `range()` gives other values since r187, and `struct` storage is always an array now. Run here: `ao()` through `builtinAOContext()` with `antialias: true` failed to compile on r186 and works on r188, where it darkens a pale scene by 0.31 of 255 instead of 1.13, because standard materials now count light that bounces inside a crease. three-gpu-pathtracer needs WebGPU since 0.0.29. Tooling: no new TSL skill or MCP server; dgreenheck's TSL skill still stands at r183.
 - Track: subject, tooling
